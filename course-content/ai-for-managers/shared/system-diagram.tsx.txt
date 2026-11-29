@@ -1,0 +1,71 @@
+import team from '../reuploaded/team.module.css';
+import cover from './system-diagram.module.css';
+
+const delegationPaths = [
+  'M150 80V96Q150 106 140 106H85Q75 106 75 116V142',
+  'M150 80V96Q150 106 160 106H215Q225 106 225 116V142',
+  ...[75,225].flatMap(x => [x-48,x,x+48].map(target => `M${x} 194V216Q${x} 226 ${x+(target-x)/2} 226H${target}V272`)),
+];
+const staffPaths = [27,75,123,177,225,273].map(x=>`M${x} 312V372`);
+
+function Person({manager=false}: {manager?:boolean}) {
+  return <g fill="none" stroke="currentColor" strokeWidth="2.3" strokeLinecap="round" strokeLinejoin="round">
+    <circle cy="-8" r={manager?8:6.5} />
+    <path d={manager?'M-16 18v-5a16 13 0 0 1 32 0v5':'M-13 15v-4a13 11 0 0 1 26 0v4'} />
+    {manager&&<path className={team.tie} d="M-3 4 0 8 3 4M0 8v9" />}
+  </g>;
+}
+
+function Executive(){
+  return <g data-executive-icon fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round">
+    <path d="m-12-23 5 5 7-7 7 7 5-5-3 11H-9Z" fill="#e9ca8b" stroke="#e9ca8b"/>
+    <circle cy="-3" r="7"/>
+    <path d="M-17 21v-5a17 12 0 0 1 34 0v5M-7 9l7 7 7-7M0 16v6"/>
+  </g>;
+}
+
+
+
+export default function SystemDiagram(){return (<div className={`${team.scene} ${cover.scene}`} role="img" aria-label="Ban lãnh đạo, quản lý, phân hệ và nhân viên trong hệ thống vận hành" data-manager-team>
+        <svg viewBox="0 0 300 422" aria-hidden="true">
+          <circle className={team.halo} cx="150" cy="48" r="43" />
+          <g className={team.connections}>
+            {delegationPaths.map(d=><path key={d} d={d} />)}
+          </g>
+          <g className={team.signals} data-team-signals>
+            {delegationPaths.map((d,i)=><path key={d} d={d} pathLength="232" style={{animationDelay:`${i<2?i*.4:1.2+(i-2)*.25}s`}} />)}
+          </g>
+
+          <g transform="translate(150 48)" data-team-executive><g className={team.manager}>
+            <circle className={team.executiveDisc} r="32" /><Executive />
+          </g></g>
+
+          {[75,225].map((x,i)=><g key={x} transform={`translate(${x} 168)`} data-team-manager>
+            <g className={team.manager} style={{animationDelay:`${.8+i*.4}s`}}>
+              <circle className={team.managerDisc} r="26" /><g transform="scale(.8)"><Person manager /></g>
+            </g>
+          </g>)}
+          <g className={cover.systemLinks}><path d="M101 168H199M150 168V226M123 226H177"/></g>
+          <g transform="translate(150 205)" className={cover.systemHub} data-system-hub><circle r="17"/><g fill="none" stroke="currentColor" strokeWidth="1.5"><rect x="-8" y="-8" width="6" height="6" rx="1"/><rect x="2" y="-8" width="6" height="6" rx="1"/><rect x="-8" y="2" width="6" height="6" rx="1"/><rect x="2" y="2" width="6" height="6" rx="1"/></g></g>
+
+          {[27,75,123,177,225,273].map((x,i)=><g key={x} transform={`translate(${x} 292)`} data-team-employee>
+            <g className={team.employee} style={{animationDelay:`${1.6+i*.25}s`}}>
+              <circle className={team.employeeDisc} r="20" /><g fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" data-system-module>
+                {i===0&&<><path d="M-11 1-8-7H8L11 1V9H-11ZM-13 0H13M-7 9v3M7 9v3M-7 5h3M4 5h3"/></>}
+                {i===1&&<><rect x="-10" y="-9" width="20" height="20" rx="3"/><path d="M-10-3H10M-5-12v6M5-12v6m-9 12 3 3 6-7"/></>}
+                {i===2&&<><path d="M-7-11H4L10-5V11H-7ZM4-11v7h6M-3 1h9M-3 5h6"/></>}
+                {i===3&&<><path d="M-11 10V-9M-11 10H11M-6 6V1M0 6V-4M6 6V-9"/></>}
+                {i===4&&<><path d="M-10-8H10V6H1L-6 11V6H-10ZM-6-3H6M-6 1h8"/></>}
+                {i===5&&<><rect x="-11" y="-7" width="22" height="17" rx="3"/><path d="M-5-7v-4H5v4M-11 0H11M-2-2v5h4V-2"/></>}
+              </g>
+              <g className={team.done} data-team-complete style={{animationDelay:`${1.6+i*.25}s`}}><circle cx="15" cy="-16" r="7" /><path d="m12-16 2 2 4-4" /></g>
+            </g>
+          </g>)}
+          <g className={team.connections}>{staffPaths.map(d=><path key={d} d={d}/>)}</g>
+          <g className={team.signals} data-staff-signals>{staffPaths.map((d,i)=><path key={d} d={d} pathLength="232" style={{animationDelay:`${2.4+i*.2}s`}}/>)}</g>
+
+          {[27,75,123,177,225,273].map((x,i)=><g key={x} transform={`translate(${x} 390)`} data-staff-member>
+            <g className={team.employee} style={{animationDelay:`${2.4+i*.2}s`}}><circle className={team.employeeDisc} r="18"/><g transform="scale(.7)"><Person/></g></g>
+          </g>)}
+        </svg>
+      </div>);}

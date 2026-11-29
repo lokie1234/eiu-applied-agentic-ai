@@ -447,41 +447,26 @@ export async function createFolderGroup(name: string, description?: string, crea
 /**
  * Update an existing Folder Lớn (name / description / order).
  */
-export async function updateFolderGroup(id: string, name: string, description?: string): Promise<CourseFolderGroup[]> {
+export async function updateFolderGroup(id: string, name: string, description?: string, signal?: AbortSignal): Promise<CourseFolderGroup[]> {
   const trimmed = name.trim();
   if (!trimmed) throw new Error("Folder name cannot be empty");
-
-  const { folderGroups } = await getCoursesAndSectionsData();
-  const updatedGroups = folderGroups.map((g) => {
-    if (g.id === id) {
-      return { ...g, name: trimmed, description: description !== undefined ? description.trim() : g.description };
-    }
-    return g;
-  });
-
-  await saveFolderGroups(updatedGroups);
-
-  // Also update courses that reference this folder group
-  const supabase = getSupabaseAdmin();
-  const { data: courses,error:courseReadError } = await supabase.from("courses").select("id, description").neq("status", "archived");
-  if(courseReadError)throw courseReadError;
-  if (courses && courses.length > 0) {
-    const results=await Promise.all(
-      courses.map((c) => {
-        const meta = parseCourseMetadata(c.description);
-        if (meta.folderGroupId === id) {
-          meta.folderGroupName = trimmed;
-          return supabase.from("courses").update({
-            description: serializeCourseMetadata(meta),
-            updated_at: new Date().toISOString(),
-          }).eq("id", c.id);
-        }
-        return Promise.resolve();
-      })
-    );
-    for(const result of results)if(result?.error)throw result.error;
-  }
-
+  const db = getSupabaseAdmin(signal);
+  const read = await db.from("courses").select("id, description, updated_at").eq("slug", APPLIED_AGENTIC_AI_SLUG).maybeSingle();
+  if (read.error) throw read.error;
+  if (!read.data) throw new Error("The course library is not configured for saving folders.");
+  const metadata = parseCourseMetadata(read.data.description);
+  const groups = metadata.folderGroups?.length ? metadata.folderGroups : DEFAULT_FOLDER_GROUPS;
+  if (!groups.some(group => group.id === id)) throw Object.assign(new Error("Folder not found."), {code:"CATALOG_NOT_FOUND"});
+  const updatedGroups = groups.map(group => group.id === id
+    ? {...group, name:trimmed, description:description !== undefined ? description.trim() : group.description}
+    : group);
+  // Catalog, access and reports resolve names from this authoritative registry.
+  // One write avoids partial renames and overwriting concurrent child edits.
+  let write = db.from("courses").update({description:serializeCourseMetadata({...metadata,folderGroups:updatedGroups}),updated_at:new Date().toISOString()}).eq("id",read.data.id);
+  write = read.data.updated_at === null ? write.is("updated_at",null) : write.eq("updated_at",read.data.updated_at);
+  const saved = await write.select("id").maybeSingle();
+  if (saved.error) throw saved.error;
+  if (!saved.data) throw Object.assign(new Error("This item changed elsewhere. Refresh and try again."), {code:"CATALOG_CONFLICT"});
   return updatedGroups;
 }
 

@@ -1,0 +1,97 @@
+{
+  "prompt": [
+    {
+      "title": "Mục tiêu & phạm vi",
+      "human": "Chọn nghiệp vụ, người sử dụng và kết quả cần đạt.",
+      "ai": "Chuyển yêu cầu thành đặc tả, phát hiện điểm còn thiếu.",
+      "watch": "Chưa tạo mã, tài nguyên Google hay dữ liệu thật.",
+      "text": "Bạn là chuyên gia phân tích sản phẩm nội bộ. Soạn đặc tả và kế hoạch cho một web app vận hành doanh nghiệp thống nhất: đặt xe, lịch họp, nghỉ phép, báo cáo sự cố, chấm công, phê duyệt nội dung, theo dõi công việc và báo cáo kết quả. Một tài khoản Google, một điều hướng chung, nhiều module. Phạm vi hiện tại chỉ phân tích và hoàn thiện prompt, không sinh code hay triển khai. Nêu rõ giả định và câu hỏi cần chủ doanh nghiệp quyết định; không tự biến giả định thành chính sách. Ưu tiên kiến trúc gọn, dễ sửa theo module."
+    },
+    {
+      "title": "Google login & phiên",
+      "human": "Ai được đăng nhập; dùng Google cá nhân hay tên miền công ty.",
+      "ai": "Đề xuất xác thực, giữ phiên và kiểm tra quyền phía server.",
+      "watch": "Đăng nhập Google không đồng nghĩa được truy cập mọi dữ liệu.",
+      "text": "Đăng nhập bằng Google; không tạo mật khẩu nội bộ. Danh tính phải được xác minh phía server: kiểm tra chữ ký và aud/iss/exp của ID token, dùng sub làm khóa ổn định. Không tin email hoặc role do trình duyệt gửi. Phục hồi phiên hợp lệ sau refresh, không hiện lại form login khi phiên còn hiệu lực; đăng xuất/khóa tài khoản phải thu hồi quyền. Chỉ lưu thông tin phiên tối thiểu, không ghi token vào log. Danh sách được phép, thời hạn phiên và miền tài khoản do con người xác nhận. Nếu dùng GAS Execute as me, không mặc định Session.getActiveUser().getEmail() luôn có email. So sánh phương án GAS phù hợp với môi trường đã xác minh và phương án thêm dịch vụ xác thực được quản lý; nêu cấu hình, giới hạn và chi phí vận hành trước khi xin duyệt kiến trúc."
+    },
+    {
+      "title": "Vai trò & người phụ trách",
+      "human": "Chốt ma trận quyền, phạm vi dữ liệu và người chịu trách nhiệm.",
+      "ai": "Thiết kế bảng quyền, kiểm tra quyền và nhật ký thay đổi.",
+      "watch": "Ẩn nút trên giao diện không phải kiểm soát quyền.",
+      "text": "Có Employee, Module Owner, Admin và C-suite. Employee gửi, sửa/rút khi còn được phép và xem hồ sơ của mình. Module Owner xử lý hồ sơ thuộc module/phạm vi được giao. Admin quản trị cấu hình và truy cập trong giới hạn được cấp; không tự mở rộng vai trò. C-suite xem dashboard tổng hợp toàn công ty và chọn/thay người phụ trách từng module, kèm người dự phòng, phạm vi phòng ban, ngày hiệu lực và lý do. Quyền xem tổng hợp không tự cho phép đọc mọi tệp/chi tiết nhạy cảm. Mỗi API kiểm tra danh tính, hành động, module và phạm vi dữ liệu phía server. Đổi người phụ trách phải có bản xem trước hồ sơ đang chờ, xác nhận chuyển giao, cập nhật routing và audit; không đổi người quyết định trong lịch sử. Không cho tự nâng quyền hoặc bỏ người phụ trách mà không có phương án thay thế."
+    },
+    {
+      "title": "Nghiệp vụ & biểu mẫu",
+      "human": "Định nghĩa trường bắt buộc, điều kiện hợp lệ và quy trình duyệt.",
+      "ai": "Dựng schema, biểu mẫu và kiểm tra dữ liệu theo đặc tả.",
+      "watch": "Đổi cấu hình không được làm mất hồ sơ cũ.",
+      "text": "Đặt xe có thời gian đi/về, điểm đón/đến, số người, mục đích, tài xế/xe và kiểm tra trùng lịch. Họp có chủ trì, người tham gia, phòng, múi giờ, giờ bắt đầu/kết thúc và liên kết Calendar. Nghỉ phép có loại/ngày/lý do/bàn giao; sự cố có mức độ/vị trí/mô tả/người xử lý; chấm công có ngày/khung giờ/lý do điều chỉnh; nội dung có kênh/hạn duyệt/tài liệu; công việc có chủ sở hữu/hạn/trạng thái; báo cáo có kỳ/chỉ số/kết quả. Admin được đổi nhãn, thứ tự, bắt buộc, lựa chọn và thêm trường tùy chỉnh đơn giản theo module. Khóa định danh ổn định, lưu phiên bản biểu mẫu và snapshot nhãn của hồ sơ. Con người chốt SLA, ngày nghỉ, nguồn lực, cấp duyệt và ngoại lệ; AI chỉ đề xuất."
+    },
+    {
+      "title": "Duyệt & ngoại lệ",
+      "human": "Quyết định ai duyệt, khi nào trả lại và cách chuyển giao.",
+      "ai": "Mô hình hóa trạng thái, chống gửi lặp và thông báo lỗi.",
+      "watch": "Không báo thành công khi ghi dữ liệu hoặc Calendar thất bại.",
+      "text": "Quy trình chung: Nháp → Đã gửi → Đang xử lý → Đã duyệt/Không duyệt/Yêu cầu bổ sung → Hoàn tất; người gửi được rút theo chính sách đã chốt. Từ chối hoặc điều chỉnh bắt buộc có lý do. Kiểm tra version khi nhiều người cùng sửa, chống gửi/duyệt lặp bằng requestId và idempotency key. Lưu actor, thời gian, before/after và lý do cho thay đổi quan trọng. Đổi người phụ trách chuyển routing các hồ sơ đang chờ theo lựa chọn đã xác nhận. Email/Calendar thất bại phải lưu lỗi có thể thử lại, không ghi đè trạng thái nghiệp vụ thành công giả. Nêu rõ luồng thiếu quyền, trùng lịch, dữ liệu sai, người phụ trách nghỉ và tài khoản bị khóa."
+    },
+    {
+      "title": "Calendar & email",
+      "human": "Chọn lịch đích, người nhận, thời điểm gửi và quyền Google.",
+      "ai": "Đề xuất tích hợp OAuth, chống trùng và phục hồi lỗi.",
+      "watch": "Quyền trong app không tự cấp quyền trên Google Calendar.",
+      "text": "Chỉ tạo lịch họp/đặt xe sau bước nghiệp vụ đã được con người chỉ định. Xác nhận lịch dùng chung hay lịch cá nhân, người tổ chức, khách mời, múi giờ và quyền OAuth tối thiểu. Đăng nhập Google không thay thế đồng ý cấp quyền Calendar. Lưu calendarId/eventId và trạng thái đồng bộ; thử lại không tạo event trùng; đổi/hủy phải cập nhật event tương ứng, lưu lỗi khi bị thu hồi quyền. Không mặc định mọi người xem được lịch, chi tiết hoặc liên kết họp. Email thông báo theo mẫu từng module; hiển thị đúng người gửi có quyền gửi thực tế, không giả danh địa chỉ. Không tự gửi email/ghi lịch trong giai đoạn thiết kế này."
+    },
+    {
+      "title": "Dữ liệu & dashboard",
+      "human": "Chốt KPI, SLA, nguồn dữ liệu và phạm vi xem.",
+      "ai": "Đề xuất mô hình dữ liệu, tổng hợp và biểu đồ phù hợp.",
+      "watch": "Tách dữ liệu mẫu khỏi dữ liệu thật; không tính riêng trang đang xem.",
+      "text": "Đề xuất Users, Roles, ModuleAssignments, FormSchemas, Requests, ModuleDetails, Resources, CalendarSync và AuditLog với khóa ổn định và quan hệ rõ ràng. Một request có moduleId, ownerId, status, createdAt, dueAt, version; dữ liệu riêng module không nhồi thành hàng trăm cột rỗng. Dashboard C-suite có tổng yêu cầu theo module/trạng thái, tồn đọng và quá hạn theo người phụ trách, thời gian xử lý, xu hướng theo kỳ, mức sử dụng xe/phòng và tỷ lệ từ chối. Bộ lọc ngày/module/phòng ban/người phụ trách dùng chung, drill-down có kiểm tra quyền. Đề xuất donut, cột, đường và bảng ngoại lệ; chỉ dùng khi phù hợp với câu hỏi. Mỗi KPI ghi công thức, đơn vị, mẫu số, múi giờ và dữ liệu thiếu. Tổng hợp trên toàn tập dữ liệu được phép sau lọc, không chỉ trang hiện tại. Dữ liệu minh họa phải ghi nhãn và không làm phát sinh email/lịch thật."
+    },
+    {
+      "title": "Giao diện & trải nghiệm",
+      "human": "Chọn nhiệm vụ ưu tiên và tiêu chuẩn dễ sử dụng.",
+      "ai": "Đề xuất layout, typography, responsive và trạng thái giao diện.",
+      "watch": "Không ép mọi chữ một dòng bằng cách thu nhỏ hoặc cắt mất nội dung.",
+      "text": "Một font thống nhất, title lớn/in đậm, phân cấp heading rõ. Tận dụng chiều rộng màn hình bằng grid linh hoạt; desktop có vùng lọc, KPI và biểu đồ cân đối, mobile xếp lại một cột. Tránh khoảng trống vô nghĩa, chữ đè nhau và ngắt nhãn ở vị trí khó đọc. Nhãn ngắn/nút ưu tiên một dòng khi đủ chỗ; nội dung dài xuống dòng tự nhiên. Biểu đồ phải giảm mật độ tick, format thời gian rõ, có tooltip và bảng số liệu thay thế. Trạng thái loading, empty, error, success và thiếu quyền phải có; nút chặn bấm lặp khi đang gửi. Có bàn phím, focus rõ, tương phản dễ đọc và giảm chuyển động. Không dùng animation để che thời gian chờ hoặc tạo thành công giả."
+    },
+    {
+      "title": "Tách file & sửa lỗi",
+      "human": "Duyệt ranh giới module và mức phức tạp chấp nhận được.",
+      "ai": "Lập sơ đồ phụ thuộc, hợp đồng API và phạm vi file cần sửa.",
+      "watch": "Nhiều file GAS vẫn dùng chung global scope, không có thứ tự chạy để dựa vào.",
+      "text": "Không giữ giới hạn hai file của Section 1. Đề xuất bộ khung ban đầu: Code.gs (entry/RPC), Config.gs, Auth.gs, Access.gs, Data.gs, Requests.gs (routing và nghiệp vụ), Calendar.gs, Dashboard.gs; Index.html, Styles.html, Client.html, Modules.html, DashboardView.html, AdminView.html. Chỉ tách thêm Vehicle.gs/Meetings.gs khi nghiệp vụ đủ lớn; không tạo file cho từng nút. Các file .gs dùng chung global scope: không trùng tên hàm/const, không dựa thứ tự file. HTML Service chứa CSS và JS trong partial .html có thẻ style/script, include theo allowlist với template.evaluate(); không hứa import .css/.js trực tiếp trong editor GAS. Định nghĩa bảng API gồm tên hàm server, input/output, quyền và lỗi; RPC công khai phải là hàm top-level không kết thúc bằng dấu gạch dưới. Không tự đổi tên API khi sửa UI hoặc dùng fnName động không được kiểm tra. Khi sửa lỗi, liệt kê file bị ảnh hưởng và kiểm thử liên quan, giữ hợp đồng API, tránh viết lại app hoặc tạo Index-v2 không được entry sử dụng."
+    },
+    {
+      "title": "Đầu ra & nghiệm thu",
+      "human": "Xác nhận đặc tả và các quyết định còn mở trước khi tạo code.",
+      "ai": "Trả bộ đặc tả có thể review và checklist kiểm thử.",
+      "watch": "Chỉ dừng sau khi đủ đặc tả; không tự chuyển sang triển khai.",
+      "text": "Trong lượt này trả: tóm tắt phạm vi; câu hỏi còn mở; ma trận role × module × hành động × phạm vi; luồng chính/ngoại lệ; từ điển dữ liệu; danh sách màn hình; KPI có công thức; sơ đồ file và API; phương án Google login/Calendar cùng điều kiện triển khai; tiêu chí nghiệm thu. Không tạo mã nguồn, không chạy setup, không gửi email hoặc cấp OAuth. Checklist tối thiểu: refresh giữ phiên; người A không đọc/sửa hồ sơ B; người phụ trách chỉ xử lý module được giao; đổi phụ trách không mất hồ sơ chờ/lịch sử; C-suite xem tổng hợp đúng phạm vi; từ chối có lý do; trùng lịch bị chặn; retry không trùng yêu cầu/email/event; dashboard thống nhất với dữ liệu sau lọc; thu hồi quyền có hiệu lực; UI không chồng chữ. Nêu test dự kiến, không tuyên bố đã chạy test. Chờ con người duyệt đặc tả trước giai đoạn sinh code nhiều file."
+    }
+  ],
+  "excel": [
+    {"title":"Khảo sát schema","rule":"Đọc tối đa 10 dòng đầu để tìm header; xem khoảng 10 dòng dữ liệu không rỗng để suy luận ban đầu.","why":"Không quét 5.000 dòng chỉ để đoán kiểu cột. Mẫu không đủ thì ghi chưa xác định.","ask":"Header nằm ở dòng nào? Có sheet nào cần bỏ qua?"},
+    {"title":"Header nhiều tầng","rule":"Nhận diện nhóm/ô gộp, ghép nhãn thành khóa duy nhất; không bỏ cột tên trống hay trùng một cách âm thầm.","why":"Hai cột cùng tên có thể thuộc hai kỳ hoặc đơn vị khác nhau.","ask":"Nhóm này là kỳ báo cáo, khu vực hay chỉ tiêu?"},
+    {"title":"STT, ID & kiểu dữ liệu","rule":"STT là cột thứ tự, không SUM/AVG hay dùng làm KPI. ID giữ số 0 đầu; ngày theo định dạng và múi giờ đã chốt.","why":"Số nhìn giống số đo có thể chỉ là mã. Mẫu ít chưa đủ chứng minh kiểu.","ask":"Doanh thu đã gồm thuế chưa? Ngày 03/04 là ngày nào?"},
+    {"title":"Phỏng vấn bộ lọc","rule":"Trình bày từng cột và hỏi Search / Dropdown / Không lọc trước khi tạo dashboard hoặc code.","why":"AI đề xuất; người dùng chọn cách tìm dữ liệu theo công việc thực tế.","ask":"Bộ lọc dùng chính xác, khoảng hay nhiều lựa chọn?"},
+    {"title":"Chỉ số trên toàn dữ liệu","rule":"Sau khi chốt schema, đọc toàn bộ dữ liệu theo lô để tính chỉ số; thống kê toàn tập sau lọc, không chỉ mẫu 10 dòng/trang hiện tại.","why":"Mẫu để hiểu cấu trúc không phải tổng doanh nghiệp.","ask":"Tổng nào, đơn vị nào, mẫu số nào và loại dòng nào?"},
+    {"title":"Kiểm tra & xuất kết quả","rule":"Đối chiếu số dòng, tổng, null, trùng, kiểu ngày. CSV phải escape/UTF-8 và phòng formula injection; XLSX phải là file thật.","why":"Không đổi đuôi CSV thành XLSX; không âm thầm loại dòng để số đẹp.","ask":"Cần xuất toàn bộ hay chỉ phần đã lọc?"}
+  ],
+  "models": [
+    {"key":"gemini","name":"Gemini","source":"https://support.google.com/gemini/answer/17094296?hl=en","note":"Skills đang được triển khai theo tài khoản; nếu chỉ thấy Gems, xem thông báo chuyển đổi của Google. Không coi Gems là cùng định dạng cài đặt.","steps":[["Mở Skills","Trên máy tính, mở gemini.google.com. Vào Customize → Skills; mở More nếu menu đang thu gọn."],["Nạp SKILL","Chọn Create → Upload. Chọn SKILL.md hoặc ZIP/thư mục có SKILL.md; thêm tài liệu tham chiếu nếu cần."],["Kiểm tra & lưu","Kiểm tra tên, mô tả, nội dung và tệp tham chiếu. Chọn Upload rồi Create theo hộp thoại."],["Thử một yêu cầu","Mở chat mới, yêu cầu dùng skill để khảo sát Excel/CSV. Kiểm tra có hỏi bộ lọc trước khi tạo dashboard."]]},
+    {"key":"chatgpt","name":"ChatGPT","source":"https://learn.chatgpt.com/docs/build-skills","note":"Dùng ChatGPT desktop/Work có Skills. Đính kèm SKILL.md vào chat thường chỉ là cung cấp tài liệu, chưa cài skill. Với Codex dùng $skill-creator.","steps":[["Mở môi trường hỗ trợ","Trong ChatGPT desktop, mở Skills ở sidebar. Chuyển sang Work để tạo skill cá nhân bằng công cụ tích hợp."],["Gọi trình tạo","Gõ @skill-creator, đính kèm SKILL.md và yêu cầu tạo skill tái sử dụng từ nội dung này; giữ workflow, không tự thêm script."],["Review & lưu","Kiểm tra thư mục skill, frontmatter name/description và tài nguyên. Làm theo trình tạo để lưu; xác nhận skill có trong Skills."],["Gọi và kiểm tra","Trong chat mới, gõ @ rồi chọn skill. Gửi mẫu CSV; kiểm tra schema/STT/bộ lọc trước bước sinh code."]]},
+    {"key":"claude","name":"Claude","source":"https://support.claude.com/en/articles/12512180-use-skills-in-claude","note":"Tài khoản tổ chức có thể cần quản trị viên bật Skills và thực thi mã. Chỉ cài tệp từ nguồn tin cậy.","steps":[["Bật khả năng cần thiết","Settings → Capabilities: bật Code execution and file creation nếu chưa bật và chính sách tài khoản cho phép."],["Mở thư viện Skills","Vào Customize → Skills → dấu + → Create skill → Upload a skill."],["Tải ZIP & kích hoạt","Chọn ZIP chứa thư mục skill và SKILL.md. Kiểm tra mô tả rồi bật skill trong danh sách."],["Kiểm tra trên chat mới","Yêu cầu dùng skill với Excel/CSV. Kiểm tra AI dừng hỏi trước khi áp dụng bộ lọc hay sinh code."]]}
+  ],
+  "sources": [
+    ["Tách file trong GAS","https://developers.google.com/apps-script/guides/html/best-practices"],
+    ["Xác minh Google ID token","https://developers.google.com/identity/gsi/web/guides/verify-google-id-token"],
+    ["Giới hạn Session GAS","https://developers.google.com/apps-script/reference/base/session"],
+    ["Tạo sự kiện Calendar","https://developers.google.com/workspace/calendar/api/guides/create-events"],
+    ["Gemini Skills","https://support.google.com/gemini/answer/17094296?hl=en"],
+    ["Gemini chuyển từ Gems","https://support.google.com/gemini/answer/18560919?hl=en"],
+    ["ChatGPT Skills","https://learn.chatgpt.com/docs/build-skills"],
+    ["Claude Skills","https://support.claude.com/en/articles/12512180-use-skills-in-claude"]
+  ]
+}

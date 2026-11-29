@@ -25,6 +25,11 @@ function subscribe(notify: () => void) {
 }
 
 const messages: Record<string, string> = {
+  'Unable to save changes. Please try again.': 'Không lưu được thay đổi. Vui lòng thử lại.',
+  'This item changed elsewhere. Refresh and try again.': 'Nội dung đã được chỉnh sửa ở nơi khác. Làm mới rồi thử lại.',
+  'Saving timed out. Please check the current name before retrying.': 'Lưu quá thời gian chờ. Kiểm tra tên hiện tại trước khi thử lại.',
+  'Folder not found.': 'Không tìm thấy thư mục.',
+  'Item not found.': 'Không tìm thấy nội dung cần sửa.',
   "Choose Live mode": "Chọn chế độ Live",
   "Enable Live": "Bật Live",
   "Live setting updated.": "Đã cập nhật tính năng Live.",

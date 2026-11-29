@@ -25,6 +25,13 @@ async function main(){
    await page.locator('[data-icon-surface=course]').hover();await page.getByRole('button',{name:/Open sections for/}).click();await page.getByRole('button',{name:'Edit Prompt design',exact:true}).click();const dialog=page.getByRole('dialog',{name:'Edit name and description'});await dialog.getByLabel('Description',{exact:true}).fill('A new section description');
    await page.screenshot({path:path.join(out,'section-editor-'+width+'.png')});const bounds=await dialog.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width+1);await dialog.getByRole('button',{name:'Save',exact:true}).click();await dialog.waitFor({state:'detached'});assert.deepEqual(writes.map(write=>write.kind),['folder','folder','course','course','section']);assert.equal(await page.evaluate(()=>window.catalogRefreshes),3);
    await page.getByRole('button',{name:'Edit Prompt design',exact:true}).click();await page.getByRole('dialog').press('Escape');assert.equal(await page.getByRole('dialog').count(),0);
+   if(width===960){
+    await page.evaluate(()=>{const original=AbortSignal.timeout.bind(AbortSignal);AbortSignal.timeout=ms=>original(ms===15000?80:ms);});
+    await page.route('**/api/admin/catalog',async route=>{await new Promise(resolve=>setTimeout(resolve,250));await route.fulfill({status:200,json:{success:true}}).catch(()=>{});});
+    await page.getByRole('button',{name:'Edit Prompt design',exact:true}).click();const retry=page.getByRole('dialog');await retry.getByLabel('Name',{exact:true}).fill('Retained draft');await retry.getByRole('button',{name:'Save',exact:true}).click();await retry.getByRole('alert').waitFor();assert.match(await retry.getByRole('alert').innerText(),/timed out/);assert.equal(await retry.getByLabel('Name',{exact:true}).inputValue(),'Retained draft');assert.equal(await retry.getByRole('button',{name:'Save',exact:true}).isEnabled(),true);
+    await page.route('**/api/admin/catalog',route=>route.fulfill({status:400,body:'Bad Request',contentType:'text/plain'}));await retry.getByRole('button',{name:'Save',exact:true}).click();await page.waitForFunction(()=>document.querySelector('[role=alert]')?.textContent.includes('invalid response'));assert.equal(await retry.getByLabel('Name',{exact:true}).inputValue(),'Retained draft');
+    await page.route('**/api/admin/catalog',route=>route.fulfill({status:200,json:{success:true}}));await retry.getByRole('button',{name:'Save',exact:true}).click();await retry.waitFor({state:'detached'});
+   }
   }
   assert.deepEqual(errors,[]);await context.close();console.log('Catalog '+role+' '+width+': admin-only gears, native dialogs, retry/save and stable navigation passed');
  }}finally{await browser.close();await new Promise(resolve=>server.close(resolve));}

@@ -30,6 +30,11 @@ For visual verification, navigate directly to the requested slide, confirm its t
 
 ## Template-aware slide design
 
+Do not add repeating plain-text course-brand / SECTION-number strips to slide
+content (for example, “EIU · APPLIED AGENTIC AI” and “SECTION 2” across the top).
+Apply this to future slides as well. Preserve assigned template logos and
+reserved branding; this rule removes redundant content labels, not the frame.
+
 When designing or editing a section with an assigned slide template, design the slide content to fit that template's layout. Before editing, resolve the effective template for the target course/section from its current configuration and read the relevant template layout/frame: aspect ratio, usable content area, title/body regions, margins, and reserved logo/header/footer areas. Do not assume a template from the course name or a previous section; if the assignment cannot be resolved, ask for the missing template details before making template-dependent layout decisions.
 
 Compose or reflow native slide content within those regions: adapt columns, cards, typography, spacing and content density while retaining the section's visual identity and functionality. Preserve the template's branding and reserved areas. Applying a background/frame overlay to an unchanged slide is not sufficient. Do not cover the template with an opaque full-slide background, overlap its branding, clip content, or shrink text excessively to force a fit; shorten or regroup content and adjust the composition instead. This requirement takes precedence over preserving the old layout where that layout conflicts with the assigned template. Verify template fit and interactions as part of the requested change.

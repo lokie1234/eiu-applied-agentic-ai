@@ -1,0 +1,29 @@
+import {Fragment} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import outcomes from '../reuploaded/outcomes.module.css';
+import styles from './recap.module.css';
+
+const recap=[
+  'Nắm quy trình tạo web app với sự hỗ trợ của AI',
+  'Mô tả chức năng, dữ liệu và phân quyền trong prompt',
+  'Triển khai, kiểm thử và cải tiến trên Google Apps Script',
+];
+
+export default function SectionOneRecap(){
+  return <section className={frame.root} data-manager-recap data-preserve-original="true">
+    <div className={frame.ambient} aria-hidden="true">
+      <div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/>
+      <svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg>
+    </div>
+    <header className={`${frame.heading} ${outcomes.heading}`}><h1>Nhìn lại Section 1</h1></header>
+    <div className={`${outcomes.list} ${styles.list}`}>
+      {recap.map((text,index)=><Fragment key={text}>
+        {index>0&&<div className={`${outcomes.connector} ${styles.arrow}`} aria-hidden="true">↓</div>}
+        <article className={`${outcomes.card} ${styles.card} ${index===2?`${outcomes.highlight} ${styles.highlight}`:''}`} data-recap-card style={{animationDelay:`${index*.15}s`}}>
+          <span className={outcomes.number}>{String(index+1).padStart(2,'0')}</span>
+          <strong>{text}</strong><span className={`${outcomes.check} ${index===2?styles.done:''}`} aria-hidden="true">✓</span>
+        </article>
+      </Fragment>)}
+    </div>
+  </section>;
+}

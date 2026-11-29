@@ -46,15 +46,27 @@ supports local drafts only; authenticated submissions and live lists stay online
 Admin-only gears on the course chooser edit folder, course and section names and
 descriptions through `PATCH /api/admin/catalog`. The server checks the actual
 administrator session, origin, target existence and bounded plain-text fields.
-Course title/summary save together with an optimistic metadata comparison.
+Course title/summary save together with an optimistic `updated_at` comparison.
+Never filter a write by the full metadata JSON: embedded templates can make the
+PostgREST URL exceed the gateway limit (the Manager case reproduced a 32 KB URL
+and HTTP 400). A short ID/version predicate preserves conflict detection while
+metadata stays in the request body. Catalog writes use a bounded request signal;
+administrator verification and targeted item reads avoid loading the entire
+catalog twice before a save.
 Section display names and descriptions share one `sectionDetails[id]` metadata
 entry on their existing parent course, so both fields save atomically without
 changing section IDs, section keys, lesson bytes or access/template settings.
 Catalog loading, signed access and report labels resolve these display fields;
 the existing admin section rename also synchronizes an existing override.
-Folder edits reuse the shared master registry and report failed child writes.
+Folder edits update the authoritative master registry once, with the same
+version check. Catalog/access/report readers resolve child names from this
+registry; renaming must not rewrite each child's metadata or partially commit
+a rename across several courses. Folder IDs, course membership and passcodes
+stay unchanged.
 The client mounts its native dialog only on demand, retains failed drafts and
-refreshes the existing catalog after confirmed success. Teaching, Learning and
+refreshes the existing catalog after confirmed success. Timeouts and non-JSON
+gateway failures release the saving state and retain the draft for retry.
+Teaching, Learning and
 admin access previews have no editing controls; direct non-admin writes fail.
 
 Admin's course chooser has one **Passcode simulation** control in place of the

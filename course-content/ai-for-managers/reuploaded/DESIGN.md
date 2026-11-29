@@ -15,7 +15,7 @@
 
 ## Current 23-slide composition
 
-1. Applied Agentic AI for Managers — cover, official tool logos and team levels.
+1. Từ Prompt đến Web App — cover, official logos and shared system diagram.
 2. Outcomes, with the orientation inside “Lưu ý!”.
 3. Eight business ideas and their approved/rejected workflow illustrations.
 4. Learner idea submission / authorized presenter idea board.
@@ -70,6 +70,13 @@ trapping, Escape/backdrop closing, trigger focus restoration and inert backgroun
 Reduced motion disables ongoing pulses and moving arrows. Keep clickable tool
 links as buttons opening official sites in new tabs. Do not restore removed
 subtitle/instruction text or numbered layouts merely to fill space.
+
+`selection.css` is bundled only into this Manager Section 1. Static slide and
+dialog text cannot be selected by double-click or dragging. Inputs, textareas
+and editable fields retain text selection; explicit prompt/code copy buttons
+and their clipboard fallbacks retain their existing handlers. This is a CSS
+policy, not a click/double-click event interceptor. Focused acceptance uses
+`node scripts/verify-manager-selection.cjs` against the opaque offline player.
 
 Slide 6 and Workspace expansion use the existing reveal bridge and actual section
 IDs. Follow `docs/interactive-data-flow.md`. Root identity and Supabase remain

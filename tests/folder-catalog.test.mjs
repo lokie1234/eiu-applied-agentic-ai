@@ -23,6 +23,7 @@ function fixture() {
     return {
       select() { return this; }, order() { return this; },
       eq(key, value) { filters.push(row => row[key] === value); return this; },
+      is(key, value) { return this.eq(key, value); },
       neq(key, value) { filters.push(row => row[key] !== value); return this; },
       update(value) { update = value; return this; },
       maybeSingle: async () => { const res = result(); return { ...res, data: res.data?.[0] ?? null }; },

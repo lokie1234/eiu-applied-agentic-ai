@@ -14,11 +14,15 @@ export default function CatalogEditButton({kind,id,title,description=''}:{kind:'
     if(request.current||!value.trim())return;
     const controller=new AbortController();request.current=controller;setBusy(true);setError('');
     try{
-      const response=await fetch('/api/admin/catalog',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,id,title:value,description:detail}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});const data=await response.json();
+      const response=await fetch('/api/admin/catalog',{method:'PATCH',headers:{'Content-Type':'application/json'},body:JSON.stringify({kind,id,title:value,description:detail}),signal:AbortSignal.any([controller.signal,AbortSignal.timeout(15000)])});
+      const data=await response.json().catch(()=>null);
       if(controller.signal.aborted)return;
+      if(!data)throw Error(t('The server returned an invalid response. Your changes are kept; please retry.','Máy chủ trả về phản hồi không hợp lệ. Nội dung đã nhập vẫn được giữ; hãy thử lại.'));
       if(!response.ok||data.success!==true)throw Error(data.message||'Unable to save changes.');
       dialog.current?.close();setOpen(false);trigger.current?.focus();router.refresh();
-    }catch(reason){if(!controller.signal.aborted)setError(reason instanceof Error?reason.message:'Unable to save changes. Please retry.');}
+    }catch(reason){if(!controller.signal.aborted)setError(reason instanceof Error&&['TimeoutError','AbortError'].includes(reason.name)
+      ?t('Saving timed out. Your changes are kept. Check the current name before retrying.','Lưu quá thời gian chờ. Nội dung đã nhập vẫn được giữ. Kiểm tra tên hiện tại trước khi thử lại.')
+      :reason instanceof Error?reason.message:'Unable to save changes. Please retry.');}
     finally{if(request.current===controller){request.current=null;setBusy(false);}}
   };
   return <>

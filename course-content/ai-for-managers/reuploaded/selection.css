@@ -1,0 +1,15 @@
+/* This stylesheet is bundled only into the Manager Section 1 lesson. */
+[data-offline-canvas],
+[data-offline-canvas] * {
+  -webkit-user-select: none !important;
+  user-select: none !important;
+}
+
+/* Keep forms and manual clipboard fallbacks editable/selectable. */
+[data-offline-canvas] input,
+[data-offline-canvas] textarea,
+[data-offline-canvas] [contenteditable="true"],
+[data-offline-canvas] [contenteditable="true"] * {
+  -webkit-user-select: text !important;
+  user-select: text !important;
+}

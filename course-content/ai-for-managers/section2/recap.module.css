@@ -1,0 +1,10 @@
+.list{top:130px;bottom:46px}
+.card{animation:recapEnter .5s ease both}
+.card strong{font-size:22px;line-height:1.4}
+.highlight{grid-template-columns:48px 1fr 32px}
+.highlight strong{font-size:22px}
+.done{background:#e9ca8b;color:#082945}
+.arrow{animation:recapFlow 1.8s ease-in-out infinite}
+@keyframes recapEnter{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+@keyframes recapFlow{0%,100%{opacity:.6;transform:translateY(-1px)}50%{opacity:1;transform:translateY(2px)}}
+@media(prefers-reduced-motion:reduce){.card,.arrow{animation:none}}
