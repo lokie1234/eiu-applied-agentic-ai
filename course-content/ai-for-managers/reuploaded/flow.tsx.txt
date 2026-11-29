@@ -1,0 +1,47 @@
+import {useEffect,useState} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import icons from './tool-icons.json';
+import styles from './flow.module.css';
+
+const initial=[{name:'An',date:'YC-001',approved:true},{name:'Bình',date:'YC-002',approved:false}];
+const toolLinks={claude:'https://claude.ai/',chatgpt:'https://chatgpt.com/',gemini:'https://gemini.google.com/',sheets:'https://docs.google.com/spreadsheets/', 'apps-script':'https://script.google.com/home'};
+// Local demonstration only; no learner identity or report submission is collected.
+let demoPhase=0;
+export default function Flow(){
+  const [phase,setPhase]=useState(demoPhase);
+  useEffect(()=>{
+    const media=matchMedia('(prefers-reduced-motion:reduce)');
+    let timer:ReturnType<typeof setTimeout>|undefined;
+    function schedule(){clearTimeout(timer);if(media.matches){demoPhase=3;setPhase(3);return;}timer=setTimeout(()=>{const next=(phase+1)%4;demoPhase=next;setPhase(next);},[1800,2200,1800,4000][phase]);}
+    schedule();media.addEventListener('change',schedule);
+    return()=>{clearTimeout(timer);media.removeEventListener('change',schedule);};
+  },[phase]);
+  const rows=phase===0?initial:[...initial,{name:'Minh',date:'YC-003',approved:false}].map(row=>phase>=2?{...row,approved:true}:row);
+  const pending=rows.filter(row=>!row.approved).length;
+  return <section className={`${frame.root} ${styles.root}`} data-preserve-original="true" data-manager-flow data-demo-phase={phase}>
+    <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+    <header className={`${frame.heading} ${styles.heading}`}><h1>Quy trình cơ bản</h1></header>
+    <div className={styles.pipeline} aria-label="AI, Google Sheets và Google Apps Script tạo web app">
+      <article className={`${styles.step} ${styles.ai}`} data-flow-step="1"><div className={styles.aiIcons}>{(['claude','chatgpt','gemini'] as const).map(key=><a key={key} className={styles.toolLink} data-tool-link={key} data-interactive="true" href={toolLinks[key]} target="_blank" rel="noopener noreferrer" aria-label={`${icons[key].label} (mở tab mới)`} aria-describedby={`flow-tool-${key}`} onClick={event=>event.stopPropagation()}><img src={icons[key].src} alt={icons[key].label} width="52" height="52"/><span className={styles.tooltip} id={`flow-tool-${key}`} role="tooltip">{icons[key].label} ↗</span></a>)}</div></article>
+      <svg className={styles.down} viewBox="0 0 40 44" aria-hidden="true"><path className={styles.arrowBase} d="M20 4 V36 M10 26 L20 36 L30 26"/><path className={styles.arrowMotion} d="M20 4 V36 M10 26 L20 36 L30 26"/></svg>
+      <a className={`${styles.step} ${styles.toolLink}`} data-flow-step="2" data-tool-link="sheets" data-interactive="true" href={toolLinks.sheets} target="_blank" rel="noopener noreferrer" aria-label="Google Sheets (mở tab mới)" aria-describedby="flow-tool-sheets" onClick={event=>event.stopPropagation()}><img src={icons.sheets.src} alt="Google Sheets" width="58" height="58"/><span className={styles.tooltip} id="flow-tool-sheets" role="tooltip">Google Sheets ↗</span></a>
+      <svg className={styles.down} viewBox="0 0 40 44" aria-hidden="true"><path className={styles.arrowBase} d="M20 4 V36 M10 26 L20 36 L30 26"/><path className={styles.arrowMotion} d="M20 4 V36 M10 26 L20 36 L30 26"/></svg>
+      <a className={`${styles.step} ${styles.toolLink}`} data-flow-step="3" data-tool-link="apps-script" data-interactive="true" href={toolLinks['apps-script']} target="_blank" rel="noopener noreferrer" aria-label="Google Apps Script (mở tab mới)" aria-describedby="flow-tool-apps-script" onClick={event=>event.stopPropagation()}><img src={icons['apps-script'].src} alt="Google Apps Script" width="58" height="58"/><span className={styles.tooltip} id="flow-tool-apps-script" role="tooltip">Google Apps Script ↗</span></a>
+    </div>
+    <svg className={styles.connector} viewBox="0 0 960 540" aria-hidden="true"><path className={styles.arrowBase} d="M230 463 H272 Q288 463 288 447 V347 Q288 331 304 331 H352"/><path className={styles.arrowBase} d="m340 319 12 12-12 12"/><path className={styles.arrowMotion} d="M230 463 H272 Q288 463 288 447 V347 Q288 331 304 331 H352 m-12 -12 12 12-12 12"/></svg>
+    <section className={styles.browser} data-flow-app aria-label="Minh họa web app quản lý yêu cầu">
+      <div className={styles.chrome}><span className={styles.dots} aria-hidden="true"><i/><i/><i/></span><span className={styles.address}><svg viewBox="0 0 16 16" aria-hidden="true"><rect x="4" y="7" width="8" height="7" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>internal.app</span><span className={styles.demo}>DEMO</span></div>
+      <div className={styles.app}>
+        <aside className={styles.sidebar} aria-hidden="true"><b>↗</b><span>▦</span><span>☷</span><span>▣</span><span>◷</span></aside>
+        <main className={styles.workspace}>
+          <div className={styles.appHeading}><div><span className={styles.online}><i/>{['Đang hoạt động','Yêu cầu mới vừa được gửi','Đã duyệt yêu cầu','Dữ liệu đã cập nhật'][phase]}</span><h2>{phase===3?'Tổng quan xử lý':'Quản lý yêu cầu'}</h2></div><div className={styles.sequence} aria-label={`Giai đoạn ${phase+1} trên 4`}>{[0,1,2,3].map(step=><i key={step} data-active={step===phase}/>)}</div></div>
+          <div className={styles.stats}><div><span>Tổng yêu cầu</span><strong data-demo-total>{rows.length.toString().padStart(2,'0')}</strong></div><div><span>Chờ duyệt</span><strong data-demo-pending>{pending.toString().padStart(2,'0')}</strong></div><div><span>Đã duyệt</span><strong>{(rows.length-pending).toString().padStart(2,'0')}</strong></div></div>
+          {phase===3?<div className={styles.dashboard} data-demo-dashboard><div className={styles.chart}><h3>Yêu cầu trong tuần</h3><div className={styles.bars}>{[35,70,45,100,55].map((height,index)=><div key={index}><i style={{height:`${height}%`}}/><span>T{index+2}</span></div>)}</div></div><div className={styles.completion}><div className={styles.ring}><strong>100%</strong></div><span>Yêu cầu đã xử lý</span><small>✓ Dữ liệu đã đồng bộ</small></div></div>:<>
+            <div className={styles.listHeading}><h3>Yêu cầu gần đây</h3><span className={styles.event}>{phase===1?'＋ Có yêu cầu mới':phase===2?'✓ Duyệt thành công':'Đang nhận yêu cầu'}</span></div>
+            <div className={styles.requests}>{rows.map(row=><div className={styles.row} key={row.name} data-demo-row data-new={row.name==='Minh'&&phase===1}><span className={styles.avatar}>{row.name[0]}</span><strong>{row.name}</strong><span className={styles.date}>{row.date}</span>{row.approved?<span className={styles.approved}>✓ Đã duyệt</span>:<span className={styles.pending}>{phase===1?'Đang duyệt…':'Chờ duyệt'}</span>}</div>)}</div>
+          </>}
+        </main>
+      </div>
+    </section>
+  </section>;
+}

@@ -1,0 +1,2512 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý phê duyệt nội dung</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg: #f3f5f9;
+      --surface: #ffffff;
+      --border: #dfe5ef;
+      --text: #16202e;
+      --muted: #5a687c;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --neutral: #475569;
+      --neutral-bg: #e2e8f0;
+      --radius: 12px;
+      --shadow: 0 1px 4px rgba(15, 23, 42, 0.05), 0 4px 12px rgba(15, 23, 42, 0.03);
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea, svg, text {
+      font-family: var(--font-sans);
+    }
+
+    input, select, textarea {
+      font-size: 15px;
+    }
+
+    .hidden { display: none !important; }
+
+    /* AUTH SCREEN */
+    .auth-wrapper {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 28px;
+      box-shadow: var(--shadow);
+    }
+
+    .app-main-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0 0 8px 0;
+      line-height: 1.25;
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: 20px;
+      font-weight: 700;
+      margin: 0 0 16px 0;
+      line-height: 1.3;
+    }
+
+    .sub-title {
+      font-size: 16px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+      color: var(--text);
+    }
+
+    .muted { color: var(--muted); font-size: 14px; }
+
+    /* TOPBAR & SHELL */
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 28px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+    }
+
+    .role-pill {
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-weight: 700;
+      font-size: 13px;
+      background: #dbeafe;
+      color: #1e40af;
+      white-space: nowrap;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 0 24px;
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+    }
+
+    .nav-tab {
+      border: none;
+      background: transparent;
+      padding: 13px 16px;
+      font-size: 15px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      white-space: nowrap;
+    }
+
+    .nav-tab:hover { color: var(--text); }
+
+    .nav-tab.active {
+      color: var(--primary);
+      border-bottom-color: var(--primary);
+    }
+
+    .container {
+      width: 100%;
+      padding: 20px 24px 40px 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+    }
+
+    /* CONTROLS & FORMS */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .col-span-full {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-weight: 600;
+      color: var(--text);
+      font-size: 14px;
+    }
+
+    .req-star { color: var(--danger); margin-left: 3px; }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+      outline: none;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(29, 78, 216, 0.12);
+    }
+
+    input[readonly] {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 110px;
+      resize: vertical;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+    }
+
+    .btn {
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) { background: #f8fafc; }
+    .btn:disabled { opacity: 0.6; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 7px 12px;
+      font-size: 14px;
+    }
+
+    /* ALERTS & BANNERS */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      font-weight: 500;
+      margin-bottom: 4px;
+    }
+    .alert-error { background: var(--danger-bg); color: var(--danger); border: 1px solid #fecaca; }
+    .alert-success { background: var(--success-bg); color: var(--success); border: 1px solid #bbf7d0; }
+    .alert-info { background: #e0f2fe; color: #0369a1; border: 1px solid #bae6fd; }
+
+    /* KPI GRID */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      border-top: 4px solid #cbd5e1;
+    }
+
+    .kpi-card.kpi-total { border-top-color: var(--primary); }
+    .kpi-card.kpi-pending { border-top-color: #d97706; }
+    .kpi-card.kpi-approved { border-top-color: #16a34a; }
+    .kpi-card.kpi-rejected { border-top-color: #dc2626; }
+    .kpi-card.kpi-withdrawn { border-top-color: #64748b; }
+
+    .kpi-label {
+      font-size: 14px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 30px;
+      font-weight: 800;
+      margin-top: 6px;
+      line-height: 1.15;
+    }
+
+    /* FILTER BAR */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    /* CHARTS LAYOUT */
+    .charts-row-3 {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .charts-row-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .chart-box {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .chart-visual {
+      min-height: 180px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 500;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    .mini-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    .mini-table th, .mini-table td {
+      padding: 7px 8px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+    }
+
+    .mini-table th {
+      color: var(--muted);
+      font-weight: 600;
+      background: #f8fafc;
+    }
+
+    /* HEATMAP */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: 5px;
+      width: 100%;
+    }
+
+    .heat-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      background: #e2e8f0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 12px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    /* DATA TABLE */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+    }
+
+    table.data-table th,
+    table.data-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 15px;
+    }
+
+    table.data-table th {
+      background: #f8fafc;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    table.data-table tbody tr:hover {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .badge-pending { background: var(--warning-bg); color: var(--warning); }
+    .badge-approved { background: var(--success-bg); color: var(--success); }
+    .badge-rejected { background: var(--danger-bg); color: var(--danger); }
+    .badge-withdrawn { background: var(--neutral-bg); color: var(--neutral); }
+    .badge-sample { background: #ede9fe; color: #5b21b6; margin-left: 6px; }
+
+    /* MODAL */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 780px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      gap: 12px;
+    }
+
+    @media (max-width: 1120px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .charts-row-3 { grid-template-columns: 1fr; }
+      .charts-row-2 { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 720px) {
+      .form-grid, .form-grid-2, .kpi-grid, .filter-bar {
+        grid-template-columns: 1fr;
+      }
+      .topbar, .container { padding: 14px 16px; }
+      .brand-title { font-size: 24px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="loginView" class="auth-wrapper">
+    <div class="auth-card">
+      <h1 class="app-main-title">Quản lý phê duyệt nội dung</h1>
+      <p class="muted" style="margin-bottom: 20px;">Đăng nhập bằng tài khoản nội bộ được cấp để gửi và xét duyệt nội dung.</p>
+      <div id="loginError" class="alert alert-error hidden"></div>
+      <form id="loginForm" class="field" style="gap: 14px;">
+        <div class="field">
+          <label for="loginUsername">Tên đăng nhập</label>
+          <input id="loginUsername" type="text" autocomplete="username" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Mật khẩu</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required />
+        </div>
+        <button id="loginBtn" type="submit" class="btn btn-primary" style="width: 100%; margin-top: 6px;">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH BẮT BUỘC ĐỔI MẬT KHẨU LẦN ĐẦU -->
+  <div id="forceChangeView" class="auth-wrapper hidden">
+    <div class="auth-card">
+      <h1 class="app-main-title">Đổi mật khẩu lần đầu</h1>
+      <p class="muted" style="margin-bottom: 18px;">Vì lý do bảo mật, bạn cần đổi mật khẩu mới trước khi sử dụng hệ thống.</p>
+      <div id="forcePassError" class="alert alert-error hidden"></div>
+      <form id="forcePassForm" class="field" style="gap: 14px;">
+        <div class="field">
+          <label for="forceOldPass">Mật khẩu hiện tại</label>
+          <input id="forceOldPass" type="password" required />
+        </div>
+        <div class="field">
+          <label for="forceNewPass">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <input id="forceNewPass" type="password" minlength="6" required />
+        </div>
+        <div class="field">
+          <label for="forceConfirmPass">Xác nhận mật khẩu mới</label>
+          <input id="forceConfirmPass" type="password" minlength="6" required />
+        </div>
+        <div class="btn-row" style="margin-top: 6px;">
+          <button id="forcePassBtn" type="submit" class="btn btn-primary">Lưu mật khẩu mới</button>
+          <button type="button" id="forceLogoutBtn" class="btn">Đăng xuất</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- GIAO DIỆN CHÍNH -->
+  <div id="appShell" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="brand-title">Quản lý phê duyệt nội dung</h1>
+        <span id="roleBadge" class="role-pill"></span>
+      </div>
+      <div class="topbar-right">
+        <span id="userDisplay" style="font-weight: 600; font-size: 14px;"></span>
+        <button id="refreshBtn" type="button" class="btn btn-sm">Làm mới</button>
+        <button id="logoutBtn" type="button" class="btn btn-sm">Đăng xuất</button>
+      </div>
+    </header>
+
+    <nav id="navTabs" class="nav-tabs">
+      <button type="button" class="nav-tab active" data-tab="dashboardTab">Tổng quan &amp; Danh sách</button>
+      <button type="button" class="nav-tab" data-tab="createTab">Gửi yêu cầu mới</button>
+      <button type="button" class="nav-tab admin-only hidden" data-tab="usersTab">Quản lý tài khoản</button>
+      <button type="button" class="nav-tab admin-only hidden" data-tab="formConfigTab">Cấu hình biểu mẫu</button>
+      <button type="button" class="nav-tab" data-tab="logsTab">Nhật ký hoạt động</button>
+      <button type="button" class="nav-tab" data-tab="passwordTab">Đổi mật khẩu</button>
+    </nav>
+
+    <main class="container">
+      <div id="globalBanner" class="alert hidden"></div>
+
+      <!-- TAB 1: DASHBOARD & DANH SÁCH -->
+      <section id="dashboardTab" class="tab-panel" style="display: flex; flex-direction: column; gap: 20px;">
+        <!-- BỘ LỌC DÙNG CHUNG -->
+        <div class="card">
+          <h2 class="section-title">Bộ lọc thống kê và danh sách</h2>
+          <div class="filter-bar">
+            <div class="field">
+              <label for="fltFromDate">Từ ngày tạo</label>
+              <input id="fltFromDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="fltToDate">Đến ngày tạo</label>
+              <input id="fltToDate" type="date" />
+            </div>
+            <div class="field">
+              <label for="fltStatus">Trạng thái</label>
+              <select id="fltStatus">
+                <option value="ALL">Tất cả trạng thái</option>
+                <option value="Chờ duyệt">Chờ duyệt</option>
+                <option value="Đã duyệt">Đã duyệt</option>
+                <option value="Từ chối">Từ chối</option>
+                <option value="Đã rút">Đã rút</option>
+              </select>
+            </div>
+            <div class="field admin-only hidden">
+              <label for="fltDept">Phòng ban</label>
+              <select id="fltDept">
+                <option value="ALL">Tất cả phòng ban</option>
+              </select>
+            </div>
+            <div class="field admin-only hidden">
+              <label for="fltSource">Nguồn dữ liệu</label>
+              <select id="fltSource">
+                <option value="ALL">Tất cả (Thật &amp; Mẫu)</option>
+                <option value="REAL">Chỉ dữ liệu thật</option>
+                <option value="SAMPLE">Chỉ dữ liệu mẫu</option>
+              </select>
+            </div>
+          </div>
+          <div class="btn-row" style="margin-top: 14px;">
+            <button type="button" id="applyFilterBtn" class="btn btn-primary btn-sm">Áp dụng bộ lọc</button>
+            <button type="button" id="resetFilterBtn" class="btn btn-sm">Xóa bộ lọc</button>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="kpi-grid">
+          <div class="kpi-card kpi-total">
+            <div class="kpi-label">Tổng yêu cầu</div>
+            <div id="kpiTotal" class="kpi-value">0</div>
+          </div>
+          <div class="kpi-card kpi-pending">
+            <div class="kpi-label">Chờ duyệt</div>
+            <div id="kpiPending" class="kpi-value" style="color: var(--warning);">0</div>
+          </div>
+          <div class="kpi-card kpi-approved">
+            <div class="kpi-label">Đã duyệt</div>
+            <div id="kpiApproved" class="kpi-value" style="color: var(--success);">0</div>
+          </div>
+          <div class="kpi-card kpi-rejected">
+            <div class="kpi-label">Từ chối</div>
+            <div id="kpiRejected" class="kpi-value" style="color: var(--danger);">0</div>
+          </div>
+          <div class="kpi-card kpi-withdrawn">
+            <div class="kpi-label">Đã rút</div>
+            <div id="kpiWithdrawn" class="kpi-value" style="color: var(--neutral);">0</div>
+          </div>
+        </div>
+
+        <!-- 5 BIỂU ĐỒ ADMIN -->
+        <div id="adminChartsSection" class="admin-only hidden" style="display: flex; flex-direction: column; gap: 18px;">
+          <div class="charts-row-3">
+            <!-- 1. DONUT TRẠNG THÁI -->
+            <div class="card chart-box">
+              <div>
+                <h3 class="sub-title">1. Tỷ trọng trạng thái (Donut)</h3>
+                <div id="chartDonutWrap" class="chart-visual"></div>
+                <div id="chartDonutLegend" class="legend-list" style="justify-content: center; margin-top: 8px;"></div>
+              </div>
+              <table class="mini-table" id="chartDonutTable"></table>
+            </div>
+
+            <!-- 2. CỘT PHÒNG BAN -->
+            <div class="card chart-box">
+              <div>
+                <h3 class="sub-title">2. Số lượng theo phòng ban (Cột)</h3>
+                <div id="chartDeptWrap" class="chart-visual"></div>
+              </div>
+              <table class="mini-table" id="chartDeptTable"></table>
+            </div>
+
+            <!-- 3. ĐƯỜNG / VÙNG THEO THÁNG -->
+            <div class="card chart-box">
+              <div>
+                <h3 class="sub-title">3. Xu hướng theo tháng (Đường/Vùng)</h3>
+                <div id="chartMonthWrap" class="chart-visual"></div>
+              </div>
+              <table class="mini-table" id="chartMonthTable"></table>
+            </div>
+          </div>
+
+          <div class="charts-row-2">
+            <!-- 4. THANH XẾP CHỒNG LOẠI NỘI DUNG & TRẠNG THÁI -->
+            <div class="card chart-box">
+              <div>
+                <h3 class="sub-title">4. Trạng thái theo loại nội dung (Thanh xếp chồng)</h3>
+                <div id="chartStackWrap" class="chart-visual"></div>
+                <div id="chartStackLegend" class="legend-list" style="margin-top: 8px;"></div>
+              </div>
+              <table class="mini-table" id="chartStackTable"></table>
+            </div>
+
+            <!-- 5. HEATMAP 30 NGÀY GẦN NHẤT -->
+            <div class="card chart-box">
+              <div>
+                <h3 class="sub-title">5. Mật độ gửi yêu cầu 30 ngày gần nhất (Heatmap)</h3>
+                <div id="chartHeatmapWrap" class="heatmap-grid" style="margin: 10px 0;"></div>
+                <div class="legend-list">
+                  <span class="legend-item"><span class="legend-dot" style="background:#e2e8f0;"></span>0</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#93c5fd;"></span>1</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#3b82f6;"></span>2</span>
+                  <span class="legend-item"><span class="legend-dot" style="background:#1d4ed8;"></span>3+</span>
+                </div>
+              </div>
+              <table class="mini-table" id="chartHeatmapTable"></table>
+            </div>
+          </div>
+        </div>
+
+        <!-- BẢNG DANH SÁCH YÊU CẦU -->
+        <div class="card">
+          <h2 id="listHeading" class="section-title">Danh sách yêu cầu</h2>
+          <div id="requestsEmpty" class="alert alert-info hidden">Chưa có yêu cầu nào phù hợp với bộ lọc hiện tại.</div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Mã yêu cầu</th>
+                  <th>Người gửi / Phòng ban</th>
+                  <th>Loại &amp; Tiêu đề nội dung</th>
+                  <th>Thời gian áp dụng</th>
+                  <th>Trạng thái</th>
+                  <th>Ghi chú duyệt</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="requestsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GỬI YÊU CẦU MỚI -->
+      <section id="createTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 class="section-title">Gửi yêu cầu phê duyệt nội dung</h2>
+          <div id="createAlert" class="alert hidden"></div>
+          <form id="createReqForm" class="form-grid">
+            <div class="field">
+              <label>Người gửi</label>
+              <input id="reqSenderName" type="text" readonly />
+            </div>
+            <div class="field">
+              <label>Phòng ban</label>
+              <input id="reqSenderDept" type="text" readonly />
+            </div>
+            <div id="createDynamicFields" class="col-span-full form-grid"></div>
+            <div class="col-span-full btn-row" style="margin-top: 8px;">
+              <button id="submitReqBtn" type="submit" class="btn btn-primary">Gửi phê duyệt</button>
+              <button type="reset" class="btn">Nhập lại</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: QUẢN LÝ TÀI KHOẢN (ADMIN) -->
+      <section id="usersTab" class="tab-panel hidden" style="display: flex; flex-direction: column; gap: 20px;">
+        <div class="card">
+          <h2 class="section-title">Tạo tài khoản nhân viên mới</h2>
+          <div id="createUserAlert" class="alert hidden"></div>
+          <form id="createUserForm" class="form-grid">
+            <div class="field">
+              <label for="newFullName">Họ và tên <span class="req-star">*</span></label>
+              <input id="newFullName" type="text" required />
+            </div>
+            <div class="field">
+              <label for="newEmail">Email nhận thông báo <span class="req-star">*</span></label>
+              <input id="newEmail" type="email" required />
+            </div>
+            <div class="field">
+              <label for="newUsername">Tên đăng nhập (Username) <span class="req-star">*</span></label>
+              <input id="newUsername" type="text" required />
+            </div>
+            <div class="field">
+              <label for="newDept">Phòng ban <span class="req-star">*</span></label>
+              <input id="newDept" type="text" required />
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input id="newSendEmail" type="checkbox" checked style="width: auto;" />
+                Gửi email thông báo tài khoản và mật khẩu tạm
+              </label>
+            </div>
+            <div class="col-span-full btn-row">
+              <button id="createUserBtn" type="submit" class="btn btn-primary">Tạo tài khoản</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Danh sách tài khoản hệ thống</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Họ tên</th>
+                  <th>Email</th>
+                  <th>Phòng ban</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="usersTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CẤU HÌNH BIỂU MẪU (ADMIN) -->
+      <section id="formConfigTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 class="section-title">Cấu hình trường dữ liệu biểu mẫu</h2>
+          <p class="muted" style="margin-bottom: 16px;">Tùy chỉnh nhãn hiển thị, bắt buộc nhập, ẩn/hiện các trường mặc định và tối đa 4 trường mở rộng.</p>
+          <div id="cfgAlert" class="alert hidden"></div>
+          <form id="formConfigForm" style="display: flex; flex-direction: column; gap: 20px;">
+            <div id="baseFieldsConfig" class="form-grid-2"></div>
+            <div>
+              <div class="btn-row" style="justify-content: space-between; margin-bottom: 12px;">
+                <h3 class="sub-title" style="margin: 0;">Trường mở rộng (tối đa 4 trường)</h3>
+                <button type="button" id="addCustomFieldBtn" class="btn btn-sm">+ Thêm trường mở rộng</button>
+              </div>
+              <div id="customFieldsConfig" style="display: flex; flex-direction: column; gap: 14px;"></div>
+            </div>
+            <div class="btn-row">
+              <button id="saveCfgBtn" type="submit" class="btn btn-primary">Lưu cấu hình biểu mẫu</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 5: NHẬT KÝ HOẠT ĐỘNG -->
+      <section id="logsTab" class="tab-panel hidden">
+        <div class="card">
+          <h2 class="section-title">Lịch sử thao tác hệ thống</h2>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Người thực hiện</th>
+                  <th>Thao tác</th>
+                  <th>Mã đối tượng</th>
+                  <th>Chi tiết ghi chú</th>
+                </tr>
+              </thead>
+              <tbody id="logsTbody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 6: ĐỔI MẬT KHẨU -->
+      <section id="passwordTab" class="tab-panel hidden">
+        <div class="card" style="max-width: 560px;">
+          <h2 class="section-title">Đổi mật khẩu đăng nhập</h2>
+          <div id="changePassAlert" class="alert hidden"></div>
+          <form id="changePassForm" class="field" style="gap: 14px;">
+            <div class="field">
+              <label for="oldPassInput">Mật khẩu hiện tại</label>
+              <input id="oldPassInput" type="password" required />
+            </div>
+            <div class="field">
+              <label for="newPassInput">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+              <input id="newPassInput" type="password" minlength="6" required />
+            </div>
+            <div class="field">
+              <label for="confirmPassInput">Nhập lại mật khẩu mới</label>
+              <input id="confirmPassInput" type="password" minlength="6" required />
+            </div>
+            <div class="btn-row">
+              <button id="changePassBtn" type="submit" class="btn btn-primary">Cập nhật mật khẩu</button>
+            </div>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL XEM / SỬA / XỬ LÝ YÊU CẦU -->
+  <div id="requestModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="modalTitle" class="section-title" style="margin: 0;">Chi tiết yêu cầu</h2>
+        <button type="button" id="closeModalBtn" class="btn btn-sm">Đóng</button>
+      </div>
+      <div id="modalAlert" class="alert hidden"></div>
+      <form id="modalForm" class="form-grid-2">
+        <div class="field">
+          <label>Mã yêu cầu</label>
+          <input id="mReqId" type="text" readonly />
+        </div>
+        <div class="field">
+          <label>Người gửi &amp; Phòng ban</label>
+          <input id="mOwner" type="text" readonly />
+        </div>
+        <div id="modalDynamicFields" class="col-span-full form-grid-2"></div>
+
+        <!-- KHU VỰC XỬ LÝ CỦA ADMIN -->
+        <div id="adminDecisionBox" class="col-span-full form-grid-2 hidden" style="border-top: 1px solid var(--border); padding-top: 16px; margin-top: 6px;">
+          <div class="field">
+            <label for="mStatus">Quyết định trạng thái</label>
+            <select id="mStatus">
+              <option value="Chờ duyệt">Chờ duyệt</option>
+              <option value="Đã duyệt">Đã duyệt</option>
+              <option value="Từ chối">Từ chối</option>
+              <option value="Đã rút">Đã rút</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Người duyệt / Thời gian</label>
+            <input id="mDecidedInfo" type="text" readonly />
+          </div>
+          <div class="field col-span-full">
+            <label for="mAdminNote">Ghi chú phê duyệt (Bắt buộc nếu Từ chối)</label>
+            <textarea id="mAdminNote" placeholder="Nhập nhận xét, điều chỉnh hoặc lý do từ chối..."></textarea>
+          </div>
+        </div>
+
+        <!-- GHI CHÚ DÀNH CHO USER XEM -->
+        <div id="userReadonlyNoteBox" class="col-span-full hidden" style="border-top: 1px solid var(--border); padding-top: 14px;">
+          <div class="field">
+            <label>Kết quả &amp; Ghi chú từ quản trị viên</label>
+            <textarea id="mUserNoteView" readonly></textarea>
+          </div>
+        </div>
+
+        <div class="col-span-full btn-row" style="margin-top: 10px;">
+          <button id="mSaveBtn" type="submit" class="btn btn-primary hidden">Lưu thay đổi</button>
+          <button id="mWithdrawBtn" type="button" class="btn btn-danger hidden">Rút yêu cầu này</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL SỬA THÔNG TIN USER (ADMIN) -->
+  <div id="editUserModal" class="modal-backdrop hidden">
+    <div class="modal-card" style="max-width: 500px;">
+      <div class="modal-header">
+        <h2 class="section-title" style="margin: 0;">Cập nhật thông tin tài khoản</h2>
+        <button type="button" id="closeUserModalBtn" class="btn btn-sm">Đóng</button>
+      </div>
+      <div id="userModalAlert" class="alert hidden"></div>
+      <form id="editUserForm" class="field" style="gap: 14px;">
+        <input id="euUserId" type="hidden" />
+        <div class="field">
+          <label>Tên đăng nhập</label>
+          <input id="euUsername" type="text" readonly />
+        </div>
+        <div class="field">
+          <label for="euFullName">Họ và tên</label>
+          <input id="euFullName" type="text" required />
+        </div>
+        <div class="field">
+          <label for="euEmail">Email</label>
+          <input id="euEmail" type="email" required />
+        </div>
+        <div class="field">
+          <label for="euDept">Phòng ban</label>
+          <input id="euDept" type="text" required />
+        </div>
+        <div class="btn-row">
+          <button id="euSaveBtn" type="submit" class="btn btn-primary">Lưu thông tin</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = 'CONTENT_APPROVAL_SESSION_TOKEN';
+    let state = {
+      token: sessionStorage.getItem(TOKEN_KEY) || '',
+      user: null,
+      formConfig: null,
+      requests: [],
+      users: [],
+      logs: [],
+      activeRequestId: null
+    };
+
+    const $ = id => document.getElementById(id);
+
+    function showBanner(elId, msg, type) {
+      const el = $(elId);
+      if (!msg) {
+        el.classList.add('hidden');
+        el.textContent = '';
+        return;
+      }
+      el.className = 'alert ' + (type === 'success' ? 'alert-success' : type === 'info' ? 'alert-info' : 'alert-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function setLoading(btn, loading, textIdle, textBusy) {
+      btn.disabled = loading;
+      btn.textContent = loading ? textBusy : textIdle;
+    }
+
+    /* KHỞI ĐỘNG & KHÔI PHỤC PHIÊN */
+    window.addEventListener('DOMContentLoaded', () => {
+      bindEvents();
+      if (state.token) {
+        google.script.run
+          .withSuccessHandler(res => {
+            if (res && res.ok) {
+              onAuthenticated(res.user, res.formConfig);
+            } else {
+              clearSessionToLogin(res && res.error ? res.error : '');
+            }
+          })
+          .withFailureHandler(err => {
+            clearSessionToLogin('Lỗi kết nối máy chủ: ' + err.message);
+          })
+          .apiRestoreSession(state.token);
+      } else {
+        showView('loginView');
+      }
+    });
+
+    function showView(viewId) {
+      ['loginView', 'forceChangeView', 'appShell'].forEach(v => {
+        $(v).classList.toggle('hidden', v !== viewId);
+      });
+    }
+
+    function clearSessionToLogin(msg) {
+      sessionStorage.removeItem(TOKEN_KEY);
+      state.token = '';
+      state.user = null;
+      showView('loginView');
+      if (msg) showBanner('loginError', msg, 'error');
+    }
+
+    function onAuthenticated(user, formConfig) {
+      state.user = user;
+      state.formConfig = formConfig;
+      if (user.mustChangePassword) {
+        showView('forceChangeView');
+        return;
+      }
+      showView('appShell');
+      $('roleBadge').textContent = user.role === 'Admin' ? 'Quản trị viên (Admin)' : 'Nhân viên (User)';
+      $('userDisplay').textContent = user.fullName + ' (' + user.department + ')';
+      $('reqSenderName').value = user.fullName;
+      $('reqSenderDept').value = user.department;
+
+      const isAdmin = user.role === 'Admin';
+      document.querySelectorAll('.admin-only').forEach(el => {
+        el.classList.toggle('hidden', !isAdmin);
+      });
+      $('listHeading').textContent = isAdmin ? 'Toàn bộ yêu cầu phê duyệt' : 'Lịch sử yêu cầu của tôi';
+
+      renderDynamicFormFields('createDynamicFields', state.formConfig, null, false);
+      if (isAdmin) renderFormConfigEditor();
+      loadAllData();
+    }
+
+    function loadAllData() {
+      if (!state.token) return;
+      const btn = $('refreshBtn');
+      setLoading(btn, true, 'Làm mới', 'Đang tải...');
+      showBanner('globalBanner', '', '');
+
+      google.script.run
+        .withSuccessHandler(res => {
+          setLoading(btn, false, 'Làm mới', 'Đang tải...');
+          if (!res || !res.ok) {
+            if (res && res.error === 'MUST_CHANGE_PASSWORD') {
+              showView('forceChangeView');
+              return;
+            }
+            clearSessionToLogin(res ? res.error : 'Phiên làm việc hết hạn.');
+            return;
+          }
+          state.user = res.user;
+          state.formConfig = res.formConfig;
+          state.requests = res.requests || [];
+          state.users = res.users || [];
+          state.logs = res.logs || [];
+
+          populateDepartmentFilter();
+          renderDynamicFormFields('createDynamicFields', state.formConfig, null, false);
+          renderDashboardAndList();
+          if (state.user.role === 'Admin') {
+            renderUsersTable();
+            renderFormConfigEditor();
+          }
+          renderLogsTable();
+        })
+        .withFailureHandler(err => {
+          setLoading(btn, false, 'Làm mới', 'Đang tải...');
+          showBanner('globalBanner', 'Không thể tải dữ liệu: ' + err.message, 'error');
+        })
+        .apiLoadAppData(state.token);
+    }
+
+    function bindEvents() {
+      $('loginForm').addEventListener('submit', e => {
+        e.preventDefault();
+        showBanner('loginError', '', '');
+        const btn = $('loginBtn');
+        setLoading(btn, true, 'Đăng nhập', 'Đang xác thực...');
+        const u = $('loginUsername').value.trim();
+        const p = $('loginPassword').value;
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Đăng nhập', 'Đang xác thực...');
+            if (!res || !res.ok) {
+              showBanner('loginError', res ? res.error : 'Đăng nhập thất bại.', 'error');
+              return;
+            }
+            state.token = res.token;
+            sessionStorage.setItem(TOKEN_KEY, res.token);
+            $('loginPassword').value = '';
+            onAuthenticated(res.user, res.formConfig);
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Đăng nhập', 'Đang xác thực...');
+            showBanner('loginError', 'Lỗi hệ thống: ' + err.message, 'error');
+          })
+          .apiLogin(u, p);
+      });
+
+      $('forcePassForm').addEventListener('submit', e => {
+        e.preventDefault();
+        showBanner('forcePassError', '', '');
+        const oldP = $('forceOldPass').value;
+        const newP = $('forceNewPass').value;
+        const cfmP = $('forceConfirmPass').value;
+        if (newP !== cfmP) {
+          showBanner('forcePassError', 'Mật khẩu xác nhận không khớp.', 'error');
+          return;
+        }
+        const btn = $('forcePassBtn');
+        setLoading(btn, true, 'Lưu mật khẩu mới', 'Đang lưu...');
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Lưu mật khẩu mới', 'Đang lưu...');
+            if (!res || !res.ok) {
+              showBanner('forcePassError', res ? res.error : 'Không thể đổi mật khẩu.', 'error');
+              return;
+            }
+            state.user.mustChangePassword = false;
+            $('forceOldPass').value = '';
+            $('forceNewPass').value = '';
+            $('forceConfirmPass').value = '';
+            onAuthenticated(state.user, state.formConfig);
+            showBanner('globalBanner', 'Đổi mật khẩu thành công!', 'success');
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Lưu mật khẩu mới', 'Đang lưu...');
+            showBanner('forcePassError', err.message, 'error');
+          })
+          .apiChangePassword(state.token, oldP, newP);
+      });
+
+      $('forceLogoutBtn').addEventListener('click', handleLogout);
+      $('logoutBtn').addEventListener('click', handleLogout);
+      $('refreshBtn').addEventListener('click', loadAllData);
+
+      document.querySelectorAll('.nav-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          const target = tab.getAttribute('data-tab');
+          document.querySelectorAll('.tab-panel').forEach(p => {
+            p.classList.toggle('hidden', p.id !== target);
+          });
+        });
+      });
+
+      $('applyFilterBtn').addEventListener('click', renderDashboardAndList);
+      $('resetFilterBtn').addEventListener('click', () => {
+        $('fltFromDate').value = '';
+        $('fltToDate').value = '';
+        $('fltStatus').value = 'ALL';
+        $('fltDept').value = 'ALL';
+        $('fltSource').value = 'ALL';
+        renderDashboardAndList();
+      });
+
+      $('createReqForm').addEventListener('submit', e => {
+        e.preventDefault();
+        showBanner('createAlert', '', '');
+        const payload = collectFormValues('createDynamicFields', state.formConfig);
+        if (payload.startDate && payload.endDate && payload.endDate < payload.startDate) {
+          showBanner('createAlert', 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.', 'error');
+          return;
+        }
+        const btn = $('submitReqBtn');
+        setLoading(btn, true, 'Gửi phê duyệt', 'Đang gửi...');
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Gửi phê duyệt', 'Đang gửi...');
+            if (!res || !res.ok) {
+              showBanner('createAlert', res ? res.error : 'Gửi yêu cầu thất bại.', 'error');
+              return;
+            }
+            $('createReqForm').reset();
+            $('reqSenderName').value = state.user.fullName;
+            $('reqSenderDept').value = state.user.department;
+            showBanner('createAlert', 'Đã gửi yêu cầu thành công (Mã: ' + res.requestId + ').', 'success');
+            loadAllData();
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Gửi phê duyệt', 'Đang gửi...');
+            showBanner('createAlert', err.message, 'error');
+          })
+          .apiCreateRequest(state.token, payload);
+      });
+
+      $('closeModalBtn').addEventListener('click', () => $('requestModal').classList.add('hidden'));
+
+      $('modalForm').addEventListener('submit', e => {
+        e.preventDefault();
+        showBanner('modalAlert', '', '');
+        const req = state.requests.find(r => r.requestId === state.activeRequestId);
+        if (!req) return;
+
+        const payload = collectFormValues('modalDynamicFields', state.formConfig);
+        if (payload.startDate && payload.endDate && payload.endDate < payload.startDate) {
+          showBanner('modalAlert', 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.', 'error');
+          return;
+        }
+
+        const btn = $('mSaveBtn');
+        setLoading(btn, true, 'Lưu thay đổi', 'Đang lưu...');
+
+        if (state.user.role === 'Admin') {
+          payload.status = $('mStatus').value;
+          payload.adminNote = $('mAdminNote').value.trim();
+          google.script.run
+            .withSuccessHandler(res => {
+              setLoading(btn, false, 'Lưu thay đổi', 'Đang lưu...');
+              if (!res || !res.ok) {
+                showBanner('modalAlert', res ? res.error : 'Xử lý thất bại.', 'error');
+                return;
+              }
+              $('requestModal').classList.add('hidden');
+              showBanner('globalBanner', 'Đã cập nhật quyết định cho yêu cầu ' + req.requestId + '.', 'success');
+              loadAllData();
+            })
+            .withFailureHandler(err => {
+              setLoading(btn, false, 'Lưu thay đổi', 'Đang lưu...');
+              showBanner('modalAlert', err.message, 'error');
+            })
+            .apiAdminProcessRequest(state.token, req.requestId, payload);
+        } else {
+          google.script.run
+            .withSuccessHandler(res => {
+              setLoading(btn, false, 'Lưu thay đổi', 'Đang lưu...');
+              if (!res || !res.ok) {
+                showBanner('modalAlert', res ? res.error : 'Cập nhật thất bại.', 'error');
+                return;
+              }
+              $('requestModal').classList.add('hidden');
+              showBanner('globalBanner', 'Đã cập nhật nội dung yêu cầu ' + req.requestId + '.', 'success');
+              loadAllData();
+            })
+            .withFailureHandler(err => {
+              setLoading(btn, false, 'Lưu thay đổi', 'Đang lưu...');
+              showBanner('modalAlert', err.message, 'error');
+            })
+            .apiUpdateOwnRequest(state.token, req.requestId, payload);
+        }
+      });
+
+      $('mWithdrawBtn').addEventListener('click', () => {
+        const req = state.requests.find(r => r.requestId === state.activeRequestId);
+        if (!req) return;
+        const btn = $('mWithdrawBtn');
+        setLoading(btn, true, 'Rút yêu cầu này', 'Đang rút...');
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Rút yêu cầu này', 'Đang rút...');
+            if (!res || !res.ok) {
+              showBanner('modalAlert', res ? res.error : 'Không thể rút yêu cầu.', 'error');
+              return;
+            }
+            $('requestModal').classList.add('hidden');
+            showBanner('globalBanner', 'Đã rút yêu cầu ' + req.requestId + '.', 'info');
+            loadAllData();
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Rút yêu cầu này', 'Đang rút...');
+            showBanner('modalAlert', err.message, 'error');
+          })
+          .apiWithdrawRequest(state.token, req.requestId);
+      });
+
+      $('createUserForm').addEventListener('submit', e => {
+        e.preventDefault();
+        showBanner('createUserAlert', '', '');
+        const btn = $('createUserBtn');
+        setLoading(btn, true, 'Tạo tài khoản', 'Đang tạo...');
+
+        const payload = {
+          fullName: $('newFullName').value.trim(),
+          email: $('newEmail').value.trim(),
+          username: $('newUsername').value.trim(),
+          department: $('newDept').value.trim(),
+          sendEmail: $('newSendEmail').checked
+        };
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Tạo tài khoản', 'Đang tạo...');
+            if (!res || !res.ok) {
+              showBanner('createUserAlert', res ? res.error : 'Tạo tài khoản thất bại.', 'error');
+              return;
+            }
+            $('createUserForm').reset();
+            $('newSendEmail').checked = true;
+            let msg = 'Đã tạo tài khoản "' + res.username + '" với mật khẩu tạm: ' + res.tempPassword + '. ';
+            if (res.emailStatus && res.emailStatus.sent) {
+              msg += 'Đã gửi email thông báo thành công.';
+            } else if (res.emailStatus && res.emailStatus.error) {
+              msg += res.emailStatus.error;
+            }
+            showBanner('createUserAlert', msg, 'success');
+            loadAllData();
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Tạo tài khoản', 'Đang tạo...');
+            showBanner('createUserAlert', err.message, 'error');
+          })
+          .apiAdminCreateUser(state.token, payload);
+      });
+
+      $('closeUserModalBtn').addEventListener('click', () => $('editUserModal').classList.add('hidden'));
+      $('editUserForm').addEventListener('submit', e => {
+        e.preventDefault();
+        const btn = $('euSaveBtn');
+        setLoading(btn, true, 'Lưu thông tin', 'Đang lưu...');
+        const uid = $('euUserId').value;
+        const payload = {
+          fullName: $('euFullName').value.trim(),
+          email: $('euEmail').value.trim(),
+          department: $('euDept').value.trim()
+        };
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Lưu thông tin', 'Đang lưu...');
+            if (!res || !res.ok) {
+              showBanner('userModalAlert', res ? res.error : 'Cập nhật thất bại.', 'error');
+              return;
+            }
+            $('editUserModal').classList.add('hidden');
+            showBanner('globalBanner', 'Đã cập nhật thông tin tài khoản.', 'success');
+            loadAllData();
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Lưu thông tin', 'Đang lưu...');
+            showBanner('userModalAlert', err.message, 'error');
+          })
+          .apiAdminUpdateUser(state.token, uid, 'EDIT_INFO', payload);
+      });
+
+      $('addCustomFieldBtn').addEventListener('click', () => {
+        const container = $('customFieldsConfig');
+        if (container.children.length >= 4) {
+          showBanner('cfgAlert', 'Chỉ được thêm tối đa 4 trường mở rộng.', 'error');
+          return;
+        }
+        appendCustomConfigRow(container, {
+          id: 'cf_' + (Date.now() % 100000),
+          label: '',
+          type: 'text',
+          required: false,
+          visible: true,
+          options: []
+        });
+      });
+
+      $('formConfigForm').addEventListener('submit', e => {
+        e.preventDefault();
+        showBanner('cfgAlert', '', '');
+        const btn = $('saveCfgBtn');
+        setLoading(btn, true, 'Lưu cấu hình biểu mẫu', 'Đang lưu...');
+
+        const newCfg = { fields: {}, customFields: [] };
+        ['category', 'title', 'details', 'startDate', 'endDate', 'reason'].forEach(k => {
+          const row = document.querySelector('[data-base-key="' + k + '"]');
+          const item = {
+            label: row.querySelector('.cfg-label').value.trim(),
+            required: row.querySelector('.cfg-req').checked,
+            visible: row.querySelector('.cfg-vis').checked
+          };
+          if (k === 'category') {
+            item.options = row.querySelector('.cfg-opts').value.split(',').map(s => s.trim()).filter(Boolean);
+          }
+          newCfg.fields[k] = item;
+        });
+
+        document.querySelectorAll('#customFieldsConfig .custom-cfg-row').forEach(row => {
+          const label = row.querySelector('.cf-label').value.trim();
+          if (!label) return;
+          const type = row.querySelector('.cf-type').value;
+          const opts = row.querySelector('.cf-opts').value.split(',').map(s => s.trim()).filter(Boolean);
+          newCfg.customFields.push({
+            id: row.getAttribute('data-cf-id'),
+            label: label,
+            type: type,
+            required: row.querySelector('.cf-req').checked,
+            visible: row.querySelector('.cf-vis').checked,
+            options: opts
+          });
+        });
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Lưu cấu hình biểu mẫu', 'Đang lưu...');
+            if (!res || !res.ok) {
+              showBanner('cfgAlert', res ? res.error : 'Lưu cấu hình thất bại.', 'error');
+              return;
+            }
+            state.formConfig = res.formConfig;
+            renderDynamicFormFields('createDynamicFields', state.formConfig, null, false);
+            renderFormConfigEditor();
+            showBanner('cfgAlert', 'Đã lưu cấu hình biểu mẫu thành công!', 'success');
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Lưu cấu hình biểu mẫu', 'Đang lưu...');
+            showBanner('cfgAlert', err.message, 'error');
+          })
+          .apiAdminSaveFormConfig(state.token, newCfg);
+      });
+
+      $('changePassForm').addEventListener('submit', e => {
+        e.preventDefault();
+        showBanner('changePassAlert', '', '');
+        const oldP = $('oldPassInput').value;
+        const newP = $('newPassInput').value;
+        const cfmP = $('confirmPassInput').value;
+        if (newP !== cfmP) {
+          showBanner('changePassAlert', 'Xác nhận mật khẩu mới không khớp.', 'error');
+          return;
+        }
+        const btn = $('changePassBtn');
+        setLoading(btn, true, 'Cập nhật mật khẩu', 'Đang cập nhật...');
+
+        google.script.run
+          .withSuccessHandler(res => {
+            setLoading(btn, false, 'Cập nhật mật khẩu', 'Đang cập nhật...');
+            if (!res || !res.ok) {
+              showBanner('changePassAlert', res ? res.error : 'Đổi mật khẩu thất bại.', 'error');
+              return;
+            }
+            $('changePassForm').reset();
+            showBanner('changePassAlert', 'Đổi mật khẩu thành công!', 'success');
+          })
+          .withFailureHandler(err => {
+            setLoading(btn, false, 'Cập nhật mật khẩu', 'Đang cập nhật...');
+            showBanner('changePassAlert', err.message, 'error');
+          })
+          .apiChangePassword(state.token, oldP, newP);
+      });
+    }
+
+    function handleLogout() {
+      const tok = state.token;
+      clearSessionToLogin('');
+      if (tok) {
+        google.script.run.apiLogout(tok);
+      }
+    }
+
+    /* CHUẨN HÓA NGÀY PHÍA CLIENT PHÒNG TRƯỜNG HỢP CHUỖI CŨ */
+    function parseIsoDateStr(val) {
+      if (!val) return '';
+      const s = String(val).trim();
+      if (/^\d{4}-\d{2}-\d{2}/.test(s)) return s.slice(0, 10);
+      const d = new Date(s);
+      if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        return y + '-' + m + '-' + day;
+      }
+      return '';
+    }
+
+    /* RENDER BIỂU MẪU ĐỘNG */
+    function renderDynamicFormFields(containerId, cfg, record, readOnly) {
+      const wrap = $(containerId);
+      wrap.textContent = '';
+      if (!cfg || !cfg.fields) return;
+
+      const f = cfg.fields;
+      const customVals = (record && record.customData) ? record.customData : {};
+
+      const addFieldBox = (key, meta, inputEl, fullWidth) => {
+        if (!meta.visible) return;
+        const div = document.createElement('div');
+        div.className = 'field' + (fullWidth ? ' col-span-full' : '');
+
+        const lbl = document.createElement('label');
+        lbl.textContent = meta.label;
+        if (meta.required && !readOnly) {
+          const star = document.createElement('span');
+          star.className = 'req-star';
+          star.textContent = '*';
+          lbl.appendChild(star);
+        }
+        div.appendChild(lbl);
+        div.appendChild(inputEl);
+        wrap.appendChild(div);
+      };
+
+      const catSel = document.createElement('select');
+      catSel.setAttribute('data-field-key', 'category');
+      if (f.category.required) catSel.required = true;
+      if (readOnly) catSel.disabled = true;
+      const opts = f.category.options || ['Thông báo', 'Bài viết', 'Tài liệu'];
+      opts.forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o;
+        opt.textContent = o;
+        catSel.appendChild(opt);
+      });
+      if (record && record.category) catSel.value = record.category;
+      addFieldBox('category', f.category, catSel, false);
+
+      const sInp = document.createElement('input');
+      sInp.type = 'date';
+      sInp.setAttribute('data-field-key', 'startDate');
+      if (f.startDate.required) sInp.required = true;
+      if (readOnly) sInp.readOnly = true;
+      if (record && record.startDate) sInp.value = parseIsoDateStr(record.startDate);
+      addFieldBox('startDate', f.startDate, sInp, false);
+
+      const eInp = document.createElement('input');
+      eInp.type = 'date';
+      eInp.setAttribute('data-field-key', 'endDate');
+      if (f.endDate.required) eInp.required = true;
+      if (readOnly) eInp.readOnly = true;
+      if (record && record.endDate) eInp.value = parseIsoDateStr(record.endDate);
+      addFieldBox('endDate', f.endDate, eInp, false);
+
+      const tInp = document.createElement('input');
+      tInp.type = 'text';
+      tInp.setAttribute('data-field-key', 'title');
+      if (f.title.required) tInp.required = true;
+      if (readOnly) tInp.readOnly = true;
+      if (record && record.title) tInp.value = record.title;
+      addFieldBox('title', f.title, tInp, true);
+
+      const dInp = document.createElement('textarea');
+      dInp.setAttribute('data-field-key', 'details');
+      if (f.details.required) dInp.required = true;
+      if (readOnly) dInp.readOnly = true;
+      if (record && record.details) dInp.value = record.details;
+      addFieldBox('details', f.details, dInp, true);
+
+      const rInp = document.createElement('textarea');
+      rInp.style.minHeight = '76px';
+      rInp.setAttribute('data-field-key', 'reason');
+      if (f.reason.required) rInp.required = true;
+      if (readOnly) rInp.readOnly = true;
+      if (record && record.reason) rInp.value = record.reason;
+      addFieldBox('reason', f.reason, rInp, true);
+
+      (cfg.customFields || []).forEach(cf => {
+        if (!cf.visible) return;
+        let el;
+        if (cf.type === 'select') {
+          el = document.createElement('select');
+          const emptyOpt = document.createElement('option');
+          emptyOpt.value = '';
+          emptyOpt.textContent = '-- Chọn --';
+          el.appendChild(emptyOpt);
+          (cf.options || []).forEach(o => {
+            const opt = document.createElement('option');
+            opt.value = o;
+            opt.textContent = o;
+            el.appendChild(opt);
+          });
+          if (readOnly) el.disabled = true;
+        } else {
+          el = document.createElement('input');
+          el.type = cf.type || 'text';
+          if (readOnly) el.readOnly = true;
+        }
+        el.setAttribute('data-custom-id', cf.id);
+        if (cf.required) el.required = true;
+        if (customVals[cf.id] !== undefined) el.value = customVals[cf.id];
+        addFieldBox(cf.id, cf, el, false);
+      });
+    }
+
+    function collectFormValues(containerId, cfg) {
+      const wrap = $(containerId);
+      const out = {
+        category: '',
+        title: '',
+        details: '',
+        startDate: '',
+        endDate: '',
+        reason: '',
+        customData: {}
+      };
+      ['category', 'title', 'details', 'startDate', 'endDate', 'reason'].forEach(k => {
+        const el = wrap.querySelector('[data-field-key="' + k + '"]');
+        if (el) out[k] = el.value.trim();
+      });
+      (cfg.customFields || []).forEach(cf => {
+        const el = wrap.querySelector('[data-custom-id="' + cf.id + '"]');
+        if (el) out.customData[cf.id] = el.value.trim();
+      });
+      return out;
+    }
+
+    /* BỘ LỌC & DASHBOARD */
+    function populateDepartmentFilter() {
+      const sel = $('fltDept');
+      const prev = sel.value;
+      sel.textContent = '';
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL';
+      allOpt.textContent = 'Tất cả phòng ban';
+      sel.appendChild(allOpt);
+
+      const depts = Array.from(new Set(state.requests.map(r => r.department).filter(Boolean))).sort();
+      depts.forEach(d => {
+        const opt = document.createElement('option');
+        opt.value = d;
+        opt.textContent = d;
+        sel.appendChild(opt);
+      });
+      if (depts.includes(prev)) sel.value = prev;
+    }
+
+    function getFilteredRequests() {
+      const from = $('fltFromDate').value;
+      const to = $('fltToDate').value;
+      const status = $('fltStatus').value;
+      const dept = $('fltDept').value;
+      const source = $('fltSource').value;
+
+      return state.requests.filter(r => {
+        const cDate = parseIsoDateStr(r.createdAt);
+        if (from && cDate && cDate < from) return false;
+        if (to && cDate && cDate > to) return false;
+        if (status !== 'ALL' && r.status !== status) return false;
+        if (state.user.role === 'Admin') {
+          if (dept !== 'ALL' && r.department !== dept) return false;
+          if (source === 'REAL' && r.isSample) return false;
+          if (source === 'SAMPLE' && !r.isSample) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderDashboardAndList() {
+      const list = getFilteredRequests();
+      const counts = {
+        total: list.length,
+        pending: list.filter(r => r.status === 'Chờ duyệt').length,
+        approved: list.filter(r => r.status === 'Đã duyệt').length,
+        rejected: list.filter(r => r.status === 'Từ chối').length,
+        withdrawn: list.filter(r => r.status === 'Đã rút').length
+      };
+
+      $('kpiTotal').textContent = counts.total;
+      $('kpiPending').textContent = counts.pending;
+      $('kpiApproved').textContent = counts.approved;
+      $('kpiRejected').textContent = counts.rejected;
+      $('kpiWithdrawn').textContent = counts.withdrawn;
+
+      if (state.user.role === 'Admin') {
+        renderAdminCharts(list, counts);
+      }
+      renderRequestsTable(list);
+    }
+
+    function renderRequestsTable(list) {
+      const tbody = $('requestsTbody');
+      tbody.textContent = '';
+      $('requestsEmpty').classList.toggle('hidden', list.length > 0);
+
+      list.forEach(r => {
+        const tr = document.createElement('tr');
+
+        const tdId = document.createElement('td');
+        tdId.textContent = r.requestId;
+        if (r.isSample) {
+          const smp = document.createElement('span');
+          smp.className = 'badge badge-sample';
+          smp.textContent = 'Dữ liệu mẫu';
+          tdId.appendChild(smp);
+        }
+        tr.appendChild(tdId);
+
+        const tdOwner = document.createElement('td');
+        const bName = document.createElement('div');
+        bName.style.fontWeight = '600';
+        bName.textContent = r.ownerName;
+        const bDept = document.createElement('div');
+        bDept.className = 'muted';
+        bDept.textContent = r.department;
+        tdOwner.appendChild(bName);
+        tdOwner.appendChild(bDept);
+        tr.appendChild(tdOwner);
+
+        const tdTitle = document.createElement('td');
+        const bCat = document.createElement('div');
+        bCat.style.fontSize = '13px';
+        bCat.style.fontWeight = '700';
+        bCat.style.color = 'var(--primary)';
+        bCat.textContent = r.category;
+        const bTit = document.createElement('div');
+        bTit.textContent = r.title;
+        tdTitle.appendChild(bCat);
+        tdTitle.appendChild(bTit);
+        tr.appendChild(tdTitle);
+
+        const tdTime = document.createElement('td');
+        tdTime.textContent = (parseIsoDateStr(r.startDate) || '-') + ' → ' + (parseIsoDateStr(r.endDate) || '-');
+        tr.appendChild(tdTime);
+
+        const tdStatus = document.createElement('td');
+        const stBadge = document.createElement('span');
+        stBadge.className = 'badge ' + getStatusBadgeClass(r.status);
+        stBadge.textContent = r.status;
+        tdStatus.appendChild(stBadge);
+        tr.appendChild(tdStatus);
+
+        const tdNote = document.createElement('td');
+        tdNote.textContent = r.adminNote || '—';
+        tr.appendChild(tdNote);
+
+        const tdAct = document.createElement('td');
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm';
+        if (state.user.role === 'Admin') {
+          btn.textContent = 'Xem / Xử lý';
+          btn.classList.add('btn-primary');
+        } else {
+          btn.textContent = r.status === 'Chờ duyệt' ? 'Xem / Sửa' : 'Xem chi tiết';
+        }
+        btn.addEventListener('click', () => openRequestModal(r.requestId));
+        tdAct.appendChild(btn);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+    }
+
+    function getStatusBadgeClass(status) {
+      if (status === 'Đã duyệt') return 'badge-approved';
+      if (status === 'Từ chối') return 'badge-rejected';
+      if (status === 'Đã rút') return 'badge-withdrawn';
+      return 'badge-pending';
+    }
+
+    function openRequestModal(requestId) {
+      const req = state.requests.find(r => r.requestId === requestId);
+      if (!req) return;
+      state.activeRequestId = requestId;
+      showBanner('modalAlert', '', '');
+
+      const isAdmin = state.user.role === 'Admin';
+      const canUserEdit = !isAdmin && req.status === 'Chờ duyệt';
+      const editable = isAdmin || canUserEdit;
+
+      $('modalTitle').textContent = isAdmin ? 'Xử lý & Điều chỉnh yêu cầu' : (canUserEdit ? 'Chỉnh sửa yêu cầu đang chờ duyệt' : 'Chi tiết yêu cầu');
+      $('mReqId').value = req.requestId + (req.isSample ? ' [Dữ liệu mẫu]' : '');
+      $('mOwner').value = req.ownerName + ' - ' + req.department;
+
+      renderDynamicFormFields('modalDynamicFields', state.formConfig, req, !editable);
+
+      $('adminDecisionBox').classList.toggle('hidden', !isAdmin);
+      $('userReadonlyNoteBox').classList.toggle('hidden', isAdmin);
+      $('mSaveBtn').classList.toggle('hidden', !editable);
+      $('mWithdrawBtn').classList.toggle('hidden', !canUserEdit);
+
+      if (isAdmin) {
+        $('mStatus').value = req.status;
+        $('mAdminNote').value = req.adminNote || '';
+        $('mDecidedInfo').value = req.decidedBy ? (req.decidedBy + ' (' + req.decidedAt + ')') : 'Chưa ra quyết định';
+      } else {
+        $('mUserNoteView').value = req.adminNote || 'Chưa có ghi chú phản hồi.';
+      }
+
+      $('requestModal').classList.remove('hidden');
+    }
+
+    /* 5 BIỂU ĐỒ SVG/CSS NHẸ & CÂN ĐỐI */
+    function renderAdminCharts(list, counts) {
+      renderDonutChart(counts);
+      renderDeptBarChart(list);
+      renderMonthLineChart(list);
+      renderStackedCategoryChart(list);
+      renderHeatmapChart(list);
+    }
+
+    function renderDonutChart(counts) {
+      const items = [
+        { label: 'Chờ duyệt', val: counts.pending, color: '#d97706' },
+        { label: 'Đã duyệt', val: counts.approved, color: '#16a34a' },
+        { label: 'Từ chối', val: counts.rejected, color: '#dc2626' },
+        { label: 'Đã rút', val: counts.withdrawn, color: '#64748b' }
+      ];
+      const total = counts.total || 1;
+      const wrap = $('chartDonutWrap');
+      wrap.textContent = '';
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 180 180');
+      svg.style.width = '164px';
+      svg.style.height = '164px';
+
+      const r = 60;
+      const circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      if (counts.total === 0) {
+        const bg = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+        bg.setAttribute('cx', '90');
+        bg.setAttribute('cy', '90');
+        bg.setAttribute('r', String(r));
+        bg.setAttribute('fill', 'none');
+        bg.setAttribute('stroke', '#e2e8f0');
+        bg.setAttribute('stroke-width', '22');
+        svg.appendChild(bg);
+      } else {
+        items.forEach(it => {
+          if (it.val <= 0) return;
+          const dash = (it.val / total) * circ;
+          const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          c.setAttribute('cx', '90');
+          c.setAttribute('cy', '90');
+          c.setAttribute('r', String(r));
+          c.setAttribute('fill', 'none');
+          c.setAttribute('stroke', it.color);
+          c.setAttribute('stroke-width', '22');
+          c.setAttribute('stroke-dasharray', dash + ' ' + circ);
+          c.setAttribute('stroke-dashoffset', String(-offset));
+          c.setAttribute('transform', 'rotate(-90 90 90)');
+          svg.appendChild(c);
+          offset += dash;
+        });
+      }
+
+      const txt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+      txt.setAttribute('x', '90');
+      txt.setAttribute('y', '97');
+      txt.setAttribute('text-anchor', 'middle');
+      txt.setAttribute('font-size', '26');
+      txt.setAttribute('font-weight', '800');
+      txt.setAttribute('fill', '#16202e');
+      txt.textContent = String(counts.total);
+      svg.appendChild(txt);
+      wrap.appendChild(svg);
+
+      const leg = $('chartDonutLegend');
+      leg.textContent = '';
+      items.forEach(it => {
+        const span = document.createElement('span');
+        span.className = 'legend-item';
+        const dot = document.createElement('span');
+        dot.className = 'legend-dot';
+        dot.style.background = it.color;
+        span.appendChild(dot);
+        span.appendChild(document.createTextNode(it.label + ': ' + it.val));
+        leg.appendChild(span);
+      });
+
+      fillMiniTable('chartDonutTable', ['Trạng thái', 'Số lượng', 'Tỷ lệ'], items.map(it => [
+        it.label,
+        String(it.val),
+        counts.total ? Math.round((it.val * 100) / counts.total) + '%' : '0%'
+      ]));
+    }
+
+    function renderDeptBarChart(list) {
+      const map = {};
+      list.forEach(r => {
+        const d = r.department || 'Khác';
+        map[d] = (map[d] || 0) + 1;
+      });
+      const entries = Object.entries(map).sort((a, b) => b[1] - a[1]);
+      const maxVal = Math.max(1, ...entries.map(e => e[1]));
+
+      const wrap = $('chartDeptWrap');
+      wrap.textContent = '';
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const rowH = 34;
+      const h = Math.max(160, entries.length * rowH + 14);
+      svg.setAttribute('viewBox', '0 0 380 ' + h);
+      svg.style.width = '100%';
+
+      entries.forEach((e, idx) => {
+        const y = 10 + idx * rowH;
+        const barW = Math.max(4, Math.round((e[1] / maxVal) * 185));
+
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', '0');
+        lbl.setAttribute('y', String(y + 15));
+        lbl.setAttribute('font-size', '13');
+        lbl.setAttribute('font-weight', '500');
+        lbl.setAttribute('fill', '#16202e');
+        lbl.textContent = e[0].length > 18 ? e[0].slice(0, 17) + '…' : e[0];
+        svg.appendChild(lbl);
+
+        const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bgRect.setAttribute('x', '145');
+        bgRect.setAttribute('y', String(y));
+        bgRect.setAttribute('width', '185');
+        bgRect.setAttribute('height', '20');
+        bgRect.setAttribute('rx', '5');
+        bgRect.setAttribute('fill', '#f1f5f9');
+        svg.appendChild(bgRect);
+
+        const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        rect.setAttribute('x', '145');
+        rect.setAttribute('y', String(y));
+        rect.setAttribute('width', String(barW));
+        rect.setAttribute('height', '20');
+        rect.setAttribute('rx', '5');
+        rect.setAttribute('fill', '#1d4ed8');
+        svg.appendChild(rect);
+
+        const valTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        valTxt.setAttribute('x', '340');
+        valTxt.setAttribute('y', String(y + 15));
+        valTxt.setAttribute('font-size', '13');
+        valTxt.setAttribute('font-weight', '700');
+        valTxt.setAttribute('fill', '#16202e');
+        valTxt.textContent = String(e[1]);
+        svg.appendChild(valTxt);
+      });
+
+      wrap.appendChild(svg);
+      fillMiniTable('chartDeptTable', ['Phòng ban', 'Số yêu cầu'], entries.map(e => [e[0], String(e[1])]));
+    }
+
+    function renderMonthLineChart(list) {
+      const map = {};
+      list.forEach(r => {
+        const iso = parseIsoDateStr(r.createdAt);
+        const m = iso ? iso.slice(0, 7) : 'Không rõ';
+        map[m] = (map[m] || 0) + 1;
+      });
+      const entries = Object.entries(map).sort((a, b) => a[0].localeCompare(b[0]));
+      const wrap = $('chartMonthWrap');
+      wrap.textContent = '';
+
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 380 185');
+      svg.style.width = '100%';
+
+      if (entries.length > 0) {
+        const maxVal = Math.max(1, ...entries.map(e => e[1]));
+        const padL = 36, padR = 26, padT = 24, padB = 34;
+        const w = 380 - padL - padR;
+        const h = 185 - padT - padB;
+
+        // Đường lưới ngang nhẹ
+        [0, 0.5, 1].forEach(ratio => {
+          const gy = padT + h - ratio * h;
+          const line = document.createElementNS('http://www.w3.org/2000/svg', 'line');
+          line.setAttribute('x1', String(padL));
+          line.setAttribute('y1', String(gy));
+          line.setAttribute('x2', String(380 - padR));
+          line.setAttribute('y2', String(gy));
+          line.setAttribute('stroke', '#e2e8f0');
+          line.setAttribute('stroke-dasharray', '3 3');
+          svg.appendChild(line);
+        });
+
+        const pts = entries.map((e, i) => {
+          const x = entries.length === 1 ? padL + w / 2 : padL + (i * w) / (entries.length - 1);
+          const y = padT + h - (e[1] / maxVal) * h;
+          return { x, y, label: e[0], val: e[1] };
+        });
+
+        const areaD = 'M ' + pts[0].x + ' ' + (padT + h) + ' ' +
+          pts.map(p => 'L ' + p.x + ' ' + p.y).join(' ') +
+          ' L ' + pts[pts.length - 1].x + ' ' + (padT + h) + ' Z';
+        const area = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+        area.setAttribute('d', areaD);
+        area.setAttribute('fill', 'rgba(29, 78, 216, 0.14)');
+        svg.appendChild(area);
+
+        if (pts.length > 1) {
+          const poly = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+          poly.setAttribute('fill', 'none');
+          poly.setAttribute('stroke', '#1d4ed8');
+          poly.setAttribute('stroke-width', '2.5');
+          poly.setAttribute('points', pts.map(p => p.x + ',' + p.y).join(' '));
+          svg.appendChild(poly);
+        }
+
+        const step = Math.max(1, Math.ceil(pts.length / 6));
+        pts.forEach((p, idx) => {
+          const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
+          dot.setAttribute('cx', String(p.x));
+          dot.setAttribute('cy', String(p.y));
+          dot.setAttribute('r', '4.5');
+          dot.setAttribute('fill', '#1d4ed8');
+          svg.appendChild(dot);
+
+          const vTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+          vTxt.setAttribute('x', String(p.x));
+          vTxt.setAttribute('y', String(p.y - 9));
+          vTxt.setAttribute('text-anchor', 'middle');
+          vTxt.setAttribute('font-size', '12');
+          vTxt.setAttribute('font-weight', '700');
+          vTxt.setAttribute('fill', '#1d4ed8');
+          vTxt.textContent = String(p.val);
+          svg.appendChild(vTxt);
+
+          if (idx % step === 0 || idx === pts.length - 1) {
+            const xLbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+            xLbl.setAttribute('x', String(p.x));
+            xLbl.setAttribute('y', '173');
+            xLbl.setAttribute('text-anchor', 'middle');
+            xLbl.setAttribute('font-size', '12');
+            xLbl.setAttribute('fill', '#5a687c');
+            xLbl.textContent = p.label;
+            svg.appendChild(xLbl);
+          }
+        });
+      }
+
+      wrap.appendChild(svg);
+      fillMiniTable('chartMonthTable', ['Tháng', 'Số yêu cầu'], entries.map(e => [e[0], String(e[1])]));
+    }
+
+    function renderStackedCategoryChart(list) {
+      const cats = Array.from(new Set(list.map(r => r.category || 'Khác')));
+      if (cats.length === 0) cats.push('Thông báo', 'Bài viết', 'Tài liệu');
+
+      const wrap = $('chartStackWrap');
+      wrap.textContent = '';
+
+      const rows = cats.map(c => {
+        const sub = list.filter(r => (r.category || 'Khác') === c);
+        return {
+          cat: c,
+          pending: sub.filter(r => r.status === 'Chờ duyệt').length,
+          approved: sub.filter(r => r.status === 'Đã duyệt').length,
+          rejected: sub.filter(r => r.status === 'Từ chối').length,
+          withdrawn: sub.filter(r => r.status === 'Đã rút').length,
+          total: sub.length
+        };
+      });
+
+      const maxTotal = Math.max(1, ...rows.map(r => r.total));
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      const rowH = 38;
+      const h = Math.max(130, rows.length * rowH + 12);
+      svg.setAttribute('viewBox', '0 0 440 ' + h);
+      svg.style.width = '100%';
+
+      rows.forEach((r, i) => {
+        const y = 10 + i * rowH;
+        const lbl = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        lbl.setAttribute('x', '0');
+        lbl.setAttribute('y', String(y + 16));
+        lbl.setAttribute('font-size', '13');
+        lbl.setAttribute('font-weight', '600');
+        lbl.setAttribute('fill', '#16202e');
+        lbl.textContent = r.cat.slice(0, 16);
+        svg.appendChild(lbl);
+
+        const bgRect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+        bgRect.setAttribute('x', '125');
+        bgRect.setAttribute('y', String(y));
+        bgRect.setAttribute('width', '265');
+        bgRect.setAttribute('height', '22');
+        bgRect.setAttribute('rx', '5');
+        bgRect.setAttribute('fill', '#f1f5f9');
+        svg.appendChild(bgRect);
+
+        let curX = 125;
+        const maxW = 265;
+        const segs = [
+          { v: r.approved, c: '#16a34a' },
+          { v: r.pending, c: '#d97706' },
+          { v: r.rejected, c: '#dc2626' },
+          { v: r.withdrawn, c: '#64748b' }
+        ];
+        segs.forEach(s => {
+          if (s.v <= 0) return;
+          const sw = (s.v / maxTotal) * maxW;
+          const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
+          rect.setAttribute('x', String(curX));
+          rect.setAttribute('y', String(y));
+          rect.setAttribute('width', String(sw));
+          rect.setAttribute('height', '22');
+          rect.setAttribute('fill', s.c);
+          svg.appendChild(rect);
+          curX += sw;
+        });
+
+        const totTxt = document.createElementNS('http://www.w3.org/2000/svg', 'text');
+        totTxt.setAttribute('x', '400');
+        totTxt.setAttribute('y', String(y + 16));
+        totTxt.setAttribute('font-size', '13');
+        totTxt.setAttribute('font-weight', '700');
+        totTxt.setAttribute('fill', '#16202e');
+        totTxt.textContent = String(r.total);
+        svg.appendChild(totTxt);
+      });
+      wrap.appendChild(svg);
+
+      const leg = $('chartStackLegend');
+      leg.textContent = '';
+      [
+        { t: 'Đã duyệt', c: '#16a34a' },
+        { t: 'Chờ duyệt', c: '#d97706' },
+        { t: 'Từ chối', c: '#dc2626' },
+        { t: 'Đã rút', c: '#64748b' }
+      ].forEach(it => {
+        const sp = document.createElement('span');
+        sp.className = 'legend-item';
+        const d = document.createElement('span');
+        d.className = 'legend-dot';
+        d.style.background = it.c;
+        sp.appendChild(d);
+        sp.appendChild(document.createTextNode(it.t));
+        leg.appendChild(sp);
+      });
+
+      fillMiniTable('chartStackTable', ['Loại nội dung', 'Duyệt', 'Chờ', 'Từ chối', 'Rút'], rows.map(r => [
+        r.cat, String(r.approved), String(r.pending), String(r.rejected), String(r.withdrawn)
+      ]));
+    }
+
+    function renderHeatmapChart(list) {
+      const wrap = $('chartHeatmapWrap');
+      wrap.textContent = '';
+
+      const dayCounts = {};
+      list.forEach(r => {
+        const d = parseIsoDateStr(r.createdAt);
+        if (d) dayCounts[d] = (dayCounts[d] || 0) + 1;
+      });
+
+      const cells = [];
+      const today = new Date();
+      for (let i = 29; i >= 0; i--) {
+        const dt = new Date(today.getTime() - i * 86400000);
+        const y = dt.getFullYear();
+        const m = String(dt.getMonth() + 1).padStart(2, '0');
+        const day = String(dt.getDate()).padStart(2, '0');
+        const iso = y + '-' + m + '-' + day;
+        const cnt = dayCounts[iso] || 0;
+        cells.push({ date: iso, count: cnt });
+
+        const div = document.createElement('div');
+        div.className = 'heat-cell';
+        div.title = iso + ': ' + cnt + ' yêu cầu';
+        div.textContent = String(cnt);
+        if (cnt === 1) div.style.background = '#93c5fd';
+        else if (cnt === 2) { div.style.background = '#3b82f6'; div.style.color = '#fff'; }
+        else if (cnt >= 3) { div.style.background = '#1d4ed8'; div.style.color = '#fff'; }
+        wrap.appendChild(div);
+      }
+
+      const activeDays = cells.filter(c => c.count > 0).length;
+      const peak = cells.reduce((acc, c) => (c.count > acc.count ? c : acc), { date: '-', count: 0 });
+      fillMiniTable('chartHeatmapTable', ['Chỉ số 30 ngày gần nhất', 'Giá trị'], [
+        ['Số ngày có phát sinh yêu cầu', activeDays + ' / 30 ngày'],
+        ['Ngày cao điểm nhất', peak.count > 0 ? (peak.date + ' (' + peak.count + ' yêu cầu)') : 'Không có']
+      ]);
+    }
+
+    function fillMiniTable(tableId, headers, rows) {
+      const tbl = $(tableId);
+      tbl.textContent = '';
+      const thead = document.createElement('thead');
+      const htr = document.createElement('tr');
+      headers.forEach(h => {
+        const th = document.createElement('th');
+        th.textContent = h;
+        htr.appendChild(th);
+      });
+      thead.appendChild(htr);
+      tbl.appendChild(thead);
+
+      const tbody = document.createElement('tbody');
+      rows.forEach(r => {
+        const tr = document.createElement('tr');
+        r.forEach(cell => {
+          const td = document.createElement('td');
+          td.textContent = cell;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+      tbl.appendChild(tbody);
+    }
+
+    /* QUẢN LÝ USERS (ADMIN) */
+    function renderUsersTable() {
+      const tbody = $('usersTbody');
+      tbody.textContent = '';
+
+      state.users.forEach(u => {
+        const tr = document.createElement('tr');
+
+        const tdUn = document.createElement('td');
+        tdUn.style.fontWeight = '600';
+        tdUn.textContent = u.username;
+        if (u.isSample) {
+          const b = document.createElement('span');
+          b.className = 'badge badge-sample';
+          b.textContent = 'Hồ sơ mẫu';
+          tdUn.appendChild(b);
+        }
+        tr.appendChild(tdUn);
+
+        const tdFn = document.createElement('td');
+        tdFn.textContent = u.fullName;
+        tr.appendChild(tdFn);
+
+        const tdEm = document.createElement('td');
+        tdEm.textContent = u.email;
+        tr.appendChild(tdEm);
+
+        const tdDp = document.createElement('td');
+        tdDp.textContent = u.department;
+        tr.appendChild(tdDp);
+
+        const tdRl = document.createElement('td');
+        tdRl.textContent = u.role;
+        tr.appendChild(tdRl);
+
+        const tdSt = document.createElement('td');
+        const st = document.createElement('span');
+        st.className = 'badge ' + (u.active ? 'badge-approved' : 'badge-rejected');
+        st.textContent = u.isSample ? 'Mẫu (Không đăng nhập)' : (u.active ? 'Hoạt động' : 'Đã khóa');
+        tdSt.appendChild(st);
+        tr.appendChild(tdSt);
+
+        const tdAct = document.createElement('td');
+        if (u.isSample) {
+          tdAct.textContent = '—';
+        } else {
+          const row = document.createElement('div');
+          row.className = 'btn-row';
+
+          const editBtn = document.createElement('button');
+          editBtn.type = 'button';
+          editBtn.className = 'btn btn-sm';
+          editBtn.textContent = 'Sửa';
+          editBtn.addEventListener('click', () => {
+            $('euUserId').value = u.userId;
+            $('euUsername').value = u.username;
+            $('euFullName').value = u.fullName;
+            $('euEmail').value = u.email;
+            $('euDept').value = u.department;
+            showBanner('userModalAlert', '', '');
+            $('editUserModal').classList.remove('hidden');
+          });
+          row.appendChild(editBtn);
+
+          if (u.userId !== state.user.userId) {
+            const lockBtn = document.createElement('button');
+            lockBtn.type = 'button';
+            lockBtn.className = 'btn btn-sm';
+            lockBtn.textContent = u.active ? 'Khóa' : 'Mở khóa';
+            lockBtn.addEventListener('click', () => handleUserAdminAction(u.userId, 'TOGGLE_ACTIVE', false));
+            row.appendChild(lockBtn);
+          }
+
+          const resetBtn = document.createElement('button');
+          resetBtn.type = 'button';
+          resetBtn.className = 'btn btn-sm';
+          resetBtn.textContent = 'Reset MK';
+          resetBtn.addEventListener('click', () => handleUserAdminAction(u.userId, 'RESET_PASSWORD', true));
+          row.appendChild(resetBtn);
+
+          tdAct.appendChild(row);
+        }
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+    }
+
+    function handleUserAdminAction(userId, actionType, askEmail) {
+      let sendEmail = false;
+      if (askEmail) {
+        sendEmail = window.confirm('Gửi email thông báo mật khẩu tạm mới cho người dùng này? (Bấm Cancel để chỉ cấp lại mật khẩu trên màn hình)');
+      }
+      google.script.run
+        .withSuccessHandler(res => {
+          if (!res || !res.ok) {
+            showBanner('globalBanner', res ? res.error : 'Thao tác thất bại.', 'error');
+            return;
+          }
+          if (actionType === 'RESET_PASSWORD') {
+            showBanner('globalBanner', 'Đã reset mật khẩu cho ' + res.username + '. Mật khẩu tạm mới: ' + res.tempPassword + ' ' + (res.emailMsg || ''), 'success');
+          } else {
+            showBanner('globalBanner', res.active ? 'Đã mở khóa tài khoản.' : 'Đã khóa tài khoản và thu hồi phiên đăng nhập.', 'info');
+          }
+          loadAllData();
+        })
+        .withFailureHandler(err => {
+          showBanner('globalBanner', err.message, 'error');
+        })
+        .apiAdminUpdateUser(state.token, userId, actionType, { sendEmail: sendEmail });
+    }
+
+    /* CẤU HÌNH BIỂU MẪU (ADMIN) */
+    function renderFormConfigEditor() {
+      const baseWrap = $('baseFieldsConfig');
+      baseWrap.textContent = '';
+      const cfg = state.formConfig;
+
+      const baseOrder = ['category', 'title', 'details', 'startDate', 'endDate', 'reason'];
+      baseOrder.forEach(k => {
+        const meta = cfg.fields[k];
+        const card = document.createElement('div');
+        card.className = 'card';
+        card.style.boxShadow = 'none';
+        card.setAttribute('data-base-key', k);
+
+        const title = document.createElement('div');
+        title.style.fontWeight = '700';
+        title.style.marginBottom = '10px';
+        title.textContent = 'Trường hệ thống: ' + k;
+        card.appendChild(title);
+
+        const lblField = document.createElement('div');
+        lblField.className = 'field';
+        const lbl = document.createElement('label');
+        lbl.textContent = 'Nhãn hiển thị';
+        const inp = document.createElement('input');
+        inp.type = 'text';
+        inp.className = 'cfg-label';
+        inp.value = meta.label;
+        lblField.appendChild(lbl);
+        lblField.appendChild(inp);
+        card.appendChild(lblField);
+
+        if (k === 'category') {
+          const optField = document.createElement('div');
+          optField.className = 'field';
+          optField.style.marginTop = '10px';
+          const oLbl = document.createElement('label');
+          oLbl.textContent = 'Lựa chọn dropdown (cách nhau dấu phẩy)';
+          const oInp = document.createElement('input');
+          oInp.type = 'text';
+          oInp.className = 'cfg-opts';
+          oInp.value = (meta.options || []).join(', ');
+          optField.appendChild(oLbl);
+          optField.appendChild(oInp);
+          card.appendChild(optField);
+        }
+
+        const chkRow = document.createElement('div');
+        chkRow.className = 'btn-row';
+        chkRow.style.marginTop = '10px';
+
+        const reqLbl = document.createElement('label');
+        const reqChk = document.createElement('input');
+        reqChk.type = 'checkbox';
+        reqChk.className = 'cfg-req';
+        reqChk.checked = meta.required;
+        reqLbl.appendChild(reqChk);
+        reqLbl.appendChild(document.createTextNode(' Bắt buộc nhập'));
+
+        const visLbl = document.createElement('label');
+        const visChk = document.createElement('input');
+        visChk.type = 'checkbox';
+        visChk.className = 'cfg-vis';
+        visChk.checked = meta.visible;
+        visLbl.appendChild(visChk);
+        visLbl.appendChild(document.createTextNode(' Hiển thị'));
+
+        chkRow.appendChild(reqLbl);
+        chkRow.appendChild(visLbl);
+        card.appendChild(chkRow);
+
+        baseWrap.appendChild(card);
+      });
+
+      const customWrap = $('customFieldsConfig');
+      customWrap.textContent = '';
+      (cfg.customFields || []).forEach(cf => appendCustomConfigRow(customWrap, cf));
+    }
+
+    function appendCustomConfigRow(container, cf) {
+      const row = document.createElement('div');
+      row.className = 'card custom-cfg-row form-grid';
+      row.style.boxShadow = 'none';
+      row.setAttribute('data-cf-id', cf.id);
+
+      const f1 = document.createElement('div');
+      f1.className = 'field';
+      const l1 = document.createElement('label');
+      l1.textContent = 'Nhãn trường (' + cf.id + ')';
+      const i1 = document.createElement('input');
+      i1.type = 'text';
+      i1.className = 'cf-label';
+      i1.value = cf.label || '';
+      f1.appendChild(l1);
+      f1.appendChild(i1);
+
+      const f2 = document.createElement('div');
+      f2.className = 'field';
+      const l2 = document.createElement('label');
+      l2.textContent = 'Kiểu dữ liệu';
+      const s2 = document.createElement('select');
+      s2.className = 'cf-type';
+      [
+        { v: 'text', t: 'Văn bản (text)' },
+        { v: 'number', t: 'Số (number)' },
+        { v: 'date', t: 'Ngày (date)' },
+        { v: 'select', t: 'Danh sách chọn (select)' }
+      ].forEach(o => {
+        const opt = document.createElement('option');
+        opt.value = o.v;
+        opt.textContent = o.t;
+        s2.appendChild(opt);
+      });
+      s2.value = cf.type || 'text';
+      f2.appendChild(l2);
+      f2.appendChild(s2);
+
+      const f3 = document.createElement('div');
+      f3.className = 'field';
+      const l3 = document.createElement('label');
+      l3.textContent = 'Tùy chọn nếu là select (dấu phẩy)';
+      const i3 = document.createElement('input');
+      i3.type = 'text';
+      i3.className = 'cf-opts';
+      i3.value = (cf.options || []).join(', ');
+      f3.appendChild(l3);
+      f3.appendChild(i3);
+
+      const f4 = document.createElement('div');
+      f4.className = 'col-span-full btn-row';
+      const reqL = document.createElement('label');
+      const reqC = document.createElement('input');
+      reqC.type = 'checkbox';
+      reqC.className = 'cf-req';
+      reqC.checked = cf.required === true;
+      reqL.appendChild(reqC);
+      reqL.appendChild(document.createTextNode(' Bắt buộc'));
+
+      const visL = document.createElement('label');
+      const visC = document.createElement('input');
+      visC.type = 'checkbox';
+      visC.className = 'cf-vis';
+      visC.checked = cf.visible !== false;
+      visL.appendChild(visC);
+      visL.appendChild(document.createTextNode(' Hiển thị'));
+
+      const delBtn = document.createElement('button');
+      delBtn.type = 'button';
+      delBtn.className = 'btn btn-danger btn-sm';
+      delBtn.textContent = 'Xóa trường';
+      delBtn.addEventListener('click', () => row.remove());
+
+      f4.appendChild(reqL);
+      f4.appendChild(visL);
+      f4.appendChild(delBtn);
+
+      row.appendChild(f1);
+      row.appendChild(f2);
+      row.appendChild(f3);
+      row.appendChild(f4);
+      container.appendChild(row);
+    }
+
+    /* NHẬT KÝ HOẠT ĐỘNG */
+    function renderLogsTable() {
+      const tbody = $('logsTbody');
+      tbody.textContent = '';
+      state.logs.forEach(l => {
+        const tr = document.createElement('tr');
+        [l.timestamp, l.actor, l.action, l.requestId || '—', l.note].forEach(val => {
+          const td = document.createElement('td');
+          td.textContent = val;
+          tr.appendChild(td);
+        });
+        tbody.appendChild(tr);
+      });
+    }
+  </script>
+</body>
+</html>

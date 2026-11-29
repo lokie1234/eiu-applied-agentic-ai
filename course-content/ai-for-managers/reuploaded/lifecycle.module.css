@@ -1,0 +1,26 @@
+.root{isolation:isolate}
+.ambient *{animation:none!important}
+.heading h1{font-size:38px;line-height:1.3;max-width:800px;white-space:nowrap}
+.grid{position:absolute;left:50px;right:50px;top:160px;height:314px;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr));gap:18px 14px}
+.root[data-classification-animate=true] .grid{transition:height .35s ease,top .35s ease}
+.root[data-ai-classified=true] .grid{top:145px;height:355px}
+.card{position:relative;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px 8px;box-sizing:border-box;border:1px solid #e4d3b2;border-radius:20px;background:linear-gradient(145deg,#fff9ec,#fff);box-shadow:0 12px 28px #0829450a;text-align:center;color:#082945}
+.card:after{content:'';position:absolute;inset:-1px;border:2px solid #2d7fb4;border-radius:inherit;box-shadow:0 0 8px #2d7fb43d;opacity:0;pointer-events:none}
+.number{display:grid;place-items:center;width:40px;height:40px;flex:none;border-radius:13px;background:#082945;color:#e9ca8b;font-size:21px;font-weight:850;line-height:1}
+.card h2{margin:0;font-size:16px;line-height:1.4;font-weight:800;letter-spacing:-.02em;white-space:nowrap}
+.role{display:none;border:1px solid #d8c39e;border-radius:20px;background:#f5eddd;color:#806032;padding:4px 10px;font-size:11px;font-weight:750;line-height:1.2;white-space:nowrap}
+.root[data-ai-classified=true] .role{display:block}
+.root[data-ai-classified=true] .card[data-ai-capable=true]{border-color:#8cb4ca;background:linear-gradient(145deg,#f0f8fb,#fff)}
+.root[data-ai-classified=true] .card[data-ai-capable=true] .role{border-color:#a9c7d9;background:#e8f2f8;color:#123f68}
+.root[data-ai-classified=true] .card[data-ai-capable=true]:after{animation:assistPulse 1.8s ease-in-out infinite}
+.classify{position:absolute;top:32px;right:32px;z-index:3;display:grid;place-items:center;width:34px;height:34px;padding:7px;border:1px solid #d5c29f;border-radius:11px;background:#fbfaf7;color:#9d7944;cursor:pointer}
+.classify svg{display:block;width:20px;height:20px;flex:none}
+.classify:hover,.classify[aria-pressed=true]{background:#082945;border-color:#082945;color:#e9ca8b}
+.classify:focus-visible{outline:2px solid #b39159;outline-offset:4px}
+.pending{visibility:hidden}
+.playing .card{animation:reveal .45s cubic-bezier(.22,1,.36,1) var(--reveal-delay) both}
+.settled .card,.settled .heading *{animation:none!important}
+.status{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden;white-space:nowrap}
+@keyframes reveal{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes assistPulse{0%,100%{opacity:.2}50%{opacity:1}}
+@media(prefers-reduced-motion:reduce){.root *,.root *:after{animation:none!important;transition:none!important}.root[data-ai-classified=true] .card[data-ai-capable=true]:after{opacity:1}}

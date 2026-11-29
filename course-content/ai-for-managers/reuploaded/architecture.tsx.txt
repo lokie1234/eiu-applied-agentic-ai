@@ -1,0 +1,36 @@
+import {useEffect,useRef,useState} from 'react';
+import Native from '../../../components/section1/SectionOneNativeSlide';
+import Examples from '../../../components/section1/SectionOneSlide11';
+import styles from './architecture.module.css';
+
+export default function Architecture(){
+  const [open,setOpen]=useState(false);
+  const trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null);
+  useEffect(()=>{
+    if(!open)return;
+    const opener=trigger.current,nestedDialog=dialog.current?.querySelector<HTMLElement>('[role="dialog"]');
+    const nestedClose=nestedDialog?.querySelector<HTMLButtonElement>('button');
+    (nestedClose||close.current)?.focus();
+    return()=>{if(opener?.isConnected)opener.focus();};
+  },[open]);
+  return <section className={styles.root} data-manager-architecture>
+    <div inert={open} aria-hidden={open}>
+      <div data-architecture-base><Native page={9} scale={1}/></div>
+      <button type="button" ref={trigger} className={styles.trigger} data-example-trigger data-interactive="true" aria-haspopup="dialog" aria-expanded={open} onClick={event=>{event.stopPropagation();setOpen(true);}}><span aria-hidden="true">↗</span>Ví dụ minh họa</button>
+    </div>
+    {open&&<div className={styles.backdrop} data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>
+      <section ref={dialog} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="manager-example-title" data-architecture-example onKeyDown={event=>{
+        event.stopPropagation();
+        if(event.key==='Escape'){event.preventDefault();setOpen(false);}
+        if(event.key==='Tab'){
+          const buttons=[...dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')||[]],first=buttons[0],last=buttons.at(-1);
+          if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}
+          else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}
+        }
+      }}>
+        <header className={styles.header}><h2 id="manager-example-title">Phần mềm quản lý xin nghỉ phép</h2><button type="button" ref={close} aria-label="Đóng ví dụ minh họa" onClick={()=>setOpen(false)}>×</button></header>
+        <div className={styles.examples}><Examples/></div>
+      </section>
+    </div>}
+  </section>;
+}

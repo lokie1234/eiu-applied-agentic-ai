@@ -1,0 +1,44 @@
+import {useEffect,useRef,useState,type KeyboardEvent} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import data from './requirements-data.json';
+import styles from './requirements.module.css';
+
+const paths:Record<string,string>={login:'M10 4H5v16h5 M13 8l4 4-4 4 M9 12h11',shield:'M12 3 4 6v6c0 5 8 9 8 9s8-4 8-9V6l-8-3Z M8 12l3 3 5-6',form:'M8 4H5v17h14V4h-3 M8 3h8v4H8z M8 11h8 M8 15h8',flow:'M4 4h6v6H4z M14 14h6v6h-6z M10 7h7v7 M7 10v7h7',chart:'M4 3v17h17 M8 16v-5 M13 16V7 M18 16V4',data:'M4 6c0-4 16-4 16 0s-16 4-16 0Z M4 6v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0'};
+function Icon({kind}:{kind:string}){return <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={paths[kind]}/></svg>;}
+// Presentation selection only; preserve it when the standalone player evicts a root.
+let explorerSelection:number|null=null,explorerTab=0;
+
+export default function Requirements(){
+  const [selected,setSelectedState]=useState<number|null>(explorerSelection),[tab,setTabState]=useState(explorerTab);
+  const triggers=useRef<(HTMLButtonElement|null)[]>([]);
+  const opener=useRef<HTMLButtonElement|null>(null),close=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null);
+  const isOpen=selected!==null,module=selected===null?null:data.modules[selected],active=module?.tabs[tab];
+  function setSelected(value:number|null){explorerSelection=value;setSelectedState(value);}
+  function setTab(value:number){explorerTab=value;setTabState(value);}
+  useEffect(()=>{if(!isOpen)return;const previous=opener.current??triggers.current[explorerSelection??0];close.current?.focus();return()=>{if(previous?.isConnected)previous.focus();};},[isOpen]);
+  function changeModule(index:number){setSelected(index);setTab(0);}
+  function tabKeys(event:KeyboardEvent<HTMLButtonElement>,index:number){
+    if(!module)return;let next=index;
+    if(event.key==='ArrowRight')next=(index+1)%module.tabs.length;else if(event.key==='ArrowLeft')next=(index+module.tabs.length-1)%module.tabs.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=module.tabs.length-1;else return;
+    event.preventDefault();event.stopPropagation();setTab(next);dialog.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
+  }
+  return <section className={`${frame.root} ${styles.root}`} data-requirements-example data-preserve-original="true">
+    <div inert={isOpen} aria-hidden={isOpen}>
+      <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+      <header className={`${frame.heading} ${styles.heading}`}><h1>Các thành phần của web app</h1></header>
+      <p className={styles.subtitle}>Đăng nhập · phân quyền · dữ liệu · quy trình · dashboard · thông báo</p>
+      <div className={styles.grid}>{data.modules.map((item,index)=><button key={item.id} ref={el=>{triggers.current[index]=el;}} type="button" className={styles.card} data-requirements-module={item.id} aria-haspopup="dialog" aria-expanded={selected===index} onClick={event=>{event.stopPropagation();opener.current=event.currentTarget;changeModule(index);}}><span className={styles.icon}><Icon kind={item.icon}/></span><h2>{item.title}</h2><p>{item.summary}</p><span className={styles.open}>Xem chi tiết <span aria-hidden="true">›</span></span></button>)}</div>
+    </div>
+    {module&&active&&<div className={styles.backdrop} data-requirements-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setSelected(null);}}>
+      <section ref={dialog} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="requirements-title" data-requirements-dialog data-module={module.id} onKeyDown={event=>{
+        event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setSelected(null);}
+        if(event.key==='Tab'){const controls=[...dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')||[]].filter(item=>item.tabIndex>=0),first=controls[0],last=controls.at(-1),focused=document.activeElement;if(!controls.includes(focused as HTMLButtonElement)){event.preventDefault();first?.focus();}else if(event.shiftKey&&focused===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&focused===last){event.preventDefault();first?.focus();}}
+      }}>
+        <header className={styles.dialogHeading}><div><span>YÊU CẦU NGHIỆP VỤ ĐỀ XUẤT</span><h2 id="requirements-title">{module.title}</h2></div><button ref={close} type="button" className={styles.close} aria-label="Đóng chi tiết" onClick={()=>setSelected(null)}>×</button></header>
+        <div className={styles.tabs} role="tablist" aria-label={`Chi tiết ${module.title}`}>{module.tabs.map((item,index)=><button key={`${module.id}-${item.label}`} type="button" role="tab" id={`requirements-tab-${index}`} aria-selected={tab===index} aria-controls="requirements-panel" tabIndex={tab===index?0:-1} onClick={()=>setTab(index)} onKeyDown={event=>tabKeys(event,index)}>{item.label}</button>)}</div>
+        <div id="requirements-panel" className={styles.groups} role="tabpanel" aria-labelledby={`requirements-tab-${tab}`} data-requirements-panel>{active.groups.map(group=><article key={group.title}><h3>{group.title}</h3><ul>{group.items.map(item=><li key={item}>{item}</li>)}</ul></article>)}</div>
+        <footer className={styles.footer}><span>Mục {(selected??0)+1} / {data.modules.length} · {active.label}</span><div><button type="button" disabled={selected===0} onClick={()=>changeModule((selected??0)-1)}>Mục trước</button><button type="button" disabled={selected===data.modules.length-1} onClick={()=>changeModule((selected??0)+1)}>Mục tiếp</button></div></footer>
+      </section>
+    </div>}
+  </section>;
+}

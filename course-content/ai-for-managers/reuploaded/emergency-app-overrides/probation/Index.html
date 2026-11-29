@@ -1,0 +1,2304 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Quản lý đánh giá thử việc</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #dce1e8;
+      --text: #18202c;
+      --muted: #5a6577;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+      --success: #15803d;
+      --success-bg: #dcfce7;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --neutral-bg: #e5e7eb;
+      --radius: 10px;
+      --gap: 20px;
+      --font: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    button, input, select, textarea, svg text {
+      font-family: var(--font);
+      font-size: 15px;
+    }
+
+    .hidden { display: none !important; }
+
+    .app-title {
+      font-size: clamp(24px, 3vw, 30px);
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .section-title {
+      font-size: clamp(20px, 2.2vw, 23px);
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      line-height: 1.3;
+    }
+
+    .card-title {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 12px 0;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      position: sticky;
+      top: 0;
+      z-index: 20;
+    }
+
+    .topbar-left {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .role-badge {
+      background: #e0e7ff;
+      color: #1e3a8a;
+      font-weight: 700;
+      font-size: 13px;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .topbar-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .container {
+      width: 100%;
+      padding: 20px 24px 40px 24px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: var(--gap);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 9px 16px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      color: #fff;
+      border-color: var(--primary);
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      min-width: 0;
+      margin-bottom: var(--gap);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 16px;
+      margin-bottom: var(--gap);
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 4px;
+    }
+
+    .charts-grid-top {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap);
+      margin-bottom: var(--gap);
+    }
+
+    .charts-grid-bottom {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+      margin-bottom: var(--gap);
+    }
+
+    @media (max-width: 1100px) {
+      .charts-grid-top { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .container { padding: 14px; }
+      .topbar { padding: 12px 14px; }
+      .charts-grid-top,
+      .charts-grid-bottom { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid .span-full {
+      grid-column: 1 / -1;
+    }
+
+    @media (max-width: 900px) {
+      .form-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 640px) {
+      .form-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    .req-star { color: var(--danger); }
+
+    input[type="text"],
+    input[type="password"],
+    input[type="email"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      width: 100%;
+      padding: 9px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #fff;
+      color: var(--text);
+    }
+
+    input:disabled, select:disabled {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    textarea {
+      min-height: 92px;
+      resize: vertical;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+      line-height: 1.2;
+    }
+
+    .btn:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--primary-hover); }
+
+    .btn-success {
+      background: var(--success);
+      border-color: var(--success);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+
+    .btn-sm {
+      padding: 6px 10px;
+      font-size: 13px;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px;
+      align-items: end;
+      margin-bottom: var(--gap);
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 720px;
+    }
+
+    th, td {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      text-align: left;
+      vertical-align: top;
+      font-size: 14px;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+
+    .st-pending { background: var(--warn-bg); color: var(--warn); }
+    .st-approved { background: var(--success-bg); color: var(--success); }
+    .st-rejected { background: var(--danger-bg); color: var(--danger); }
+    .st-withdrawn { background: var(--neutral-bg); color: #374151; }
+
+    .chart-box {
+      width: 100%;
+      min-width: 0;
+    }
+
+    .chart-svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    .legend-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      flex-shrink: 0;
+    }
+
+    .auth-wrap {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 28px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
+    }
+
+    .modal-card {
+      background: var(--surface);
+      border-radius: 12px;
+      width: 100%;
+      max-width: 720px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 22px;
+      border: 1px solid var(--border);
+    }
+
+    .alert {
+      padding: 11px 14px;
+      border-radius: 8px;
+      margin-bottom: 14px;
+      font-size: 14px;
+      font-weight: 600;
+    }
+    .alert-err { background: var(--danger-bg); color: var(--danger); }
+    .alert-ok { background: var(--success-bg); color: var(--success); }
+    .alert-info { background: #e0f2fe; color: #075985; }
+
+    .empty-state {
+      text-align: center;
+      padding: 32px 16px;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- MÀN HÌNH ĐĂNG NHẬP -->
+  <div id="viewLogin" class="auth-wrap">
+    <div class="auth-card">
+      <h1 class="app-title" style="margin-bottom:6px;">Quản lý đánh giá thử việc</h1>
+      <p style="color:var(--muted);margin:0 0 20px 0;">Đăng nhập bằng tài khoản được cấp</p>
+      <div id="loginAlert" class="alert alert-err hidden"></div>
+      <form id="formLogin">
+        <div class="field" style="margin-bottom:14px;">
+          <label for="loginUsername">Tên đăng nhập</label>
+          <input type="text" id="loginUsername" required autocomplete="username" />
+        </div>
+        <div class="field" style="margin-bottom:18px;">
+          <label for="loginPassword">Mật khẩu</label>
+          <input type="password" id="loginPassword" required autocomplete="current-password" />
+        </div>
+        <button type="submit" id="btnLoginSubmit" class="btn btn-primary" style="width:100%;">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH BẮT BUỘC ĐỔI MẬT KHẨU LẦN ĐẦU -->
+  <div id="viewForcePw" class="auth-wrap hidden">
+    <div class="auth-card">
+      <h2 class="section-title">Đổi mật khẩu lần đầu</h2>
+      <p style="color:var(--muted);margin:0 0 16px 0;">Tài khoản của bạn cần đổi mật khẩu trước khi sử dụng hệ thống.</p>
+      <div id="forcePwAlert" class="alert alert-err hidden"></div>
+      <form id="formForcePw">
+        <div class="field" style="margin-bottom:12px;">
+          <label for="fpOld">Mật khẩu hiện tại</label>
+          <input type="password" id="fpOld" required />
+        </div>
+        <div class="field" style="margin-bottom:12px;">
+          <label for="fpNew">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <input type="password" id="fpNew" required minlength="6" />
+        </div>
+        <div class="field" style="margin-bottom:18px;">
+          <label for="fpConfirm">Xác nhận mật khẩu mới</label>
+          <input type="password" id="fpConfirm" required minlength="6" />
+        </div>
+        <div class="btn-row">
+          <button type="submit" id="btnForcePwSubmit" class="btn btn-primary" style="flex:1;">Cập nhật mật khẩu</button>
+          <button type="button" id="btnForceLogout" class="btn">Đăng xuất</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ỨNG DỤNG CHÍNH -->
+  <div id="viewApp" class="hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="app-title">Quản lý đánh giá thử việc</h1>
+        <span id="topRoleBadge" class="role-badge"></span>
+      </div>
+      <div class="topbar-right">
+        <span id="topUserInfo" style="font-weight:600;"></span>
+        <button type="button" id="btnRefreshAll" class="btn">Làm mới</button>
+        <button type="button" id="btnLogout" class="btn">Đăng xuất</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <div id="globalBanner" class="alert hidden"></div>
+
+      <!-- MENU TAB -->
+      <nav class="nav-tabs" id="navTabs">
+        <button type="button" class="tab-btn active" data-tab="tabDashboard">Dashboard &amp; Lịch sử</button>
+        <button type="button" class="tab-btn" data-tab="tabSubmit">Gửi đánh giá mới</button>
+        <button type="button" class="tab-btn admin-only hidden" data-tab="tabUsers">Quản lý tài khoản</button>
+        <button type="button" class="tab-btn admin-only hidden" data-tab="tabFormCfg">Cấu hình biểu mẫu</button>
+        <button type="button" class="tab-btn" data-tab="tabPassword">Đổi mật khẩu</button>
+      </nav>
+
+      <!-- TAB 1: DASHBOARD & LỊCH SỬ -->
+      <section id="tabDashboard" class="tab-panel">
+        <div class="filter-bar">
+          <div class="field">
+            <label for="fltFromDate">Từ ngày</label>
+            <input type="date" id="fltFromDate" />
+          </div>
+          <div class="field">
+            <label for="fltToDate">Đến ngày</label>
+            <input type="date" id="fltToDate" />
+          </div>
+          <div class="field">
+            <label for="fltStatus">Trạng thái</label>
+            <select id="fltStatus">
+              <option value="">Tất cả trạng thái</option>
+              <option value="Chờ duyệt">Chờ duyệt</option>
+              <option value="Đã duyệt">Đã duyệt</option>
+              <option value="Từ chối">Từ chối</option>
+              <option value="Đã rút">Đã rút</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fltDept">Phòng ban</label>
+            <select id="fltDept">
+              <option value="">Tất cả phòng ban</option>
+            </select>
+          </div>
+          <div class="field admin-only hidden">
+            <label for="fltSample">Nguồn dữ liệu</label>
+            <select id="fltSample">
+              <option value="ALL">Tất cả (Thật + Mẫu)</option>
+              <option value="REAL">Chỉ dữ liệu thật</option>
+              <option value="SAMPLE">Chỉ dữ liệu mẫu</option>
+            </select>
+          </div>
+          <div class="field">
+            <button type="button" id="btnResetFilters" class="btn">Xóa bộ lọc</button>
+          </div>
+        </div>
+
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">Tổng hồ sơ đánh giá</div>
+            <div class="kpi-value" id="kpiTotal">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Chờ duyệt</div>
+            <div class="kpi-value" style="color:var(--warn);" id="kpiPending">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Đã duyệt</div>
+            <div class="kpi-value" style="color:var(--success);" id="kpiApproved">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Từ chối</div>
+            <div class="kpi-value" style="color:var(--danger);" id="kpiRejected">0</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">Đã rút</div>
+            <div class="kpi-value" style="color:var(--muted);" id="kpiWithdrawn">0</div>
+          </div>
+        </div>
+
+        <div class="charts-grid-top">
+          <div class="card chart-box">
+            <h3 class="card-title">1. Tỷ trọng trạng thái (Donut)</h3>
+            <div id="chartDonut"></div>
+          </div>
+          <div class="card chart-box">
+            <h3 class="card-title">2. Số hồ sơ theo phòng ban</h3>
+            <div id="chartDeptBar"></div>
+          </div>
+          <div class="card chart-box">
+            <h3 class="card-title">3. Xu hướng gửi theo tháng</h3>
+            <div id="chartMonthLine"></div>
+          </div>
+        </div>
+
+        <div class="charts-grid-bottom">
+          <div class="card chart-box">
+            <h3 class="card-title">4. Trạng thái theo loại đánh giá (Xếp chồng)</h3>
+            <div id="chartStacked"></div>
+          </div>
+          <div class="card chart-box">
+            <h3 class="card-title">5. Mật độ hoạt động Phòng ban × Tháng (Heatmap)</h3>
+            <div id="chartHeatmap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Danh sách hồ sơ đánh giá thử việc</h2>
+          <div id="reqLoading" class="empty-state hidden">Đang tải dữ liệu...</div>
+          <div id="reqEmpty" class="empty-state hidden">Không có hồ sơ đánh giá nào phù hợp bộ lọc hiện tại.</div>
+          <div class="table-wrap" id="reqTableWrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Mã HS</th>
+                  <th>Nhân viên / Phòng ban</th>
+                  <th>Loại đánh giá</th>
+                  <th>Hồ sơ đánh giá</th>
+                  <th>Thời gian thử việc</th>
+                  <th>Trạng thái</th>
+                  <th>Ghi chú Admin</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="reqTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="card admin-only hidden">
+          <h2 class="section-title">Nhật ký thao tác gần nhất</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Thời gian</th>
+                  <th>Người thực hiện</th>
+                  <th>Hành động</th>
+                  <th>Đối tượng</th>
+                  <th>Chi tiết</th>
+                </tr>
+              </thead>
+              <tbody id="logsTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 2: GỬI ĐÁNH GIÁ MỚI -->
+      <section id="tabSubmit" class="tab-panel hidden">
+        <div class="card">
+          <h2 class="section-title" id="submitFormHeading">Gửi bản đánh giá thử việc mới</h2>
+          <div id="submitAlert" class="alert hidden"></div>
+          <form id="formRequest">
+            <input type="hidden" id="editRequestId" value="" />
+            <div class="form-grid" id="dynamicFormFields"></div>
+            <div class="btn-row">
+              <button type="submit" id="btnSubmitReq" class="btn btn-primary">Gửi bản đánh giá</button>
+              <button type="button" id="btnCancelEditReq" class="btn hidden">Hủy chỉnh sửa</button>
+            </div>
+          </form>
+        </div>
+      </section>
+
+      <!-- TAB 3: QUẢN LÝ TÀI KHOẢN (ADMIN) -->
+      <section id="tabUsers" class="tab-panel hidden">
+        <div class="card">
+          <h2 class="section-title">Tạo tài khoản nhân viên mới</h2>
+          <div id="createUserAlert" class="alert hidden"></div>
+          <form id="formCreateUser">
+            <div class="form-grid">
+              <div class="field">
+                <label for="cuFullName">Họ và tên <span class="req-star">*</span></label>
+                <input type="text" id="cuFullName" required />
+              </div>
+              <div class="field">
+                <label for="cuUsername">Tên đăng nhập <span class="req-star">*</span></label>
+                <input type="text" id="cuUsername" required placeholder="vd: nguyenvana" />
+              </div>
+              <div class="field">
+                <label for="cuDepartment">Phòng ban <span class="req-star">*</span></label>
+                <input type="text" id="cuDepartment" required placeholder="vd: Kỹ thuật" />
+              </div>
+              <div class="field">
+                <label for="cuEmail">Email nhận thông báo</label>
+                <input type="email" id="cuEmail" placeholder="nhanvien@congty.vn" />
+              </div>
+              <div class="field" style="justify-content:center;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;margin-top:20px;">
+                  <input type="checkbox" id="cuSendEmail" checked style="width:auto;" />
+                  Gửi email thông báo tài khoản &amp; mật khẩu tạm
+                </label>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="submit" id="btnCreateUserSubmit" class="btn btn-primary">Tạo tài khoản</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="card">
+          <h2 class="section-title">Danh sách tài khoản hệ thống</h2>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Username</th>
+                  <th>Họ tên</th>
+                  <th>Phòng ban</th>
+                  <th>Email</th>
+                  <th>Vai trò</th>
+                  <th>Trạng thái</th>
+                  <th>Thao tác</th>
+                </tr>
+              </thead>
+              <tbody id="usersTableBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 4: CẤU HÌNH BIỂU MẪU (ADMIN) -->
+      <section id="tabFormCfg" class="tab-panel hidden">
+        <div class="card">
+          <h2 class="section-title">Cấu hình biểu mẫu đánh giá thử việc</h2>
+          <p style="color:var(--muted);margin-top:0;">Đổi nhãn hiển thị, bật/tắt bắt buộc hoặc thêm tối đa 4 trường bổ sung. Dữ liệu cũ luôn được bảo toàn theo mã trường.</p>
+          <div id="cfgAlert" class="alert hidden"></div>
+          <div id="cfgBaseContainer"></div>
+          <h3 class="card-title" style="margin-top:20px;">Trường bổ sung (Tối đa 4 trường)</h3>
+          <div id="cfgCustomContainer"></div>
+          <div class="btn-row">
+            <button type="button" id="btnAddCustomField" class="btn">+ Thêm trường bổ sung</button>
+            <button type="button" id="btnSaveFormCfg" class="btn btn-primary">Lưu cấu hình biểu mẫu</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- TAB 5: ĐỔI MẬT KHẨU -->
+      <section id="tabPassword" class="tab-panel hidden">
+        <div class="card" style="max-width:540px;">
+          <h2 class="section-title">Đổi mật khẩu tài khoản</h2>
+          <div id="cpAlert" class="alert hidden"></div>
+          <form id="formChangePw">
+            <div class="field" style="margin-bottom:12px;">
+              <label for="cpOld">Mật khẩu hiện tại</label>
+              <input type="password" id="cpOld" required />
+            </div>
+            <div class="field" style="margin-bottom:12px;">
+              <label for="cpNew">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+              <input type="password" id="cpNew" required minlength="6" />
+            </div>
+            <div class="field" style="margin-bottom:16px;">
+              <label for="cpConfirm">Nhập lại mật khẩu mới</label>
+              <input type="password" id="cpConfirm" required minlength="6" />
+            </div>
+            <button type="submit" id="btnCpSubmit" class="btn btn-primary">Lưu mật khẩu mới</button>
+          </form>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- MODAL XỬ LÝ / ĐIỀU CHỈNH YÊU CẦU (ADMIN) & XEM CHI TIẾT -->
+  <div id="modalAdminReq" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h2 class="section-title" id="modalReqTitle">Chi tiết &amp; Xử lý hồ sơ đánh giá</h2>
+      <div id="modalReqAlert" class="alert alert-err hidden"></div>
+      <div id="modalReqBody"></div>
+      <div class="btn-row" style="justify-content:flex-end;">
+        <button type="button" id="btnCloseModalReq" class="btn">Đóng</button>
+        <button type="button" id="btnApplyAdminReq" class="btn btn-primary hidden">Áp dụng cập nhật</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function() {
+      'use strict';
+
+      var TOKEN_KEY = 'PROBATION_APP_SESSION_TOKEN';
+      var STATE = {
+        token: sessionStorage.getItem(TOKEN_KEY) || '',
+        user: null,
+        formConfig: null,
+        requests: [],
+        users: [],
+        logs: [],
+        currentModalReqId: null
+      };
+
+      function $(id) { return document.getElementById(id); }
+
+      function showAlert(el, msg, type) {
+        if (!el) return;
+        el.textContent = msg;
+        el.className = 'alert ' + (type === 'ok' ? 'alert-ok' : (type === 'info' ? 'alert-info' : 'alert-err'));
+        el.classList.remove('hidden');
+      }
+
+      function hideAlert(el) {
+        if (el) el.classList.add('hidden');
+      }
+
+      function setBtnLoading(btn, loading, textNormal, textLoading) {
+        if (!btn) return;
+        btn.disabled = loading;
+        btn.textContent = loading ? (textLoading || 'Đang xử lý...') : textNormal;
+      }
+
+      function switchView(viewName) {
+        $('viewLogin').classList.toggle('hidden', viewName !== 'login');
+        $('viewForcePw').classList.toggle('hidden', viewName !== 'forcePw');
+        $('viewApp').classList.toggle('hidden', viewName !== 'app');
+      }
+
+      function switchTab(tabId) {
+        var btns = document.querySelectorAll('.tab-btn');
+        btns.forEach(function(b) {
+          b.classList.toggle('active', b.getAttribute('data-tab') === tabId);
+        });
+        var panels = document.querySelectorAll('.tab-panel');
+        panels.forEach(function(p) {
+          p.classList.toggle('hidden', p.id !== tabId);
+        });
+      }
+
+      // ==================== KHỞI ĐỘNG & PHIÊN ====================
+      window.addEventListener('DOMContentLoaded', function() {
+        bindEvents();
+        if (STATE.token) {
+          switchView('app');
+          $('reqLoading').classList.remove('hidden');
+          google.script.run
+            .withSuccessHandler(function(res) {
+              if (!res || !res.ok) {
+                clearSessionAndShowLogin();
+                return;
+              }
+              STATE.user = res.user;
+              STATE.formConfig = res.formConfig;
+              if (STATE.user.mustChangePassword) {
+                switchView('forcePw');
+              } else {
+                setupRoleUI();
+                loadBootstrapData();
+              }
+            })
+            .withFailureHandler(function() {
+              clearSessionAndShowLogin();
+            })
+            .apiVerifySession(STATE.token);
+        } else {
+          switchView('login');
+        }
+      });
+
+      function clearSessionAndShowLogin() {
+        STATE.token = '';
+        STATE.user = null;
+        sessionStorage.removeItem(TOKEN_KEY);
+        switchView('login');
+      }
+
+      function setupRoleUI() {
+        var isAdmin = STATE.user && STATE.user.role === 'Admin';
+        $('topRoleBadge').textContent = isAdmin ? 'Quản trị viên (Admin)' : 'Nhân viên (User)';
+        $('topUserInfo').textContent = STATE.user.fullName + ' (' + STATE.user.department + ')';
+
+        document.querySelectorAll('.admin-only').forEach(function(el) {
+          el.classList.toggle('hidden', !isAdmin);
+        });
+
+        renderDynamicForm();
+        if (isAdmin) {
+          renderFormConfigEditor();
+        }
+      }
+
+      function loadBootstrapData() {
+        $('reqLoading').classList.remove('hidden');
+        $('reqEmpty').classList.add('hidden');
+        hideAlert($('globalBanner'));
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            $('reqLoading').classList.add('hidden');
+            if (!res || !res.ok) {
+              if (res && res.error === 'MUST_CHANGE_PASSWORD') {
+                switchView('forcePw');
+                return;
+              }
+              showAlert($('globalBanner'), (res && res.error) || 'Không tải được dữ liệu.', 'err');
+              return;
+            }
+            STATE.user = res.user;
+            STATE.formConfig = res.formConfig;
+            STATE.requests = res.requests || [];
+            STATE.users = res.users || [];
+            STATE.logs = res.logs || [];
+
+            populateDeptFilter();
+            renderDashboardAndTable();
+            if (STATE.user.role === 'Admin') {
+              renderUsersTable();
+              renderLogsTable();
+            }
+          })
+          .withFailureHandler(function(err) {
+            $('reqLoading').classList.add('hidden');
+            showAlert($('globalBanner'), 'Lỗi kết nối máy chủ: ' + err.message, 'err');
+          })
+          .apiGetBootstrapData(STATE.token);
+      }
+
+      // ==================== SỰ KIỆN GIAO DIỆN ====================
+      function bindEvents() {
+        $('formLogin').addEventListener('submit', function(e) {
+          e.preventDefault();
+          hideAlert($('loginAlert'));
+          var btn = $('btnLoginSubmit');
+          setBtnLoading(btn, true, 'Đăng nhập', 'Đang xác thực...');
+          google.script.run
+            .withSuccessHandler(function(res) {
+              setBtnLoading(btn, false, 'Đăng nhập');
+              if (!res || !res.ok) {
+                showAlert($('loginAlert'), (res && res.error) || 'Đăng nhập thất bại.', 'err');
+                return;
+              }
+              STATE.token = res.token;
+              STATE.user = res.user;
+              STATE.formConfig = res.formConfig;
+              sessionStorage.setItem(TOKEN_KEY, res.token);
+              $('loginPassword').value = '';
+
+              if (STATE.user.mustChangePassword) {
+                switchView('forcePw');
+              } else {
+                switchView('app');
+                setupRoleUI();
+                loadBootstrapData();
+              }
+            })
+            .withFailureHandler(function(err) {
+              setBtnLoading(btn, false, 'Đăng nhập');
+              showAlert($('loginAlert'), 'Lỗi hệ thống: ' + err.message, 'err');
+            })
+            .apiLogin($('loginUsername').value, $('loginPassword').value);
+        });
+
+        $('formForcePw').addEventListener('submit', function(e) {
+          e.preventDefault();
+          hideAlert($('forcePwAlert'));
+          var oldPw = $('fpOld').value;
+          var newPw = $('fpNew').value;
+          var cfmPw = $('fpConfirm').value;
+          if (newPw !== cfmPw) {
+            showAlert($('forcePwAlert'), 'Xác nhận mật khẩu mới không khớp.', 'err');
+            return;
+          }
+          var btn = $('btnForcePwSubmit');
+          setBtnLoading(btn, true, 'Cập nhật mật khẩu', 'Đang lưu...');
+          google.script.run
+            .withSuccessHandler(function(res) {
+              setBtnLoading(btn, false, 'Cập nhật mật khẩu');
+              if (!res || !res.ok) {
+                showAlert($('forcePwAlert'), (res && res.error) || 'Đổi mật khẩu thất bại.', 'err');
+                return;
+              }
+              STATE.user = res.user;
+              $('formForcePw').reset();
+              switchView('app');
+              setupRoleUI();
+              loadBootstrapData();
+            })
+            .withFailureHandler(function(err) {
+              setBtnLoading(btn, false, 'Cập nhật mật khẩu');
+              showAlert($('forcePwAlert'), err.message, 'err');
+            })
+            .apiChangePassword(STATE.token, oldPw, newPw);
+        });
+
+        $('btnForceLogout').addEventListener('click', doLogout);
+        $('btnLogout').addEventListener('click', doLogout);
+
+        $('btnRefreshAll').addEventListener('click', function() {
+          loadBootstrapData();
+        });
+
+        document.querySelectorAll('.tab-btn').forEach(function(btn) {
+          btn.addEventListener('click', function() {
+            switchTab(btn.getAttribute('data-tab'));
+          });
+        });
+
+        ['fltFromDate', 'fltToDate', 'fltStatus', 'fltDept', 'fltSample'].forEach(function(id) {
+          $(id).addEventListener('change', renderDashboardAndTable);
+        });
+
+        $('btnResetFilters').addEventListener('click', function() {
+          $('fltFromDate').value = '';
+          $('fltToDate').value = '';
+          $('fltStatus').value = '';
+          $('fltDept').value = '';
+          $('fltSample').value = 'ALL';
+          renderDashboardAndTable();
+        });
+
+        $('formRequest').addEventListener('submit', handleRequestFormSubmit);
+        $('btnCancelEditReq').addEventListener('click', resetRequestForm);
+        $('formCreateUser').addEventListener('submit', handleCreateUserSubmit);
+
+        $('btnAddCustomField').addEventListener('click', function() {
+          if (!STATE.formConfig) return;
+          if (STATE.formConfig.customFields.length >= 4) {
+            showAlert($('cfgAlert'), 'Chỉ được thêm tối đa 4 trường bổ sung.', 'err');
+            return;
+          }
+          var idx = STATE.formConfig.customFields.length + 1;
+          STATE.formConfig.customFields.push({
+            id: 'custom_' + Date.now().toString().slice(-5),
+            label: 'Trường bổ sung ' + idx,
+            type: 'text',
+            required: false,
+            visible: true,
+            options: []
+          });
+          renderFormConfigEditor();
+        });
+
+        $('btnSaveFormCfg').addEventListener('click', handleSaveFormConfig);
+
+        $('formChangePw').addEventListener('submit', function(e) {
+          e.preventDefault();
+          hideAlert($('cpAlert'));
+          var oldPw = $('cpOld').value;
+          var newPw = $('cpNew').value;
+          var cfmPw = $('cpConfirm').value;
+          if (newPw !== cfmPw) {
+            showAlert($('cpAlert'), 'Xác nhận mật khẩu mới không khớp.', 'err');
+            return;
+          }
+          var btn = $('btnCpSubmit');
+          setBtnLoading(btn, true, 'Lưu mật khẩu mới', 'Đang lưu...');
+          google.script.run
+            .withSuccessHandler(function(res) {
+              setBtnLoading(btn, false, 'Lưu mật khẩu mới');
+              if (!res || !res.ok) {
+                showAlert($('cpAlert'), (res && res.error) || 'Lỗi đổi mật khẩu.', 'err');
+                return;
+              }
+              $('formChangePw').reset();
+              showAlert($('cpAlert'), 'Đã cập nhật mật khẩu thành công.', 'ok');
+            })
+            .withFailureHandler(function(err) {
+              setBtnLoading(btn, false, 'Lưu mật khẩu mới');
+              showAlert($('cpAlert'), err.message, 'err');
+            })
+            .apiChangePassword(STATE.token, oldPw, newPw);
+        });
+
+        $('btnCloseModalReq').addEventListener('click', function() {
+          $('modalAdminReq').classList.add('hidden');
+        });
+        $('btnApplyAdminReq').addEventListener('click', handleAdminApplyModal);
+      }
+
+      function doLogout() {
+        var tk = STATE.token;
+        clearSessionAndShowLogin();
+        if (tk) {
+          google.script.run.apiLogout(tk);
+        }
+      }
+
+      // ==================== DYNAMIC FORM RENDER & SUBMIT ====================
+      function renderDynamicForm(existingReq) {
+        var container = $('dynamicFormFields');
+        container.textContent = '';
+        if (!STATE.formConfig || !STATE.user) return;
+
+        appendReadOnlyField(container, 'Họ và tên nhân viên', STATE.user.fullName);
+        appendReadOnlyField(container, 'Phòng ban', STATE.user.department);
+
+        var extraVals = {};
+        if (existingReq && existingReq.extraJson) {
+          try { extraVals = JSON.parse(existingReq.extraJson); } catch (e) {}
+        }
+
+        STATE.formConfig.baseFields.forEach(function(f) {
+          if (!f.visible) return;
+          var val = existingReq ? (existingReq[f.id] || '') : '';
+          var fieldEl = buildInputField('base_' + f.id, f.label, f.required, f.id, f.options, val);
+          container.appendChild(fieldEl);
+        });
+
+        (STATE.formConfig.customFields || []).forEach(function(cf) {
+          if (!cf.visible) return;
+          var val = extraVals[cf.id] || '';
+          var fieldEl = buildInputField('custom_' + cf.id, cf.label, cf.required, cf.type, cf.options, val);
+          container.appendChild(fieldEl);
+        });
+      }
+
+      function appendReadOnlyField(parent, labelText, valueText) {
+        var div = document.createElement('div');
+        div.className = 'field';
+        var lbl = document.createElement('label');
+        lbl.textContent = labelText;
+        var inp = document.createElement('input');
+        inp.type = 'text';
+        inp.value = valueText || '';
+        inp.disabled = true;
+        div.appendChild(lbl);
+        div.appendChild(inp);
+        parent.appendChild(div);
+      }
+
+      function buildInputField(domId, labelText, required, fieldTypeOrId, options, defaultValue) {
+        var div = document.createElement('div');
+        div.className = 'field';
+        if (fieldTypeOrId === 'details' || fieldTypeOrId === 'reason') {
+          div.classList.add('span-full');
+        }
+
+        var lbl = document.createElement('label');
+        lbl.setAttribute('for', domId);
+        lbl.textContent = labelText + ' ';
+        if (required) {
+          var star = document.createElement('span');
+          star.className = 'req-star';
+          star.textContent = '*';
+          lbl.appendChild(star);
+        }
+        div.appendChild(lbl);
+
+        var ctrl;
+        if (fieldTypeOrId === 'category' || fieldTypeOrId === 'select') {
+          ctrl = document.createElement('select');
+          var emptyOpt = document.createElement('option');
+          emptyOpt.value = '';
+          emptyOpt.textContent = '-- Chọn --';
+          ctrl.appendChild(emptyOpt);
+          (options || []).forEach(function(optVal) {
+            var o = document.createElement('option');
+            o.value = optVal;
+            o.textContent = optVal;
+            if (defaultValue === optVal) o.selected = true;
+            ctrl.appendChild(o);
+          });
+        } else if (fieldTypeOrId === 'details' || fieldTypeOrId === 'reason') {
+          ctrl = document.createElement('textarea');
+          ctrl.value = defaultValue || '';
+        } else if (fieldTypeOrId === 'startDate' || fieldTypeOrId === 'endDate' || fieldTypeOrId === 'date') {
+          ctrl = document.createElement('input');
+          ctrl.type = 'date';
+          ctrl.value = defaultValue || '';
+        } else if (fieldTypeOrId === 'number') {
+          ctrl = document.createElement('input');
+          ctrl.type = 'number';
+          ctrl.value = defaultValue || '';
+        } else {
+          ctrl = document.createElement('input');
+          ctrl.type = 'text';
+          ctrl.value = defaultValue || '';
+        }
+
+        ctrl.id = domId;
+        if (required) ctrl.required = true;
+        div.appendChild(ctrl);
+        return div;
+      }
+
+      function handleRequestFormSubmit(e) {
+        e.preventDefault();
+        hideAlert($('submitAlert'));
+
+        var payload = {
+          category: $('base_category') ? $('base_category').value : '',
+          title: $('base_title') ? $('base_title').value : '',
+          details: $('base_details') ? $('base_details').value : '',
+          startDate: $('base_startDate') ? $('base_startDate').value : '',
+          endDate: $('base_endDate') ? $('base_endDate').value : '',
+          reason: $('base_reason') ? $('base_reason').value : '',
+          extra: {}
+        };
+
+        if (payload.startDate && payload.endDate && payload.endDate < payload.startDate) {
+          showAlert($('submitAlert'), 'Ngày kết thúc phải lớn hơn hoặc bằng ngày bắt đầu.', 'err');
+          return;
+        }
+
+        (STATE.formConfig.customFields || []).forEach(function(cf) {
+          if (cf.visible && $('custom_' + cf.id)) {
+            payload.extra[cf.id] = $('custom_' + cf.id).value;
+          }
+        });
+
+        var editId = $('editRequestId').value;
+        var btn = $('btnSubmitReq');
+        setBtnLoading(btn, true, editId ? 'Cập nhật hồ sơ' : 'Gửi bản đánh giá', 'Đang gửi...');
+
+        var onDone = function(res) {
+          setBtnLoading(btn, false, editId ? 'Cập nhật hồ sơ' : 'Gửi bản đánh giá');
+          if (!res || !res.ok) {
+            showAlert($('submitAlert'), (res && res.error) || 'Gửi thất bại.', 'err');
+            return;
+          }
+          resetRequestForm();
+          showAlert($('submitAlert'), editId ? 'Đã cập nhật hồ sơ đánh giá.' : 'Đã gửi bản đánh giá thử việc thành công.', 'ok');
+          loadBootstrapData();
+        };
+
+        var onFail = function(err) {
+          setBtnLoading(btn, false, editId ? 'Cập nhật hồ sơ' : 'Gửi bản đánh giá');
+          showAlert($('submitAlert'), 'Lỗi: ' + err.message, 'err');
+        };
+
+        if (editId) {
+          google.script.run.withSuccessHandler(onDone).withFailureHandler(onFail).apiUpdateOwnRequest(STATE.token, editId, payload);
+        } else {
+          google.script.run.withSuccessHandler(onDone).withFailureHandler(onFail).apiSubmitRequest(STATE.token, payload);
+        }
+      }
+
+      function resetRequestForm() {
+        $('editRequestId').value = '';
+        $('submitFormHeading').textContent = 'Gửi bản đánh giá thử việc mới';
+        $('btnSubmitReq').textContent = 'Gửi bản đánh giá';
+        $('btnCancelEditReq').classList.add('hidden');
+        renderDynamicForm(null);
+      }
+
+      function startEditOwnRequest(req) {
+        $('editRequestId').value = req.requestId;
+        $('submitFormHeading').textContent = 'Chỉnh sửa hồ sơ đánh giá: ' + req.requestId;
+        $('btnSubmitReq').textContent = 'Cập nhật hồ sơ';
+        $('btnCancelEditReq').classList.remove('hidden');
+        hideAlert($('submitAlert'));
+        renderDynamicForm(req);
+        switchTab('tabSubmit');
+      }
+
+      // ==================== FILTER, KPI, CHARTS & TABLE ====================
+      function populateDeptFilter() {
+        var sel = $('fltDept');
+        var currentVal = sel.value;
+        var depts = {};
+        STATE.requests.forEach(function(r) {
+          if (r.department) depts[r.department] = true;
+        });
+        sel.textContent = '';
+        var allOpt = document.createElement('option');
+        allOpt.value = '';
+        allOpt.textContent = 'Tất cả phòng ban';
+        sel.appendChild(allOpt);
+
+        Object.keys(depts).sort().forEach(function(d) {
+          var o = document.createElement('option');
+          o.value = d;
+          o.textContent = d;
+          if (d === currentVal) o.selected = true;
+          sel.appendChild(o);
+        });
+      }
+
+      function getFilteredRequests() {
+        var fromDate = $('fltFromDate').value;
+        var toDate = $('fltToDate').value;
+        var status = $('fltStatus').value;
+        var dept = $('fltDept').value;
+        var sampleMode = $('fltSample').value || 'ALL';
+
+        return STATE.requests.filter(function(r) {
+          if (fromDate && r.createdAt < fromDate) return false;
+          if (toDate && r.createdAt > toDate) return false;
+          if (status && r.status !== status) return false;
+          if (dept && r.department !== dept) return false;
+          if (STATE.user && STATE.user.role === 'Admin') {
+            if (sampleMode === 'REAL' && r.isSample) return false;
+            if (sampleMode === 'SAMPLE' && !r.isSample) return false;
+          }
+          return true;
+        });
+      }
+
+      function renderDashboardAndTable() {
+        var list = getFilteredRequests();
+
+        var counts = { total: list.length, pending: 0, approved: 0, rejected: 0, withdrawn: 0 };
+        list.forEach(function(r) {
+          if (r.status === 'Chờ duyệt') counts.pending++;
+          else if (r.status === 'Đã duyệt') counts.approved++;
+          else if (r.status === 'Từ chối') counts.rejected++;
+          else if (r.status === 'Đã rút') counts.withdrawn++;
+        });
+
+        $('kpiTotal').textContent = counts.total;
+        $('kpiPending').textContent = counts.pending;
+        $('kpiApproved').textContent = counts.approved;
+        $('kpiRejected').textContent = counts.rejected;
+        $('kpiWithdrawn').textContent = counts.withdrawn;
+
+        renderDonutChart(counts);
+        renderDeptBarChart(list);
+        renderMonthLineChart(list);
+        renderStackedChart(list);
+        renderHeatmapChart(list);
+        renderRequestsTable(list);
+      }
+
+      function renderDonutChart(counts) {
+        var box = $('chartDonut');
+        box.textContent = '';
+        var items = [
+          { label: 'Chờ duyệt', val: counts.pending, color: '#d97706' },
+          { label: 'Đã duyệt', val: counts.approved, color: '#16a34a' },
+          { label: 'Từ chối', val: counts.rejected, color: '#dc2626' },
+          { label: 'Đã rút', val: counts.withdrawn, color: '#6b7280' }
+        ];
+        var total = counts.total;
+
+        var svg = createSvgEl('svg', { viewBox: '0 0 320 200', class: 'chart-svg' });
+        var cx = 160, cy = 100, r = 68, strokeW = 26;
+        var circ = 2 * Math.PI * r;
+
+        if (total === 0) {
+          var emptyCircle = createSvgEl('circle', { cx: cx, cy: cy, r: r, fill: 'none', stroke: '#e5e7eb', 'stroke-width': strokeW });
+          svg.appendChild(emptyCircle);
+        } else {
+          var offset = 0;
+          items.forEach(function(it) {
+            if (it.val <= 0) return;
+            var segLen = (it.val / total) * circ;
+            var c = createSvgEl('circle', {
+              cx: cx, cy: cy, r: r,
+              fill: 'none',
+              stroke: it.color,
+              'stroke-width': strokeW,
+              'stroke-dasharray': segLen + ' ' + (circ - segLen),
+              'stroke-dashoffset': -offset,
+              transform: 'rotate(-90 ' + cx + ' ' + cy + ')'
+            });
+            var title = createSvgEl('title');
+            title.textContent = it.label + ': ' + it.val + ' (' + Math.round((it.val / total) * 100) + '%)';
+            c.appendChild(title);
+            svg.appendChild(c);
+            offset += segLen;
+          });
+        }
+
+        var centerText = createSvgEl('text', {
+          x: cx, y: cy + 5, 'text-anchor': 'middle', 'font-size': '18', 'font-weight': '800', fill: '#18202c'
+        });
+        centerText.textContent = String(total);
+        svg.appendChild(centerText);
+        box.appendChild(svg);
+
+        var legend = document.createElement('div');
+        legend.className = 'legend-list';
+        items.forEach(function(it) {
+          var span = document.createElement('span');
+          span.className = 'legend-item';
+          var dot = document.createElement('span');
+          dot.className = 'legend-dot';
+          dot.style.background = it.color;
+          span.appendChild(dot);
+          span.appendChild(document.createTextNode(it.label + ': ' + it.val));
+          legend.appendChild(span);
+        });
+        box.appendChild(legend);
+      }
+
+      function renderDeptBarChart(list) {
+        var box = $('chartDeptBar');
+        box.textContent = '';
+        var map = {};
+        list.forEach(function(r) {
+          var d = r.department || 'Khác';
+          map[d] = (map[d] || 0) + 1;
+        });
+        var keys = Object.keys(map).sort(function(a, b) { return map[b] - map[a]; });
+        if (keys.length === 0) {
+          box.textContent = 'Chưa có dữ liệu hiển thị.';
+          return;
+        }
+
+        var maxVal = Math.max.apply(null, keys.map(function(k) { return map[k]; })) || 1;
+        var svg = createSvgEl('svg', { viewBox: '0 0 360 220', class: 'chart-svg' });
+        var padL = 36, padR = 14, padT = 20, padB = 46;
+        var plotW = 360 - padL - padR;
+        var plotH = 220 - padT - padB;
+        var step = plotW / keys.length;
+        var barW = Math.min(38, step * 0.62);
+
+        keys.forEach(function(k, idx) {
+          var val = map[k];
+          var h = (val / maxVal) * plotH;
+          var x = padL + idx * step + (step - barW) / 2;
+          var y = padT + (plotH - h);
+
+          var rect = createSvgEl('rect', {
+            x: x, y: y, width: barW, height: h, rx: 4, fill: '#2563eb'
+          });
+          var t = createSvgEl('title');
+          t.textContent = k + ': ' + val;
+          rect.appendChild(t);
+          svg.appendChild(rect);
+
+          var valTxt = createSvgEl('text', {
+            x: x + barW / 2, y: y - 5, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#18202c'
+          });
+          valTxt.textContent = String(val);
+          svg.appendChild(valTxt);
+
+          var lbl = createSvgEl('text', {
+            x: x + barW / 2, y: padT + plotH + 18, 'text-anchor': 'middle', 'font-size': '12', fill: '#475569'
+          });
+          lbl.textContent = k.length > 9 ? k.slice(0, 8) + '…' : k;
+          var lblTitle = createSvgEl('title');
+          lblTitle.textContent = k;
+          lbl.appendChild(lblTitle);
+          svg.appendChild(lbl);
+        });
+
+        box.appendChild(svg);
+      }
+
+      function renderMonthLineChart(list) {
+        var box = $('chartMonthLine');
+        box.textContent = '';
+        var monthMap = {};
+        list.forEach(function(r) {
+          var ym = extractYearMonth(r.createdAt);
+          if (ym) monthMap[ym] = (monthMap[ym] || 0) + 1;
+        });
+
+        var sortedYm = Object.keys(monthMap).sort();
+        if (sortedYm.length === 0) {
+          box.textContent = 'Chưa có dữ liệu theo tháng.';
+          return;
+        }
+
+        var maxVal = Math.max.apply(null, sortedYm.map(function(m) { return monthMap[m]; })) || 1;
+        var svg = createSvgEl('svg', { viewBox: '0 0 360 220', class: 'chart-svg' });
+        var padL = 34, padR = 18, padT = 22, padB = 44;
+        var plotW = 360 - padL - padR;
+        var plotH = 220 - padT - padB;
+
+        var points = sortedYm.map(function(ym, idx) {
+          var x = sortedYm.length === 1 ? padL + plotW / 2 : padL + (idx / (sortedYm.length - 1)) * plotW;
+          var y = padT + plotH - (monthMap[ym] / maxVal) * plotH;
+          return { ym: ym, label: formatYmLabel(ym), val: monthMap[ym], x: x, y: y };
+        });
+
+        if (points.length >= 2) {
+          var areaPts = points.map(function(p) { return p.x + ',' + p.y; }).join(' ') +
+            ' ' + points[points.length - 1].x + ',' + (padT + plotH) +
+            ' ' + points[0].x + ',' + (padT + plotH);
+          svg.appendChild(createSvgEl('polygon', { points: areaPts, fill: 'rgba(37, 99, 235, 0.14)' }));
+
+          var polyPts = points.map(function(p) { return p.x + ',' + p.y; }).join(' ');
+          svg.appendChild(createSvgEl('polyline', {
+            points: polyPts, fill: 'none', stroke: '#1d4ed8', 'stroke-width': '2.5'
+          }));
+        }
+
+        var labelStep = Math.max(1, Math.ceil(points.length / 5));
+
+        points.forEach(function(p, idx) {
+          var dot = createSvgEl('circle', { cx: p.x, cy: p.y, r: 4.5, fill: '#1d4ed8' });
+          var t = createSvgEl('title');
+          t.textContent = p.label + ': ' + p.val + ' hồ sơ';
+          dot.appendChild(t);
+          svg.appendChild(dot);
+
+          var valTxt = createSvgEl('text', {
+            x: p.x, y: p.y - 8, 'text-anchor': 'middle', 'font-size': '12', 'font-weight': '700', fill: '#18202c'
+          });
+          valTxt.textContent = String(p.val);
+          svg.appendChild(valTxt);
+
+          if (idx % labelStep === 0 || idx === points.length - 1) {
+            var xTxt = createSvgEl('text', {
+              x: p.x, y: padT + plotH + 20, 'text-anchor': 'middle', 'font-size': '12', fill: '#475569'
+            });
+            xTxt.textContent = p.label;
+            svg.appendChild(xTxt);
+          }
+        });
+
+        box.appendChild(svg);
+      }
+
+      function renderStackedChart(list) {
+        var box = $('chartStacked');
+        box.textContent = '';
+        var cats = {};
+        list.forEach(function(r) {
+          var c = r.category || 'Khác';
+          if (!cats[c]) cats[c] = { 'Chờ duyệt': 0, 'Đã duyệt': 0, 'Từ chối': 0, 'Đã rút': 0 };
+          if (cats[c][r.status] !== undefined) cats[c][r.status]++;
+        });
+
+        var catKeys = Object.keys(cats);
+        if (catKeys.length === 0) {
+          box.textContent = 'Chưa có dữ liệu phân loại.';
+          return;
+        }
+
+        var statuses = [
+          { key: 'Đã duyệt', color: '#16a34a' },
+          { key: 'Chờ duyệt', color: '#d97706' },
+          { key: 'Từ chối', color: '#dc2626' },
+          { key: 'Đã rút', color: '#6b7280' }
+        ];
+
+        var rowH = 38;
+        var svgH = Math.max(130, catKeys.length * rowH + 24);
+        var svg = createSvgEl('svg', { viewBox: '0 0 460 ' + svgH, class: 'chart-svg' });
+        var labelW = 115, barMaxW = 320;
+
+        var maxRowTotal = Math.max.apply(null, catKeys.map(function(c) {
+          return statuses.reduce(function(acc, s) { return acc + cats[c][s.key]; }, 0);
+        })) || 1;
+
+        catKeys.forEach(function(c, idx) {
+          var y = 12 + idx * rowH;
+          var lbl = createSvgEl('text', {
+            x: 4, y: y + 17, 'font-size': '13', 'font-weight': '600', fill: '#18202c'
+          });
+          lbl.textContent = c.length > 14 ? c.slice(0, 13) + '…' : c;
+          svg.appendChild(lbl);
+
+          var curX = labelW;
+          statuses.forEach(function(st) {
+            var val = cats[c][st.key];
+            if (val <= 0) return;
+            var w = (val / maxRowTotal) * barMaxW;
+            var rect = createSvgEl('rect', {
+              x: curX, y: y + 3, width: w, height: 22, fill: st.color
+            });
+            var t = createSvgEl('title');
+            t.textContent = c + ' - ' + st.key + ': ' + val;
+            rect.appendChild(t);
+            svg.appendChild(rect);
+            curX += w;
+          });
+        });
+
+        box.appendChild(svg);
+
+        var legend = document.createElement('div');
+        legend.className = 'legend-list';
+        statuses.forEach(function(st) {
+          var item = document.createElement('span');
+          item.className = 'legend-item';
+          var dot = document.createElement('span');
+          dot.className = 'legend-dot';
+          dot.style.background = st.color;
+          item.appendChild(dot);
+          item.appendChild(document.createTextNode(st.key));
+          legend.appendChild(item);
+        });
+        box.appendChild(legend);
+      }
+
+      function renderHeatmapChart(list) {
+        var box = $('chartHeatmap');
+        box.textContent = '';
+        var deptSet = {};
+        var ymSet = {};
+        var cellMap = {};
+
+        list.forEach(function(r) {
+          var d = r.department || 'Khác';
+          var ym = extractYearMonth(r.createdAt);
+          if (!ym) return;
+          deptSet[d] = true;
+          ymSet[ym] = true;
+          var key = d + '||' + ym;
+          cellMap[key] = (cellMap[key] || 0) + 1;
+        });
+
+        var depts = Object.keys(deptSet).sort();
+        var yms = Object.keys(ymSet).sort().slice(-6);
+        if (depts.length === 0 || yms.length === 0) {
+          box.textContent = 'Chưa đủ dữ liệu tạo biểu đồ nhiệt.';
+          return;
+        }
+
+        var maxCell = 1;
+        Object.keys(cellMap).forEach(function(k) {
+          if (cellMap[k] > maxCell) maxCell = cellMap[k];
+        });
+
+        var leftW = 105;
+        var cellW = Math.floor((450 - leftW) / yms.length);
+        var cellH = 30;
+        var topH = 28;
+        var svgH = topH + depts.length * cellH + 10;
+
+        var svg = createSvgEl('svg', { viewBox: '0 0 460 ' + svgH, class: 'chart-svg' });
+
+        yms.forEach(function(ym, cIdx) {
+          var hdr = createSvgEl('text', {
+            x: leftW + cIdx * cellW + cellW / 2,
+            y: 18,
+            'text-anchor': 'middle',
+            'font-size': '12',
+            'font-weight': '600',
+            fill: '#475569'
+          });
+          hdr.textContent = formatYmLabel(ym);
+          svg.appendChild(hdr);
+        });
+
+        depts.forEach(function(d, rIdx) {
+          var y = topH + rIdx * cellH;
+          var dTxt = createSvgEl('text', {
+            x: 4, y: y + 19, 'font-size': '12', 'font-weight': '600', fill: '#18202c'
+          });
+          dTxt.textContent = d.length > 13 ? d.slice(0, 12) + '…' : d;
+          svg.appendChild(dTxt);
+
+          yms.forEach(function(ym, cIdx) {
+            var val = cellMap[d + '||' + ym] || 0;
+            var alpha = val === 0 ? 0.06 : (0.2 + 0.8 * (val / maxCell));
+            var rect = createSvgEl('rect', {
+              x: leftW + cIdx * cellW + 2,
+              y: y + 2,
+              width: cellW - 4,
+              height: cellH - 4,
+              rx: 4,
+              fill: val === 0 ? '#94a3b8' : '#1d4ed8',
+              'fill-opacity': alpha.toFixed(2)
+            });
+            var t = createSvgEl('title');
+            t.textContent = d + ' (' + formatYmLabel(ym) + '): ' + val + ' hồ sơ';
+            rect.appendChild(t);
+            svg.appendChild(rect);
+
+            if (val > 0) {
+              var num = createSvgEl('text', {
+                x: leftW + cIdx * cellW + cellW / 2,
+                y: y + 19,
+                'text-anchor': 'middle',
+                'font-size': '12',
+                'font-weight': '700',
+                fill: alpha > 0.55 ? '#ffffff' : '#18202c'
+              });
+              num.textContent = String(val);
+              svg.appendChild(num);
+            }
+          });
+        });
+
+        box.appendChild(svg);
+      }
+
+      function createSvgEl(tag, attrs) {
+        var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+        if (attrs) {
+          Object.keys(attrs).forEach(function(k) {
+            el.setAttribute(k, String(attrs[k]));
+          });
+        }
+        return el;
+      }
+
+      function extractYearMonth(dateStr) {
+        if (!dateStr || dateStr.length < 7) return '';
+        var ym = dateStr.slice(0, 7);
+        return /^\d{4}-\d{2}$/.test(ym) ? ym : '';
+      }
+
+      function formatYmLabel(ym) {
+        var parts = ym.split('-');
+        return parts.length === 2 ? (parts[1] + '/' + parts[0]) : ym;
+      }
+
+      // ==================== BẢNG DANH SÁCH HỒ SƠ ====================
+      function renderRequestsTable(list) {
+        var tbody = $('reqTableBody');
+        tbody.textContent = '';
+
+        if (list.length === 0) {
+          $('reqEmpty').classList.remove('hidden');
+          $('reqTableWrap').classList.add('hidden');
+          return;
+        }
+        $('reqEmpty').classList.add('hidden');
+        $('reqTableWrap').classList.remove('hidden');
+
+        var isAdmin = STATE.user && STATE.user.role === 'Admin';
+
+        list.forEach(function(r) {
+          var tr = document.createElement('tr');
+
+          var tdId = document.createElement('td');
+          tdId.textContent = r.requestId;
+          if (r.isSample) {
+            var smpTag = document.createElement('div');
+            smpTag.style.fontSize = '11px';
+            smpTag.style.color = '#64748b';
+            smpTag.textContent = '[Dữ liệu mẫu]';
+            tdId.appendChild(smpTag);
+          }
+          tr.appendChild(tdId);
+
+          var tdOwner = document.createElement('td');
+          var bName = document.createElement('div');
+          bName.style.fontWeight = '600';
+          bName.textContent = r.ownerName;
+          var bDept = document.createElement('div');
+          bDept.style.color = '#64748b';
+          bDept.style.fontSize = '13px';
+          bDept.textContent = r.department;
+          tdOwner.appendChild(bName);
+          tdOwner.appendChild(bDept);
+          tr.appendChild(tdOwner);
+
+          var tdCat = document.createElement('td');
+          tdCat.textContent = r.category;
+          tr.appendChild(tdCat);
+
+          var tdTitle = document.createElement('td');
+          var tMain = document.createElement('div');
+          tMain.style.fontWeight = '600';
+          tMain.textContent = r.title;
+          var tSub = document.createElement('div');
+          tSub.style.color = '#475569';
+          tSub.style.fontSize = '13px';
+          tSub.textContent = r.details.length > 75 ? r.details.slice(0, 74) + '…' : r.details;
+          tdTitle.appendChild(tMain);
+          tdTitle.appendChild(tSub);
+          tr.appendChild(tdTitle);
+
+          var tdDate = document.createElement('td');
+          tdDate.textContent = (r.startDate || '') + ' → ' + (r.endDate || '');
+          tr.appendChild(tdDate);
+
+          var tdSt = document.createElement('td');
+          var badge = document.createElement('span');
+          badge.className = 'badge ' + getStatusClass(r.status);
+          badge.textContent = r.status;
+          tdSt.appendChild(badge);
+          tr.appendChild(tdSt);
+
+          var tdNote = document.createElement('td');
+          tdNote.textContent = r.adminNote || '—';
+          tr.appendChild(tdNote);
+
+          var tdAct = document.createElement('td');
+          var actWrap = document.createElement('div');
+          actWrap.style.display = 'flex';
+          actWrap.style.flexWrap = 'wrap';
+          actWrap.style.gap = '6px';
+
+          var btnView = document.createElement('button');
+          btnView.type = 'button';
+          btnView.className = 'btn btn-sm';
+          btnView.textContent = isAdmin ? 'Xử lý / Sửa' : 'Xem';
+          btnView.addEventListener('click', function() {
+            openRequestModal(r, isAdmin);
+          });
+          actWrap.appendChild(btnView);
+
+          if (!isAdmin && r.status === 'Chờ duyệt') {
+            var btnEdit = document.createElement('button');
+            btnEdit.type = 'button';
+            btnEdit.className = 'btn btn-sm';
+            btnEdit.textContent = 'Sửa';
+            btnEdit.addEventListener('click', function() {
+              startEditOwnRequest(r);
+            });
+            actWrap.appendChild(btnEdit);
+
+            var btnWithdraw = document.createElement('button');
+            btnWithdraw.type = 'button';
+            btnWithdraw.className = 'btn btn-sm btn-danger';
+            btnWithdraw.textContent = 'Rút';
+            btnWithdraw.addEventListener('click', function() {
+              if (!confirm('Xác nhận rút hồ sơ đánh giá ' + r.requestId + '?')) return;
+              btnWithdraw.disabled = true;
+              google.script.run
+                .withSuccessHandler(function(res) {
+                  if (!res || !res.ok) {
+                    alert((res && res.error) || 'Không thể rút yêu cầu.');
+                    btnWithdraw.disabled = false;
+                    return;
+                  }
+                  loadBootstrapData();
+                })
+                .withFailureHandler(function(err) {
+                  alert(err.message);
+                  btnWithdraw.disabled = false;
+                })
+                .apiWithdrawRequest(STATE.token, r.requestId);
+            });
+            actWrap.appendChild(btnWithdraw);
+          }
+
+          tdAct.appendChild(actWrap);
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        });
+      }
+
+      function getStatusClass(st) {
+        if (st === 'Đã duyệt') return 'st-approved';
+        if (st === 'Từ chối') return 'st-rejected';
+        if (st === 'Đã rút') return 'st-withdrawn';
+        return 'st-pending';
+      }
+
+      // ==================== MODAL CHI TIẾT & XỬ LÝ ADMIN ====================
+      function openRequestModal(req, isAdmin) {
+        STATE.currentModalReqId = req.requestId;
+        hideAlert($('modalReqAlert'));
+        $('modalReqTitle').textContent = (isAdmin ? 'Xử lý & Điều chỉnh: ' : 'Chi tiết hồ sơ: ') + req.requestId;
+
+        var body = $('modalReqBody');
+        body.textContent = '';
+
+        var infoBox = document.createElement('div');
+        infoBox.style.marginBottom = '14px';
+        infoBox.style.padding = '12px';
+        infoBox.style.background = '#f8fafc';
+        infoBox.style.borderRadius = '8px';
+
+        var lines = [
+          'Nhân viên: ' + req.ownerName + ' (' + req.department + ')',
+          'Ngày tạo: ' + req.createdAt + (req.decidedBy ? ' | Người duyệt: ' + req.decidedBy : '')
+        ];
+        lines.forEach(function(txt) {
+          var p = document.createElement('div');
+          p.style.fontWeight = '600';
+          p.textContent = txt;
+          infoBox.appendChild(p);
+        });
+        body.appendChild(infoBox);
+
+        var grid = document.createElement('div');
+        grid.className = 'form-grid';
+
+        if (isAdmin) {
+          $('btnApplyAdminReq').classList.remove('hidden');
+
+          var stField = document.createElement('div');
+          stField.className = 'field';
+          var stLbl = document.createElement('label');
+          stLbl.textContent = 'Trạng thái xử lý';
+          var stSel = document.createElement('select');
+          stSel.id = 'mdlStatus';
+          ['Chờ duyệt', 'Đã duyệt', 'Từ chối', 'Đã rút'].forEach(function(s) {
+            var o = document.createElement('option');
+            o.value = s;
+            o.textContent = s;
+            if (req.status === s) o.selected = true;
+            stSel.appendChild(o);
+          });
+          stField.appendChild(stLbl);
+          stField.appendChild(stSel);
+          grid.appendChild(stField);
+
+          grid.appendChild(makeModalInput('mdlCategory', 'Loại đánh giá', 'text', req.category, false));
+          grid.appendChild(makeModalInput('mdlTitle', 'Hồ sơ đánh giá', 'text', req.title, false));
+          grid.appendChild(makeModalInput('mdlStartDate', 'Ngày bắt đầu', 'date', req.startDate, false));
+          grid.appendChild(makeModalInput('mdlEndDate', 'Ngày kết thúc', 'date', req.endDate, false));
+
+          var detField = makeModalTextarea('mdlDetails', 'Nội dung đánh giá', req.details, false);
+          detField.classList.add('span-full');
+          grid.appendChild(detField);
+
+          var rsnField = makeModalTextarea('mdlReason', 'Lý do / Đề xuất', req.reason, false);
+          rsnField.classList.add('span-full');
+          grid.appendChild(rsnField);
+
+          var noteField = makeModalTextarea('mdlAdminNote', 'Ghi chú của Admin (Bắt buộc nếu Từ chối)', req.adminNote, false);
+          noteField.classList.add('span-full');
+          grid.appendChild(noteField);
+        } else {
+          $('btnApplyAdminReq').classList.add('hidden');
+          grid.appendChild(makeModalInput('vSt', 'Trạng thái', 'text', req.status, true));
+          grid.appendChild(makeModalInput('vCat', 'Loại đánh giá', 'text', req.category, true));
+          grid.appendChild(makeModalInput('vTit', 'Hồ sơ đánh giá', 'text', req.title, true));
+          grid.appendChild(makeModalInput('vSd', 'Ngày bắt đầu', 'text', req.startDate, true));
+          grid.appendChild(makeModalInput('vEd', 'Ngày kết thúc', 'text', req.endDate, true));
+
+          var dView = makeModalTextarea('vDet', 'Nội dung đánh giá', req.details, true);
+          dView.classList.add('span-full');
+          grid.appendChild(dView);
+
+          var nView = makeModalTextarea('vNote', 'Ghi chú phản hồi từ Admin', req.adminNote || 'Chưa có ghi chú', true);
+          nView.classList.add('span-full');
+          grid.appendChild(nView);
+        }
+
+        body.appendChild(grid);
+        $('modalAdminReq').classList.remove('hidden');
+      }
+
+      function makeModalInput(id, label, type, val, disabled) {
+        var f = document.createElement('div');
+        f.className = 'field';
+        var l = document.createElement('label');
+        l.textContent = label;
+        var inp = document.createElement('input');
+        inp.id = id;
+        inp.type = type;
+        inp.value = val || '';
+        inp.disabled = disabled;
+        f.appendChild(l);
+        f.appendChild(inp);
+        return f;
+      }
+
+      function makeModalTextarea(id, label, val, disabled) {
+        var f = document.createElement('div');
+        f.className = 'field';
+        var l = document.createElement('label');
+        l.textContent = label;
+        var ta = document.createElement('textarea');
+        ta.id = id;
+        ta.value = val || '';
+        ta.disabled = disabled;
+        f.appendChild(l);
+        f.appendChild(ta);
+        return f;
+      }
+
+      function handleAdminApplyModal() {
+        hideAlert($('modalReqAlert'));
+        var status = $('mdlStatus').value;
+        var adminNote = $('mdlAdminNote').value.trim();
+        var startDate = $('mdlStartDate').value;
+        var endDate = $('mdlEndDate').value;
+
+        if (status === 'Từ chối' && !adminNote) {
+          showAlert($('modalReqAlert'), 'Vui lòng nhập lý do từ chối vào mục Ghi chú của Admin.', 'err');
+          return;
+        }
+        if (startDate && endDate && endDate < startDate) {
+          showAlert($('modalReqAlert'), 'Ngày kết thúc không được nhỏ hơn ngày bắt đầu.', 'err');
+          return;
+        }
+
+        var updates = {
+          status: status,
+          adminNote: adminNote,
+          category: $('mdlCategory').value,
+          title: $('mdlTitle').value,
+          details: $('mdlDetails').value,
+          startDate: startDate,
+          endDate: endDate,
+          reason: $('mdlReason').value
+        };
+
+        var btn = $('btnApplyAdminReq');
+        setBtnLoading(btn, true, 'Áp dụng cập nhật', 'Đang lưu...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            setBtnLoading(btn, false, 'Áp dụng cập nhật');
+            if (!res || !res.ok) {
+              showAlert($('modalReqAlert'), (res && res.error) || 'Cập nhật thất bại.', 'err');
+              return;
+            }
+            $('modalAdminReq').classList.add('hidden');
+            loadBootstrapData();
+          })
+          .withFailureHandler(function(err) {
+            setBtnLoading(btn, false, 'Áp dụng cập nhật');
+            showAlert($('modalReqAlert'), err.message, 'err');
+          })
+          .apiAdminProcessRequest(STATE.token, STATE.currentModalReqId, updates);
+      }
+
+      // ==================== QUẢN LÝ TÀI KHOẢN (ADMIN) ====================
+      function handleCreateUserSubmit(e) {
+        e.preventDefault();
+        hideAlert($('createUserAlert'));
+        var btn = $('btnCreateUserSubmit');
+        setBtnLoading(btn, true, 'Tạo tài khoản', 'Đang tạo...');
+
+        var payload = {
+          fullName: $('cuFullName').value,
+          username: $('cuUsername').value,
+          department: $('cuDepartment').value,
+          email: $('cuEmail').value,
+          sendEmail: $('cuSendEmail').checked
+        };
+
+        google.script.run
+          .withSuccessHandler(function(res) {
+            setBtnLoading(btn, false, 'Tạo tài khoản');
+            if (!res || !res.ok) {
+              showAlert($('createUserAlert'), (res && res.error) || 'Tạo tài khoản thất bại.', 'err');
+              return;
+            }
+            $('formCreateUser').reset();
+            $('cuSendEmail').checked = true;
+            var msg = 'Đã tạo tài khoản thành công. Mật khẩu tạm: ' + res.tempPassword;
+            if (res.emailStatus && res.emailStatus.message) {
+              msg += ' — ' + res.emailStatus.message;
+            }
+            showAlert($('createUserAlert'), msg, res.emailStatus && !res.emailStatus.sent && payload.sendEmail ? 'info' : 'ok');
+            loadBootstrapData();
+          })
+          .withFailureHandler(function(err) {
+            setBtnLoading(btn, false, 'Tạo tài khoản');
+            showAlert($('createUserAlert'), err.message, 'err');
+          })
+          .apiAdminCreateUser(STATE.token, payload);
+      }
+
+      function renderUsersTable() {
+        var tbody = $('usersTableBody');
+        tbody.textContent = '';
+
+        STATE.users.forEach(function(u) {
+          var tr = document.createElement('tr');
+
+          var tdUn = document.createElement('td');
+          tdUn.textContent = u.username;
+          tr.appendChild(tdUn);
+
+          var tdName = document.createElement('td');
+          tdName.textContent = u.fullName;
+          tr.appendChild(tdName);
+
+          var tdDept = document.createElement('td');
+          tdDept.textContent = u.department;
+          tr.appendChild(tdDept);
+
+          var tdEmail = document.createElement('td');
+          tdEmail.textContent = u.email || '—';
+          tr.appendChild(tdEmail);
+
+          var tdRole = document.createElement('td');
+          tdRole.textContent = u.role;
+          tr.appendChild(tdRole);
+
+          var tdSt = document.createElement('td');
+          var badge = document.createElement('span');
+          if (u.isSample) {
+            badge.className = 'badge st-withdrawn';
+            badge.textContent = 'Hồ sơ mẫu';
+          } else if (u.active) {
+            badge.className = 'badge st-approved';
+            badge.textContent = 'Hoạt động';
+          } else {
+            badge.className = 'badge st-rejected';
+            badge.textContent = 'Đã khóa';
+          }
+          tdSt.appendChild(badge);
+          tr.appendChild(tdSt);
+
+          var tdAct = document.createElement('td');
+          if (!u.isSample) {
+            var wrap = document.createElement('div');
+            wrap.style.display = 'flex';
+            wrap.style.flexWrap = 'wrap';
+            wrap.style.gap = '6px';
+
+            if (u.userId !== STATE.user.userId) {
+              var btnToggle = document.createElement('button');
+              btnToggle.type = 'button';
+              btnToggle.className = 'btn btn-sm';
+              btnToggle.textContent = u.active ? 'Khóa' : 'Mở khóa';
+              btnToggle.addEventListener('click', function() {
+                btnToggle.disabled = true;
+                google.script.run
+                  .withSuccessHandler(function(res) {
+                    if (!res || !res.ok) alert((res && res.error) || 'Lỗi cập nhật.');
+                    loadBootstrapData();
+                  })
+                  .apiAdminUpdateUser(STATE.token, u.userId, { active: !u.active });
+              });
+              wrap.appendChild(btnToggle);
+            }
+
+            var btnReset = document.createElement('button');
+            btnReset.type = 'button';
+            btnReset.className = 'btn btn-sm';
+            btnReset.textContent = 'Reset MK';
+            btnReset.addEventListener('click', function() {
+              if (!confirm('Cấp lại mật khẩu tạm mới cho ' + u.username + '?')) return;
+              btnReset.disabled = true;
+              google.script.run
+                .withSuccessHandler(function(res) {
+                  btnReset.disabled = false;
+                  if (!res || !res.ok) {
+                    alert((res && res.error) || 'Reset thất bại.');
+                    return;
+                  }
+                  showAlert($('createUserAlert'), 'Mật khẩu tạm mới của ' + u.username + ': ' + res.tempPassword, 'ok');
+                  loadBootstrapData();
+                })
+                .apiAdminResetPassword(STATE.token, u.userId);
+            });
+            wrap.appendChild(btnReset);
+
+            var btnEditInfo = document.createElement('button');
+            btnEditInfo.type = 'button';
+            btnEditInfo.className = 'btn btn-sm';
+            btnEditInfo.textContent = 'Sửa';
+            btnEditInfo.addEventListener('click', function() {
+              var newName = prompt('Họ và tên mới:', u.fullName);
+              if (newName === null) return;
+              var newDept = prompt('Phòng ban mới:', u.department);
+              if (newDept === null) return;
+              var newEmail = prompt('Email mới:', u.email || '');
+              if (newEmail === null) return;
+              google.script.run
+                .withSuccessHandler(function(res) {
+                  if (!res || !res.ok) alert((res && res.error) || 'Cập nhật thất bại.');
+                  loadBootstrapData();
+                })
+                .apiAdminUpdateUser(STATE.token, u.userId, {
+                  fullName: newName,
+                  department: newDept,
+                  email: newEmail
+                });
+            });
+            wrap.appendChild(btnEditInfo);
+
+            tdAct.appendChild(wrap);
+          } else {
+            tdAct.textContent = '—';
+          }
+          tr.appendChild(tdAct);
+          tbody.appendChild(tr);
+        });
+      }
+
+      // ==================== CẤU HÌNH FORM (ADMIN) ====================
+      function renderFormConfigEditor() {
+        var baseBox = $('cfgBaseContainer');
+        var custBox = $('cfgCustomContainer');
+        baseBox.textContent = '';
+        custBox.textContent = '';
+
+        if (!STATE.formConfig) return;
+
+        STATE.formConfig.baseFields.forEach(function(f) {
+          var row = document.createElement('div');
+          row.style.display = 'grid';
+          row.style.gridTemplateColumns = 'repeat(auto-fit, minmax(180px, 1fr))';
+          row.style.gap = '10px';
+          row.style.padding = '10px';
+          row.style.border = '1px solid var(--border)';
+          row.style.borderRadius = '8px';
+          row.style.marginBottom = '10px';
+
+          var inpLabel = document.createElement('input');
+          inpLabel.type = 'text';
+          inpLabel.value = f.label;
+          inpLabel.addEventListener('input', function() { f.label = inpLabel.value; });
+
+          var chkReq = makeCheckbox('Bắt buộc', f.required, function(v) { f.required = v; });
+          var chkVis = makeCheckbox('Hiển thị', f.visible, function(v) { f.visible = v; });
+          if (f.id === 'category' || f.id === 'title') {
+            chkVis.querySelector('input').disabled = true;
+          }
+
+          row.appendChild(inpLabel);
+          row.appendChild(chkReq);
+          row.appendChild(chkVis);
+
+          if (f.id === 'category') {
+            var inpOpts = document.createElement('input');
+            inpOpts.type = 'text';
+            inpOpts.placeholder = 'Lựa chọn cách nhau dấu phẩy';
+            inpOpts.value = (f.options || []).join(', ');
+            inpOpts.addEventListener('input', function() {
+              f.options = inpOpts.value.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+            });
+            row.appendChild(inpOpts);
+          }
+
+          baseBox.appendChild(row);
+        });
+
+        (STATE.formConfig.customFields || []).forEach(function(cf, idx) {
+          var row = document.createElement('div');
+          row.style.display = 'grid';
+          row.style.gridTemplateColumns = 'repeat(auto-fit, minmax(150px, 1fr))';
+          row.style.gap = '10px';
+          row.style.padding = '10px';
+          row.style.border = '1px solid var(--border)';
+          row.style.borderRadius = '8px';
+          row.style.marginBottom = '10px';
+
+          var inpLabel = document.createElement('input');
+          inpLabel.type = 'text';
+          inpLabel.value = cf.label;
+          inpLabel.placeholder = 'Nhãn trường';
+          inpLabel.addEventListener('input', function() { cf.label = inpLabel.value; });
+
+          var selType = document.createElement('select');
+          ['text', 'number', 'date', 'select'].forEach(function(t) {
+            var o = document.createElement('option');
+            o.value = t;
+            o.textContent = t;
+            if (cf.type === t) o.selected = true;
+            selType.appendChild(o);
+          });
+          selType.addEventListener('change', function() {
+            cf.type = selType.value;
+            renderFormConfigEditor();
+          });
+
+          var chkReq = makeCheckbox('Bắt buộc', cf.required, function(v) { cf.required = v; });
+          var chkVis = makeCheckbox('Hiển thị', cf.visible, function(v) { cf.visible = v; });
+
+          row.appendChild(inpLabel);
+          row.appendChild(selType);
+          row.appendChild(chkReq);
+          row.appendChild(chkVis);
+
+          if (cf.type === 'select') {
+            var inpOpts = document.createElement('input');
+            inpOpts.type = 'text';
+            inpOpts.placeholder = 'Các lựa chọn (dấu phẩy)';
+            inpOpts.value = (cf.options || []).join(', ');
+            inpOpts.addEventListener('input', function() {
+              cf.options = inpOpts.value.split(',').map(function(s) { return s.trim(); }).filter(Boolean);
+            });
+            row.appendChild(inpOpts);
+          }
+
+          var btnDel = document.createElement('button');
+          btnDel.type = 'button';
+          btnDel.className = 'btn btn-sm btn-danger';
+          btnDel.textContent = 'Xóa';
+          btnDel.addEventListener('click', function() {
+            STATE.formConfig.customFields.splice(idx, 1);
+            renderFormConfigEditor();
+          });
+          row.appendChild(btnDel);
+
+          custBox.appendChild(row);
+        });
+      }
+
+      function makeCheckbox(text, checked, onChange) {
+        var lbl = document.createElement('label');
+        lbl.style.display = 'flex';
+        lbl.style.alignItems = 'center';
+        lbl.style.gap = '6px';
+        lbl.style.cursor = 'pointer';
+        var inp = document.createElement('input');
+        inp.type = 'checkbox';
+        inp.checked = Boolean(checked);
+        inp.style.width = 'auto';
+        inp.addEventListener('change', function() { onChange(inp.checked); });
+        lbl.appendChild(inp);
+        lbl.appendChild(document.createTextNode(text));
+        return lbl;
+      }
+
+      function handleSaveFormConfig() {
+        hideAlert($('cfgAlert'));
+        var btn = $('btnSaveFormCfg');
+        setBtnLoading(btn, true, 'Lưu cấu hình biểu mẫu', 'Đang lưu...');
+        google.script.run
+          .withSuccessHandler(function(res) {
+            setBtnLoading(btn, false, 'Lưu cấu hình biểu mẫu');
+            if (!res || !res.ok) {
+              showAlert($('cfgAlert'), (res && res.error) || 'Lưu cấu hình thất bại.', 'err');
+              return;
+            }
+            STATE.formConfig = res.formConfig;
+            renderDynamicForm(null);
+            showAlert($('cfgAlert'), 'Đã lưu cấu hình biểu mẫu thành công.', 'ok');
+          })
+          .withFailureHandler(function(err) {
+            setBtnLoading(btn, false, 'Lưu cấu hình biểu mẫu');
+            showAlert($('cfgAlert'), err.message, 'err');
+          })
+          .apiSaveFormConfig(STATE.token, STATE.formConfig);
+      }
+
+      // ==================== NHẬT KÝ HỆ THỐNG ====================
+      function renderLogsTable() {
+        var tbody = $('logsTableBody');
+        tbody.textContent = '';
+        STATE.logs.forEach(function(lg) {
+          var tr = document.createElement('tr');
+          ['timestamp', 'actor', 'action', 'targetId', 'note'].forEach(function(k) {
+            var td = document.createElement('td');
+            td.textContent = lg[k] || '';
+            tr.appendChild(td);
+          });
+          tbody.appendChild(tr);
+        });
+      }
+    })();
+  </script>
+</body>
+</html>

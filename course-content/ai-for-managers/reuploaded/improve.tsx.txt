@@ -1,0 +1,39 @@
+import {useEffect,useRef,useState} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import styles from './improve.module.css';
+import StylePicker from './style-picker.tsx.txt';
+
+const items=[
+ {label:'Thêm Logo',path:'M8 3h16l5 9-13 17L3 12Z M3 12h26M8 3l8 26L24 3'},
+ {label:'Responsive đẹp hơn',path:'M3 5h20v16H3z M9 27h8M13 21v6 M24 12h6v17h-9V12z'},
+ {label:'Upload File',path:'M6 3h13l7 7v19H6z M19 3v8h7 M16 25V14m-5 5 5-5 5 5'},
+ {label:'Chỉnh sửa dashboard',path:'M3 4h26v24H3z M3 10h26M10 10v18 M15 23v-5m5 5v-9m5 9v-7'},
+ {label:'Chỉnh sửa nội dung Email',path:'M3 7h26v19H3z M3 7l13 11L29 7 M21 24l7-7 3 3-7 7-5 1z'},
+ {label:'QR Code',path:'M3 3h9v9H3z M20 3h9v9h-9z M3 20h9v9H3z M7 7h1m16 0h1M7 24h1 M20 17v6h5v6m-8-3v3m12-12v3m-4-3h-3m7 9v3'},
+];
+
+let noteRemembered=false;
+export default function Improve(){
+ const [note,setNote]=useState(noteRemembered),base=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
+ function showNote(value:boolean){noteRemembered=value;setNote(value);}
+ useEffect(()=>{if(!note)return;const button=trigger.current;close.current?.focus();return()=>{if(button?.isConnected)button.focus();};},[note]);
+ return <section className={`${frame.root} ${styles.root}`} data-manager-improve data-preserve-original="true">
+  <div ref={base} className={styles.base} inert={note}>
+  <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+  <header className={`${frame.heading} ${styles.heading}`}><h1>Cải tiến bằng genAI</h1></header>
+  <button ref={trigger} type="button" className={styles.noteTrigger} data-improve-note aria-haspopup="dialog" aria-expanded={note} data-interactive="true" onClick={event=>{event.stopPropagation();showNote(true);}}>Lưu ý!!</button>
+  <div className={styles.grid}>{items.map((item,index)=>{const content=<><span className={styles.icon}><svg viewBox="0 0 34 34" aria-hidden="true"><path d={item.path}/></svg></span><h2>{item.label}</h2></>;return index===1||index===3?<StylePicker key={item.label} mode={index===3?'dashboard':'interface'}>{content}</StylePicker>:<article key={item.label} data-improve-card>{content}</article>;})}</div>
+  </div>
+  {note&&<div className={styles.backdrop} data-improve-note-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)showNote(false);}}>
+   <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="improve-note-title" data-improve-note-dialog onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();showNote(false);}if(event.key==='Tab'){event.preventDefault();close.current?.focus();}}}>
+    <button ref={close} type="button" className={styles.close} aria-label="Đóng lưu ý triển khai" onClick={()=>showNote(false)}>×</button>
+    <h2 id="improve-note-title">Sau mỗi lần cải thiện web app</h2>
+    <div className={styles.flow} data-improve-update-flow>
+     <div className={styles.steps}><div>Dán mã mới<span>Đúng file trong Apps Script</span></div><b aria-hidden="true">→</b><div><kbd>Ctrl + S</kbd><span>Lưu thay đổi</span></div><b aria-hidden="true">→</b><div>Deploy<span>Triển khai lại</span></div></div>
+     <svg className={styles.fork} viewBox="0 0 768 60" aria-hidden="true"><defs><marker id="improve-update-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M1 1 8 5 1 9"/></marker></defs><path d="M658 0V24H192V55" markerEnd="url(#improve-update-arrow)"/><path d="M576 24V55" markerEnd="url(#improve-update-arrow)"/></svg>
+     <div className={styles.branches}><article><h3>Tạo link mới</h3><p>New deployment <span aria-hidden="true">→</span> Web app</p><p>Thiết lập quyền <span aria-hidden="true">→</span> Deploy</p><strong>Mở URL mới</strong></article><article><h3>Giữ link cũ</h3><p>Manage deployments <span aria-hidden="true">→</span> Chọn bản đang dùng</p><p>Edit ✎ <span aria-hidden="true">→</span> Version: New version <span aria-hidden="true">→</span> Deploy</p><strong>Làm mới URL hiện tại</strong></article></div>
+    </div>
+   </section>
+  </div>}
+ </section>;
+}

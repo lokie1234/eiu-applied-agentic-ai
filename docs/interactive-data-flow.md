@@ -81,13 +81,49 @@ termination closes the frame, clears this presentation progress and rejects
 subsequent saves. Identical snapshots skip redundant storage writes. No learner identity, report data, database storage or polling is added.
 
 Manager Section 1 (`98694749-2879-46e2-82bd-03fd27f23c5e`) reuses the same local
-reveal store and root `useLessonRevealBridge` for slide 3's one-time animation.
-Only its active iframe and exact `sectionId:3` request can claim the run; the
+reveal store and root `useLessonRevealBridge` for the orientation popup on slide 2.
+Only its active iframe and exact `sectionId:2` request can claim the run; the
 parent saves the monotonic `orientationPlayed` boolean before replying. Back
 navigation and iframe recreation display the completed composition, including
 an interrupted first run. A new lesson visit or termination clears this visual
 state. The downloaded player keeps the same claim in its current JS module,
 including cache eviction. No identity, results, server writes or polling are added.
+
+The orientation component is mounted only when “Lưu ý!” opens on the outcome
+slide. Opening, closing and reopening use the existing `orientationPlayed` claim;
+the former standalone orientation page is removed. The notice pulse is CSS only,
+with reduced-motion support and no extra listener, polling or reporting store.
+
+Manager slide 6 uses the same reveal store and active-frame bridge for
+`lifecyclePlayed` and `lifecycleClassified`. Its first display claims the finite
+automatic reveal before replying, so cached, interrupted and recreated frames
+remain fully visible on revisit. The standalone player retains the claim in the
+loaded lesson module across root eviction. A new lesson visit resets the claim.
+Only the exact active `sectionId:6` frame may load or update this visual state.
+The host passes actual administrator status separately from teaching access;
+only actual Admin receives `canClassify` and may save the classification toggle.
+The two human-owned stages are “Vấn đề doanh nghiệp” and “Quyết định hướng xử lý”.
+The remaining six stages indicate possible AI assistance, not autonomous authority.
+The handling decision follows feedback. Classification expands the existing cards
+and pulses only the six AI borders; reduced motion keeps these borders static.
+The finite entrance remains claimed independently of this ongoing visual pulse.
+The offline download has no authenticated Admin control. No learner identity,
+result storage, network polling or extra realtime client is introduced.
+
+Manager's architecture slide is now page 7 after removing the former human-role
+page and folding the standalone example page into a local dialog. It reuses the
+original four example components and their animation effects. The existing React
+Activity runtime retains cached dialog state and releases timers/listeners while
+detached. This local illustration performs no submission or new storage writes;
+the authenticated idea slide is page 4 and lifecycle bridge is page 6.
+
+Manager slide 8 reuses the same presentation store for `workspaceExpanded`.
+Only its active iframe with exact `sectionId:8` may load/save the boolean.
+This preserves both open and closed layouts across recreated website frames;
+restoration skips the icon transition and tool stagger. The standalone module
+retains the toggle across cached navigation and root eviction. Website lesson
+termination/new visits reset it with the existing reveal store. No result,
+identity, report, database write or polling loop is added.
 
 MIS 311 Section 2's comparison reveal progress is local presentation state, not a
 submission. `useLessonRevealBridge` owns its scoped parent-session storage; the
@@ -579,6 +615,8 @@ downloaded Excel files cannot be changed by a subsequent deletion.
 
 ## Scoped Manager ideas
 
-Manager Section 1 slide 5 declares `data-eiu-ideas`; the authorized uploaded-section host detects the marker only from its active iframe and exact request ID and mounts the shared native idea form/teacher board. `/api/sections/[id]/ideas` resolves the actual course, section and signed learner identity. One Supabase `access_audit_logs` IDEA_SUBMITTED record with `submissionStorage: audit` owns each result; the existing transactional ideas revision mapping and notifyRealtime publish only after commit. The report route includes these scoped ideas alongside legacy ideas; existing scoped reset handles their audit rows. Termination hides earlier board entries without deleting history. Teachers subscribe through the root listenInteractive client; manual refresh and window focus read Supabase when realtime is unavailable, without new polling or clients. The download supports only local drafts and text downloads; authenticated submission stays on the website.
+Manager Section 1 slide 4 declares `data-eiu-ideas`; the authorized uploaded-section host detects the marker only from its active iframe and exact request ID and mounts the shared native idea form/teacher board. `/api/sections/[id]/ideas` resolves the actual course, section and signed learner identity. One Supabase `access_audit_logs` IDEA_SUBMITTED record with `submissionStorage: audit` owns each result; the existing transactional ideas revision mapping and notifyRealtime publish only after commit. The report route includes these scoped ideas alongside legacy ideas; existing scoped reset handles their audit rows. Termination hides earlier board entries without deleting history. Teachers subscribe through the root listenInteractive client; manual refresh and window focus read Supabase when realtime is unavailable, without new polling or clients. The download supports only local drafts and text downloads; authenticated submission stays on the website.
 
-Manager idea cards read the existing signed login name from each durable submission; they never collect another identity. GET /api/sections/[id]/ideas returns names and a server-owned canDelete capability only to administrators and that section's facilitators. It returns up to 1000 current scoped ideas; the native board renders at most twelve bounded cards per group. DELETE requires a real administrator, same origin, a bounded numeric ID and a rate limit; the single atomic Supabase delete also constrains action, course_id, courseId, sectionId and submissionStorage. Missing, foreign, legacy or failed rows never acknowledge success. The existing DELETE revision trigger and notifyRealtime invalidate the board; the existing report query naturally omits the deleted record while preserving learner login and other results. Teaching/learner sessions cannot delete, even if the UI is forged. No new identity/result table, polling, realtime client or soft-delete shadow store is added.
+Manager idea cards read the existing signed login name from each durable submission; they never collect another identity. GET /api/sections/[id]/ideas returns names and a server-owned canDelete capability only to administrators and that section's facilitators. It reads the current epoch by ascending ID in keyset pages, then projects one card per signed session: the first record supplies its stable ID and position, and the latest record supplies content and timestamp. Same names/emails never merge separate sessions; records without a signed session remain separate. POST continues appending durable submissions so reports retain numbered revision history. The native board renders at most twelve bounded cards per group.
+
+Admin deletion controls are siblings outside each idea card, never inside its detail dialog. The board header places “Xóa hết” beside “Cập nhật”; bulk deletion requires an explicit confirmation explaining report removal. DELETE requires a real administrator, same origin, a bounded numeric card ID or `{all:true}`, and a rate limit. Single-card deletion removes that signed session's revisions in the current course/section epoch; clear-all removes all current scoped idea revisions. Both operations constrain action, course_id, courseId, sectionId, submissionStorage, the termination lower bound and a captured latest-ID upper bound. A changed epoch rejects the stale request; submissions arriving after the captured upper bound survive. Missing/foreign IDs and failed writes never acknowledge success. Empty bulk clears succeed without emitting a revision. The existing DELETE revision trigger and notifyRealtime invalidate the board only after durable deletion; workbook output drops those records while retaining login identities, other activities, earlier epochs and foreign scopes. Teaching/learner sessions cannot delete, even if the UI is forged. No new identity/result table, polling, realtime client or soft-delete shadow store is added.

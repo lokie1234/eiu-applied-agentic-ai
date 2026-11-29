@@ -1,0 +1,36 @@
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import tools from './tool-icons.json';
+import workspace from './workspace-icons.json';
+import styles from './apps-script.module.css';
+
+export default function AppsScript(){
+  return <section className={`${frame.root} ${styles.root}`} data-manager-apps-script data-preserve-original="true">
+    <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+    <header className={`${frame.heading} ${styles.heading}`}><h1>Google Apps Script (GAS)</h1></header>
+    <div className={styles.flow}>
+      <div className={styles.routes}>
+        <section className={styles.route} data-opening-method="direct" aria-label="Cách 1: Mở trực tiếp Apps Script">
+          <div className={styles.routeHeading}><span>CÁCH 1</span><h2>Mở trực tiếp</h2><a className={styles.launch} data-apps-script-link data-interactive="true" href="https://script.google.com/home" target="_blank" rel="noopener noreferrer" aria-label="Mở Google Apps Script trong tab mới" onClick={event=>event.stopPropagation()}><img src={tools['apps-script'].src} width="26" height="26" alt="Google Apps Script"/><span className={styles.tooltip} role="tooltip">Mở Google Apps Script</span></a></div>
+          <div className={styles.routeBrowser} data-script-region>
+            <div className={styles.chrome}><span className={styles.dots} aria-hidden="true"><i/><i/><i/></span><span>script.google.com/home</span></div>
+            <div className={styles.directBody}><div className={styles.brand}><img src={tools['apps-script'].src} alt="" width="24" height="24"/><strong>Apps Script</strong></div><div className={styles.newProject}><span aria-hidden="true">＋</span>New project</div></div>
+          </div>
+        </section>
+        <section className={styles.route} data-opening-method="sheets" aria-label="Cách 2: Mở từ Google Sheets">
+          <div className={styles.routeHeading}><span>CÁCH 2</span><h2>Từ Google Sheets</h2><a className={styles.launch} data-sheets-link data-interactive="true" href="https://docs.google.com/spreadsheets/" target="_blank" rel="noopener noreferrer" aria-label="Mở Google Sheets trong tab mới" onClick={event=>event.stopPropagation()}><img src={workspace.sheets.src} width="26" height="26" alt="Google Sheets"/><span className={styles.tooltip} role="tooltip">Mở Google Sheets</span></a></div>
+          <div className={styles.routeBrowser} data-script-region>
+            <div className={styles.sheetTitle}><img src={workspace.sheets.src} width="19" height="24" alt="Google Sheets"/><strong>Dữ liệu web app</strong></div>
+            <div className={styles.sheetMenu}><span>File</span><span>Edit</span><span>View</span><span>Insert</span><span>Tools</span><strong>Extensions</strong></div>
+            <div className={styles.sheetGrid}><div className={styles.sheetDropdown}><img src={tools['apps-script'].src} width="18" height="18" alt=""/><strong>Apps Script</strong></div></div>
+          </div>
+        </section>
+      </div>
+      <svg className={styles.connector} viewBox="0 0 44 360" aria-hidden="true"><path d="M0 86H12Q22 86 22 96V170Q22 180 32 180H43 M0 274H12Q22 274 22 264V190Q22 180 32 180 M35 172L43 180L35 188"/></svg>
+      <section className={`${styles.window} ${styles.editor}`} aria-label="Project web app nội bộ">
+        <div className={styles.chrome}><span className={styles.dots} aria-hidden="true"><i/><i/><i/></span><img src={tools['apps-script'].src} alt="" width="21" height="21"/><strong>Apps Script</strong></div>
+        <div className={styles.toolbar}><strong>Web app nội bộ</strong><span className={styles.deploy}>Deploy</span></div>
+        <div className={styles.editorBody}><aside><span>Files</span><strong>code.gs</strong><span>Index.html</span><span>Libraries</span><span>Services</span></aside><div className={styles.code}><div><span>1</span><code>function doGet() {'{'}</code></div><div><span>2</span><code>  return HtmlService</code></div><div><span>3</span><code>{"    .createHtmlOutputFromFile('Index');"}</code></div><div><span>4</span><code>{'}'}</code></div><div className={styles.codeSpace}/><div><span>6</span><code>function setup() {'{'}</code></div><div><span>7</span><code>  SpreadsheetApp.create(</code></div><div><span>8</span><code>{"    'Dữ liệu web app');"}</code></div><div><span>9</span><code>{'}'}</code></div></div></div>
+      </section>
+    </div>
+  </section>;
+}

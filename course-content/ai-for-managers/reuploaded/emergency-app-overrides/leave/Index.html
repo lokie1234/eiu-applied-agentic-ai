@@ -1,0 +1,2264 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Quản lý xin nghỉ phép</title>
+  <style>
+    :root {
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --border: #d8dee6;
+      --text: #1b2430;
+      --muted: #5a6778;
+      --primary: #1a56db;
+      --primary-hover: #1444b0;
+      --success: #0e7c47;
+      --success-bg: #e7f6ee;
+      --warning: #b45309;
+      --warning-bg: #fef3c7;
+      --danger: #b91c1c;
+      --danger-bg: #fee2e2;
+      --neutral: #475569;
+      --neutral-bg: #e2e8f0;
+      --radius: 10px;
+      --gap: 20px;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: var(--font-sans);
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
+      line-height: 1.5;
+    }
+
+    input, select, textarea, button, svg text {
+      font-family: var(--font-sans);
+      font-size: 15px;
+    }
+
+    h1 {
+      font-size: 29px;
+      font-weight: 800;
+      margin: 0;
+      line-height: 1.25;
+      letter-spacing: -0.01em;
+    }
+
+    h2 {
+      font-size: 21px;
+      font-weight: 700;
+      margin: 0 0 14px 0;
+      line-height: 1.3;
+    }
+
+    h3 {
+      font-size: 17px;
+      font-weight: 700;
+      margin: 0 0 10px 0;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Layout khung toàn chiều ngang */
+    .app-shell {
+      width: 100%;
+      padding: 20px 24px 40px 24px;
+    }
+
+    .topbar {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 22px;
+      margin-bottom: var(--gap);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .topbar-left {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .topbar-sub {
+      color: var(--muted);
+      font-size: 14px;
+    }
+
+    .topbar-right {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .nav-tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: var(--gap);
+    }
+
+    .tab-btn {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .tab-btn.active {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      margin-bottom: var(--gap);
+    }
+
+    /* Login screen */
+    .login-wrap {
+      min-height: 92vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .login-card {
+      width: 100%;
+      max-width: 440px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+    }
+
+    /* Form Grid */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
+    .col-span-full {
+      grid-column: 1 / -1;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field label {
+      font-weight: 600;
+      font-size: 14px;
+      color: var(--text);
+    }
+
+    .field input, .field select, .field textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .field input:disabled, .field select:disabled {
+      background: #eef2f6;
+      color: var(--muted);
+    }
+
+    .field textarea {
+      min-height: 88px;
+      resize: vertical;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 9px 16px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #eef2f6;
+    }
+
+    .btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-hover);
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #ffffff;
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 13px;
+    }
+
+    /* Alerts & Badges */
+    .alert {
+      padding: 12px 16px;
+      border-radius: 8px;
+      margin-bottom: 16px;
+      font-weight: 500;
+    }
+
+    .alert-error {
+      background: var(--danger-bg);
+      color: var(--danger);
+      border: 1px solid #fecaca;
+    }
+
+    .alert-success {
+      background: var(--success-bg);
+      color: var(--success);
+      border: 1px solid #bbf7d0;
+    }
+
+    .alert-warn {
+      background: var(--warning-bg);
+      color: var(--warning);
+      border: 1px solid #fde68a;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .badge-pending { background: var(--warning-bg); color: var(--warning); }
+    .badge-approved { background: var(--success-bg); color: var(--success); }
+    .badge-rejected { background: var(--danger-bg); color: var(--danger); }
+    .badge-withdrawn { background: var(--neutral-bg); color: var(--neutral); }
+    .badge-sample { background: #e0e7ff; color: #3730a3; margin-left: 6px; }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 16px;
+      margin-bottom: var(--gap);
+    }
+
+    .kpi-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px 18px;
+    }
+
+    .kpi-label {
+      color: var(--muted);
+      font-size: 14px;
+      font-weight: 600;
+    }
+
+    .kpi-value {
+      font-size: 28px;
+      font-weight: 800;
+      margin-top: 6px;
+      color: var(--text);
+    }
+
+    /* Filter Bar */
+    .filter-bar {
+      display: grid;
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+      gap: 14px;
+      align-items: end;
+    }
+
+    /* Charts Grid: hàng đầu 3 cột, hàng cuối 2 cột lấp đủ bề ngang */
+    .charts-row-top {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: var(--gap);
+      margin-bottom: var(--gap);
+    }
+
+    .charts-row-bottom {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: var(--gap);
+      margin-bottom: var(--gap);
+    }
+
+    .chart-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      margin-top: 10px;
+      font-size: 13px;
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .legend-dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 3px;
+      display: inline-block;
+    }
+
+    /* Tables */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+    }
+
+    th, td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: top;
+    }
+
+    th {
+      background: #f8fafc;
+      font-weight: 700;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 100;
+    }
+
+    .modal-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      width: 100%;
+      max-width: 760px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      border: 1px solid var(--border);
+    }
+
+    .modal-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 16px;
+    }
+
+    /* Heatmap grid */
+    .heatmap-grid {
+      display: grid;
+      grid-template-columns: repeat(15, minmax(0, 1fr));
+      gap: 4px;
+      margin-top: 8px;
+    }
+
+    .hm-cell {
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 11px;
+      font-weight: 600;
+      border: 1px solid #e2e8f0;
+    }
+
+    @media (max-width: 1024px) {
+      .kpi-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .charts-row-top, .charts-row-bottom { grid-template-columns: 1fr; }
+      .filter-bar { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      .app-shell { padding: 14px; }
+      .form-grid, .form-grid-2, .filter-bar { grid-template-columns: 1fr; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Màn hình chờ kiểm tra phiên -->
+  <div id="bootLoader" class="login-wrap">
+    <div class="login-card">
+      <h2>Đang kiểm tra phiên đăng nhập...</h2>
+      <p style="color: var(--muted); margin: 0;">Vui lòng đợi trong giây lát.</p>
+    </div>
+  </div>
+
+  <!-- Màn hình đăng nhập -->
+  <div id="loginView" class="login-wrap hidden">
+    <div class="login-card">
+      <h1 style="margin-bottom: 6px;">Quản lý xin nghỉ phép</h1>
+      <p style="color: var(--muted); margin-top: 0; margin-bottom: 20px;">Đăng nhập bằng tài khoản được cấp</p>
+      <div id="loginAlert" class="alert alert-error hidden"></div>
+      <form id="loginForm">
+        <div class="field" style="margin-bottom: 14px;">
+          <label for="loginUsername">Tên đăng nhập</label>
+          <input id="loginUsername" type="text" autocomplete="username" required>
+        </div>
+        <div class="field" style="margin-bottom: 18px;">
+          <label for="loginPassword">Mật khẩu</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" required>
+        </div>
+        <button id="loginSubmitBtn" type="submit" class="btn btn-primary" style="width: 100%;">Đăng nhập</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Ứng dụng chính -->
+  <div id="mainApp" class="app-shell hidden">
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1>Quản lý xin nghỉ phép</h1>
+        <div id="userBanner" class="topbar-sub"></div>
+      </div>
+      <div class="topbar-right">
+        <button id="btnRefresh" type="button" class="btn">Làm mới</button>
+        <button id="btnOpenChangePwd" type="button" class="btn">Đổi mật khẩu</button>
+        <button id="btnLogout" type="button" class="btn btn-danger">Đăng xuất</button>
+      </div>
+    </header>
+
+    <div id="globalAlert" class="alert hidden"></div>
+    <div id="mustChangeBanner" class="alert alert-warn hidden">
+      Tài khoản của bạn đang sử dụng mật khẩu mặc định/tạm thời. Vui lòng đổi mật khẩu ngay để bảo mật.
+    </div>
+
+    <nav id="navTabs" class="nav-tabs"></nav>
+
+    <!-- VIEW 1: TỔNG QUAN / DASHBOARD -->
+    <section id="viewDashboard" class="hidden">
+      <div id="adminFilterCard" class="card hidden">
+        <h2>Bộ lọc thống kê &amp; danh sách</h2>
+        <div class="filter-bar">
+          <div class="field">
+            <label for="fltFromDate">Từ ngày</label>
+            <input id="fltFromDate" type="date">
+          </div>
+          <div class="field">
+            <label for="fltToDate">Đến ngày</label>
+            <input id="fltToDate" type="date">
+          </div>
+          <div class="field">
+            <label for="fltStatus">Trạng thái</label>
+            <select id="fltStatus">
+              <option value="ALL">Tất cả trạng thái</option>
+              <option value="Chờ duyệt">Chờ duyệt</option>
+              <option value="Đã duyệt">Đã duyệt</option>
+              <option value="Từ chối">Từ chối</option>
+              <option value="Đã rút">Đã rút</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fltDept">Phòng ban</label>
+            <select id="fltDept">
+              <option value="ALL">Tất cả phòng ban</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="fltDataType">Nguồn dữ liệu</label>
+            <select id="fltDataType">
+              <option value="ALL">Tất cả (Thật + Mẫu)</option>
+              <option value="REAL">Chỉ dữ liệu thật</option>
+              <option value="SAMPLE">Chỉ dữ liệu mẫu</option>
+            </select>
+          </div>
+        </div>
+        <div class="actions-row">
+          <button id="btnResetFilters" type="button" class="btn btn-sm">Xóa bộ lọc</button>
+          <button id="btnClearSample" type="button" class="btn btn-sm btn-danger">Xóa toàn bộ dữ liệu mẫu</button>
+        </div>
+      </div>
+
+      <div id="kpiGrid" class="kpi-grid"></div>
+
+      <!-- 5 Biểu đồ dành cho Admin -->
+      <div id="adminChartsWrap" class="hidden">
+        <div class="charts-row-top">
+          <div class="chart-box">
+            <h3>1. Tỷ lệ trạng thái đơn (Donut)</h3>
+            <div id="chartDonut"></div>
+          </div>
+          <div class="chart-box">
+            <h3>2. Số đơn theo phòng ban (Cột)</h3>
+            <div id="chartDept"></div>
+          </div>
+          <div class="chart-box">
+            <h3>3. Xu hướng đơn theo tháng (Đường/Vùng)</h3>
+            <div id="chartMonthly"></div>
+          </div>
+        </div>
+
+        <div class="charts-row-bottom">
+          <div class="chart-box">
+            <h3>4. Trạng thái theo loại nghỉ phép (Thanh xếp chồng)</h3>
+            <div id="chartStacked"></div>
+          </div>
+          <div class="chart-box">
+            <h3>5. Mật độ tạo đơn 90 ngày gần nhất (Heatmap ngày)</h3>
+            <div id="chartHeatmap"></div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h3>Bảng số liệu tổng hợp theo phòng ban</h3>
+          <div id="summaryDataTable" class="table-wrap"></div>
+        </div>
+      </div>
+
+      <!-- Bảng danh sách đơn (User thấy đơn của mình; Admin thấy bảng lọc/chờ xử lý) -->
+      <div class="card">
+        <h2 id="reqTableHeading">Danh sách đơn xin nghỉ phép</h2>
+        <div id="requestsTableContainer" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 2: GỬI ĐƠN XIN NGHỈ PHÉP (USER) -->
+    <section id="viewCreateRequest" class="hidden">
+      <div class="card">
+        <h2>Tạo đơn xin nghỉ phép mới</h2>
+        <form id="createRequestForm">
+          <div class="form-grid" style="margin-bottom: 16px;">
+            <div class="field">
+              <label>Họ và tên nhân viên</label>
+              <input id="reqApplicantName" type="text" disabled>
+            </div>
+            <div class="field">
+              <label>Phòng ban</label>
+              <input id="reqApplicantDept" type="text" disabled>
+            </div>
+            <div class="field" id="wrap_category">
+              <label id="lbl_category" for="inp_category">Loại nghỉ phép</label>
+              <select id="inp_category"></select>
+            </div>
+            <div class="field" id="wrap_title">
+              <label id="lbl_title" for="inp_title">Tên đơn xin nghỉ</label>
+              <input id="inp_title" type="text" placeholder="Ví dụ: Xin nghỉ hai ngày giải quyết việc gia đình">
+            </div>
+            <div class="field" id="wrap_startDate">
+              <label id="lbl_startDate" for="inp_startDate">Ngày bắt đầu</label>
+              <input id="inp_startDate" type="date">
+            </div>
+            <div class="field" id="wrap_endDate">
+              <label id="lbl_endDate" for="inp_endDate">Ngày kết thúc</label>
+              <input id="inp_endDate" type="date">
+            </div>
+            <div class="field col-span-full" id="wrap_details">
+              <label id="lbl_details" for="inp_details">Nội dung bàn giao</label>
+              <textarea id="inp_details" placeholder="Ghi rõ đầu việc, tiến độ và đồng nghiệp tiếp nhận bàn giao"></textarea>
+            </div>
+            <div class="field col-span-full" id="wrap_reason">
+              <label id="lbl_reason" for="inp_reason">Lý do xin nghỉ</label>
+              <textarea id="inp_reason" placeholder="Nêu rõ lý do xin nghỉ phép"></textarea>
+            </div>
+          </div>
+
+          <div id="customFieldsContainer" class="form-grid" style="margin-bottom: 16px;"></div>
+
+          <div class="actions-row">
+            <button id="btnSubmitRequest" type="submit" class="btn btn-primary">Gửi đơn xin nghỉ</button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- VIEW 3: QUẢN LÝ TÀI KHOẢN USER (ADMIN) -->
+    <section id="viewAdminUsers" class="hidden">
+      <div class="card">
+        <h2>Tạo tài khoản nhân viên mới</h2>
+        <form id="createUserForm">
+          <div class="form-grid">
+            <div class="field">
+              <label for="newFullName">Họ và tên *</label>
+              <input id="newFullName" type="text" required>
+            </div>
+            <div class="field">
+              <label for="newEmail">Email nhận thông báo *</label>
+              <input id="newEmail" type="email" required>
+            </div>
+            <div class="field">
+              <label for="newUsername">Tên đăng nhập (duy nhất) *</label>
+              <input id="newUsername" type="text" required>
+            </div>
+            <div class="field">
+              <label for="newDepartment">Phòng ban *</label>
+              <input id="newDepartment" type="text" placeholder="Ví dụ: Kỹ thuật, Kinh doanh..." required>
+            </div>
+            <div class="field" style="justify-content: flex-end;">
+              <label style="display: flex; align-items: center; gap: 8px; cursor: pointer;">
+                <input id="newSendEmail" type="checkbox" checked style="width: auto;">
+                Gửi email thông báo tài khoản &amp; mật khẩu tạm
+              </label>
+            </div>
+          </div>
+          <div class="actions-row">
+            <button id="btnCreateUser" type="submit" class="btn btn-primary">Tạo tài khoản</button>
+          </div>
+        </form>
+        <div id="createdUserResult" class="alert alert-success hidden" style="margin-top: 14px;"></div>
+      </div>
+
+      <div class="card">
+        <h2>Danh sách tài khoản hệ thống</h2>
+        <div id="usersTableContainer" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 4: CẤU HÌNH FORM (ADMIN) -->
+    <section id="viewFormConfig" class="hidden">
+      <div class="card">
+        <h2>Cấu hình biểu mẫu xin nghỉ phép</h2>
+        <p style="color: var(--muted); margin-top: 0;">Thay đổi nhãn hiển thị, trạng thái bắt buộc/ẩn và tối đa 4 trường bổ sung. Dữ liệu đơn cũ luôn được giữ nguyên.</p>
+        <div id="formConfigEditor"></div>
+        <div class="actions-row">
+          <button id="btnAddCustomField" type="button" class="btn">+ Thêm trường bổ sung</button>
+          <button id="btnSaveFormConfig" type="button" class="btn btn-primary">Lưu cấu hình form</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Nhật ký thao tác hệ thống gần đây</h2>
+        <div id="logsTableContainer" class="table-wrap"></div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL CHI TIẾT / SỬA / DUYỆT ĐƠN -->
+  <div id="requestModal" class="modal-backdrop hidden">
+    <div class="modal-box">
+      <div class="modal-header">
+        <h2 id="modalReqTitle" style="margin: 0;">Chi tiết yêu cầu</h2>
+        <button id="btnCloseReqModal" type="button" class="btn btn-sm">Đóng</button>
+      </div>
+      <div id="modalReqBody"></div>
+    </div>
+  </div>
+
+  <!-- MODAL ĐỔI MẬT KHẨU -->
+  <div id="pwdModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 460px;">
+      <div class="modal-header">
+        <h2 style="margin: 0;">Đổi mật khẩu</h2>
+        <button id="btnClosePwdModal" type="button" class="btn btn-sm">Đóng</button>
+      </div>
+      <div id="pwdAlert" class="alert alert-error hidden"></div>
+      <form id="changePwdForm">
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="oldPwdInput">Mật khẩu hiện tại</label>
+          <input id="oldPwdInput" type="password" required>
+        </div>
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="newPwdInput">Mật khẩu mới (tối thiểu 6 ký tự)</label>
+          <input id="newPwdInput" type="password" required>
+        </div>
+        <div class="field" style="margin-bottom: 16px;">
+          <label for="confirmPwdInput">Xác nhận mật khẩu mới</label>
+          <input id="confirmPwdInput" type="password" required>
+        </div>
+        <button id="btnSubmitPwd" type="submit" class="btn btn-primary" style="width: 100%;">Cập nhật mật khẩu</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- MODAL SỬA THÔNG TIN USER (ADMIN) -->
+  <div id="editUserModal" class="modal-backdrop hidden">
+    <div class="modal-box" style="max-width: 480px;">
+      <div class="modal-header">
+        <h2 style="margin: 0;">Chỉnh sửa thông tin nhân viên</h2>
+        <button id="btnCloseEditUserModal" type="button" class="btn btn-sm">Đóng</button>
+      </div>
+      <form id="editUserForm">
+        <input id="editUserId" type="hidden">
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="editFullName">Họ và tên</label>
+          <input id="editFullName" type="text" required>
+        </div>
+        <div class="field" style="margin-bottom: 12px;">
+          <label for="editEmail">Email</label>
+          <input id="editEmail" type="email" required>
+        </div>
+        <div class="field" style="margin-bottom: 16px;">
+          <label for="editDepartment">Phòng ban</label>
+          <input id="editDepartment" type="text" required>
+        </div>
+        <button id="btnSaveEditUser" type="submit" class="btn btn-primary" style="width: 100%;">Lưu thay đổi</button>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "LEAVE_APP_SESSION_TOKEN";
+    const state = {
+      token: null,
+      user: null,
+      formConfig: null,
+      requests: [],
+      users: [],
+      logs: [],
+      activeTab: "dashboard",
+      draftFormConfig: null
+    };
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function clearNode(node) {
+      while (node.firstChild) {
+        node.removeChild(node.firstChild);
+      }
+    }
+
+    function createEl(tag, attrs, text) {
+      const node = document.createElement(tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function(k) {
+          if (k === "className") node.className = attrs[k];
+          else if (k === "style") node.style.cssText = attrs[k];
+          else node.setAttribute(k, attrs[k]);
+        });
+      }
+      if (text !== undefined && text !== null) {
+        node.textContent = String(text);
+      }
+      return node;
+    }
+
+    function showGlobalAlert(msg, type) {
+      const box = el("globalAlert");
+      box.textContent = msg;
+      box.className = "alert " + (type === "error" ? "alert-error" : "alert-success");
+      box.classList.remove("hidden");
+      setTimeout(function() {
+        box.classList.add("hidden");
+      }, 6000);
+    }
+
+    // ==================== KHỞI ĐỘNG & XÁC MINH PHIÊN ====================
+    window.addEventListener("DOMContentLoaded", function() {
+      bindEvents();
+      const savedToken = sessionStorage.getItem(TOKEN_KEY);
+      if (!savedToken) {
+        el("bootLoader").classList.add("hidden");
+        el("loginView").classList.remove("hidden");
+        return;
+      }
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          el("bootLoader").classList.add("hidden");
+          if (res && res.ok) {
+            state.token = savedToken;
+            state.user = res.user;
+            state.formConfig = res.formConfig;
+            enterApp();
+          } else {
+            sessionStorage.removeItem(TOKEN_KEY);
+            el("loginView").classList.remove("hidden");
+          }
+        })
+        .withFailureHandler(function() {
+          el("bootLoader").classList.add("hidden");
+          sessionStorage.removeItem(TOKEN_KEY);
+          el("loginView").classList.remove("hidden");
+        })
+        .apiVerifySession(savedToken);
+    });
+
+    function bindEvents() {
+      el("loginForm").addEventListener("submit", handleLogin);
+      el("btnLogout").addEventListener("click", handleLogout);
+      el("btnRefresh").addEventListener("click", function() { loadBootstrapData(true); });
+      el("btnOpenChangePwd").addEventListener("click", function() {
+        el("pwdAlert").classList.add("hidden");
+        el("changePwdForm").reset();
+        el("pwdModal").classList.remove("hidden");
+      });
+      el("btnClosePwdModal").addEventListener("click", function() {
+        if (state.user && state.user.mustChangePassword) {
+          el("pwdAlert").textContent = "Bạn bắt buộc phải đổi mật khẩu trong lần đăng nhập đầu tiên.";
+          el("pwdAlert").classList.remove("hidden");
+          return;
+        }
+        el("pwdModal").classList.add("hidden");
+      });
+      el("changePwdForm").addEventListener("submit", handleChangePassword);
+
+      el("createRequestForm").addEventListener("submit", handleCreateRequest);
+      el("createUserForm").addEventListener("submit", handleCreateUser);
+      el("btnCloseReqModal").addEventListener("click", function() { el("requestModal").classList.add("hidden"); });
+      el("btnCloseEditUserModal").addEventListener("click", function() { el("editUserModal").classList.add("hidden"); });
+      el("editUserForm").addEventListener("submit", handleSaveEditUser);
+
+      ["fltFromDate", "fltToDate", "fltStatus", "fltDept", "fltDataType"].forEach(function(id) {
+        el(id).addEventListener("change", renderDashboard);
+      });
+      el("btnResetFilters").addEventListener("click", function() {
+        el("fltFromDate").value = "";
+        el("fltToDate").value = "";
+        el("fltStatus").value = "ALL";
+        el("fltDept").value = "ALL";
+        el("fltDataType").value = "ALL";
+        renderDashboard();
+      });
+      el("btnClearSample").addEventListener("click", handleClearSampleData);
+      el("btnAddCustomField").addEventListener("click", handleAddCustomField);
+      el("btnSaveFormConfig").addEventListener("click", handleSaveFormConfig);
+    }
+
+    function handleLogin(e) {
+      e.preventDefault();
+      const btn = el("loginSubmitBtn");
+      const alertBox = el("loginAlert");
+      alertBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Đang đăng nhập...";
+
+      const uname = el("loginUsername").value;
+      const pwd = el("loginPassword").value;
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Đăng nhập";
+          if (!res || !res.ok) {
+            alertBox.textContent = (res && res.error) ? res.error : "Đăng nhập thất bại.";
+            alertBox.classList.remove("hidden");
+            return;
+          }
+          sessionStorage.setItem(TOKEN_KEY, res.token);
+          state.token = res.token;
+          state.user = res.user;
+          state.formConfig = res.formConfig;
+          el("loginForm").reset();
+          el("loginView").classList.add("hidden");
+          enterApp();
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Đăng nhập";
+          alertBox.textContent = err.message || "Lỗi kết nối máy chủ.";
+          alertBox.classList.remove("hidden");
+        })
+        .apiLogin(uname, pwd);
+    }
+
+    function handleLogout() {
+      const tok = state.token;
+      sessionStorage.removeItem(TOKEN_KEY);
+      state.token = null;
+      state.user = null;
+      el("mainApp").classList.add("hidden");
+      el("loginView").classList.remove("hidden");
+      if (tok) {
+        google.script.run.apiLogout(tok);
+      }
+    }
+
+    function enterApp() {
+      el("mainApp").classList.remove("hidden");
+      updateUserHeader();
+      buildNavigation();
+      if (state.user.mustChangePassword) {
+        el("mustChangeBanner").classList.remove("hidden");
+        el("pwdModal").classList.remove("hidden");
+      } else {
+        el("mustChangeBanner").classList.add("hidden");
+      }
+      loadBootstrapData(false);
+    }
+
+    function updateUserHeader() {
+      const u = state.user;
+      el("userBanner").textContent = u.fullName + " (" + u.username + ") • Phòng: " + u.department + " • Vai trò: " + u.role;
+      el("reqApplicantName").value = u.fullName;
+      el("reqApplicantDept").value = u.department;
+    }
+
+    function buildNavigation() {
+      const nav = el("navTabs");
+      clearNode(nav);
+      const isAdmin = state.user.role === "Admin";
+      const tabs = isAdmin
+        ? [
+            { id: "dashboard", label: "Dashboard & Xử lý yêu cầu" },
+            { id: "users", label: "Quản lý tài khoản User" },
+            { id: "formConfig", label: "Cấu hình form & Nhật ký" }
+          ]
+        : [
+            { id: "dashboard", label: "Tổng quan & Lịch sử đơn" },
+            { id: "create", label: "Tạo đơn xin nghỉ phép" }
+          ];
+
+      tabs.forEach(function(t) {
+        const b = createEl("button", {
+          type: "button",
+          className: "tab-btn" + (state.activeTab === t.id ? " active" : ""),
+          "data-tab": t.id
+        }, t.label);
+        b.addEventListener("click", function() {
+          switchTab(t.id);
+        });
+        nav.appendChild(b);
+      });
+      switchTab(state.activeTab);
+    }
+
+    function switchTab(tabId) {
+      state.activeTab = tabId;
+      document.querySelectorAll(".tab-btn").forEach(function(b) {
+        b.classList.toggle("active", b.getAttribute("data-tab") === tabId);
+      });
+
+      el("viewDashboard").classList.toggle("hidden", tabId !== "dashboard");
+      el("viewCreateRequest").classList.toggle("hidden", tabId !== "create");
+      el("viewAdminUsers").classList.toggle("hidden", tabId !== "users");
+      el("viewFormConfig").classList.toggle("hidden", tabId !== "formConfig");
+
+      if (tabId === "create") renderCreateForm();
+      if (tabId === "users") renderUsersTable();
+      if (tabId === "formConfig") {
+        state.draftFormConfig = JSON.parse(JSON.stringify(state.formConfig));
+        renderFormConfigEditor();
+        renderLogsTable();
+      }
+    }
+
+    function loadBootstrapData(showToast) {
+      const btn = el("btnRefresh");
+      btn.disabled = true;
+      btn.textContent = "Đang tải...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Làm mới";
+          if (!res || !res.ok) {
+            if (res && res.error && res.error.indexOf("Phiên") !== -1) {
+              handleLogout();
+              return;
+            }
+            showGlobalAlert((res && res.error) || "Không thể tải dữ liệu.", "error");
+            return;
+          }
+          state.user = res.user;
+          state.formConfig = res.formConfig;
+          state.requests = res.requests || [];
+          state.users = res.users || [];
+          state.logs = res.logs || [];
+
+          populateDeptFilter();
+          renderDashboard();
+          if (state.activeTab === "create") renderCreateForm();
+          if (state.activeTab === "users") renderUsersTable();
+          if (state.activeTab === "formConfig") renderLogsTable();
+          if (showToast) showGlobalAlert("Đã cập nhật dữ liệu mới nhất từ hệ thống.", "success");
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Làm mới";
+          showGlobalAlert(err.message || "Lỗi tải dữ liệu.", "error");
+        })
+        .apiGetBootstrapData(state.token);
+    }
+
+    // ==================== ĐỔI MẬT KHẨU ====================
+    function handleChangePassword(e) {
+      e.preventDefault();
+      const oldPwd = el("oldPwdInput").value;
+      const newPwd = el("newPwdInput").value;
+      const confirmPwd = el("confirmPwdInput").value;
+      const alertBox = el("pwdAlert");
+      alertBox.classList.add("hidden");
+
+      if (newPwd !== confirmPwd) {
+        alertBox.textContent = "Mật khẩu xác nhận không khớp.";
+        alertBox.classList.remove("hidden");
+        return;
+      }
+
+      const btn = el("btnSubmitPwd");
+      btn.disabled = true;
+      btn.textContent = "Đang cập nhật...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Cập nhật mật khẩu";
+          if (!res || !res.ok) {
+            alertBox.textContent = (res && res.error) || "Đổi mật khẩu thất bại.";
+            alertBox.classList.remove("hidden");
+            return;
+          }
+          state.user = res.user;
+          el("mustChangeBanner").classList.add("hidden");
+          el("pwdModal").classList.add("hidden");
+          showGlobalAlert("Đổi mật khẩu thành công.", "success");
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Cập nhật mật khẩu";
+          alertBox.textContent = err.message || "Lỗi hệ thống.";
+          alertBox.classList.remove("hidden");
+        })
+        .apiChangePassword(state.token, oldPwd, newPwd);
+    }
+
+    // ==================== DASHBOARD, BỘ LỌC & 5 BIỂU ĐỒ ====================
+    function populateDeptFilter() {
+      const sel = el("fltDept");
+      const current = sel.value;
+      clearNode(sel);
+      sel.appendChild(createEl("option", { value: "ALL" }, "Tất cả phòng ban"));
+      const depts = {};
+      state.requests.forEach(function(r) {
+        if (r.department) depts[r.department] = true;
+      });
+      Object.keys(depts).sort().forEach(function(d) {
+        sel.appendChild(createEl("option", { value: d }, d));
+      });
+      if (depts[current]) sel.value = current;
+    }
+
+    function getFilteredRequests() {
+      if (state.user.role !== "Admin") {
+        return state.requests.slice();
+      }
+      const fromD = el("fltFromDate").value;
+      const toD = el("fltToDate").value;
+      const st = el("fltStatus").value;
+      const dept = el("fltDept").value;
+      const dtype = el("fltDataType").value;
+
+      return state.requests.filter(function(r) {
+        if (fromD && r.startDate && r.startDate < fromD) return false;
+        if (toD && r.startDate && r.startDate > toD) return false;
+        if (st !== "ALL" && r.status !== st) return false;
+        if (dept !== "ALL" && r.department !== dept) return false;
+        if (dtype === "REAL" && r.isSample) return false;
+        if (dtype === "SAMPLE" && !r.isSample) return false;
+        return true;
+      });
+    }
+
+    function renderDashboard() {
+      const isAdmin = state.user.role === "Admin";
+      el("adminFilterCard").classList.toggle("hidden", !isAdmin);
+      el("adminChartsWrap").classList.toggle("hidden", !isAdmin);
+      el("reqTableHeading").textContent = isAdmin ? "Danh sách yêu cầu theo bộ lọc" : "Lịch sử đơn xin nghỉ của bạn";
+
+      const list = getFilteredRequests();
+      renderKPIs(list);
+      if (isAdmin) {
+        renderAllCharts(list);
+        renderSummaryTable(list);
+      }
+      renderRequestsTable(list);
+    }
+
+    function renderKPIs(list) {
+      const grid = el("kpiGrid");
+      clearNode(grid);
+      const counts = {
+        total: list.length,
+        pending: 0,
+        approved: 0,
+        rejected: 0,
+        withdrawn: 0
+      };
+      list.forEach(function(r) {
+        if (r.status === "Chờ duyệt") counts.pending++;
+        else if (r.status === "Đã duyệt") counts.approved++;
+        else if (r.status === "Từ chối") counts.rejected++;
+        else if (r.status === "Đã rút") counts.withdrawn++;
+      });
+
+      const items = [
+        { label: "Tổng số đơn", val: counts.total, color: "#1a56db" },
+        { label: "Chờ duyệt", val: counts.pending, color: "#b45309" },
+        { label: "Đã duyệt", val: counts.approved, color: "#0e7c47" },
+        { label: "Từ chối", val: counts.rejected, color: "#b91c1c" },
+        { label: "Đã rút", val: counts.withdrawn, color: "#475569" }
+      ];
+
+      items.forEach(function(it) {
+        const card = createEl("div", { className: "kpi-card" });
+        card.appendChild(createEl("div", { className: "kpi-label" }, it.label));
+        const valDiv = createEl("div", { className: "kpi-value", style: "color:" + it.color }, it.val);
+        card.appendChild(valDiv);
+        grid.appendChild(card);
+      });
+    }
+
+    function svgEl(tag, attrs) {
+      const node = document.createElementNS("http://www.w3.org/2000/svg", tag);
+      if (attrs) {
+        Object.keys(attrs).forEach(function(k) {
+          node.setAttribute(k, attrs[k]);
+        });
+      }
+      return node;
+    }
+
+    function renderAllCharts(list) {
+      renderDonutChart(list);
+      renderDeptBarChart(list);
+      renderMonthlyLineChart(list);
+      renderStackedCategoryChart(list);
+      renderHeatmapChart(list);
+    }
+
+    // Chart 1: Donut trạng thái
+    function renderDonutChart(list) {
+      const host = el("chartDonut");
+      clearNode(host);
+      const defs = [
+        { key: "Chờ duyệt", color: "#f59e0b" },
+        { key: "Đã duyệt", color: "#10b981" },
+        { key: "Từ chối", color: "#ef4444" },
+        { key: "Đã rút", color: "#64748b" }
+      ];
+      const total = list.length;
+      if (total === 0) {
+        host.appendChild(createEl("p", { style: "color:var(--muted)" }, "Không có dữ liệu phù hợp bộ lọc."));
+        return;
+      }
+
+      const svg = svgEl("svg", { viewBox: "0 0 220 150", style: "width:100%; height:160px;" });
+      const cx = 110, cy = 75, r = 52, circ = 2 * Math.PI * r;
+      let offset = 0;
+
+      defs.forEach(function(d) {
+        const cnt = list.filter(function(x) { return x.status === d.key; }).length;
+        if (cnt > 0) {
+          const dash = (cnt / total) * circ;
+          const circle = svgEl("circle", {
+            cx: cx, cy: cy, r: r,
+            fill: "none",
+            stroke: d.color,
+            "stroke-width": "20",
+            "stroke-dasharray": dash + " " + (circ - dash),
+            "stroke-dashoffset": -offset
+          });
+          svg.appendChild(circle);
+          offset += dash;
+        }
+      });
+
+      const txt = svgEl("text", {
+        x: cx, y: cy + 5,
+        "text-anchor": "middle",
+        "font-size": "18",
+        "font-weight": "800",
+        fill: "#1b2430"
+      });
+      txt.textContent = total + " đơn";
+      svg.appendChild(txt);
+      host.appendChild(svg);
+
+      const leg = createEl("div", { className: "chart-legend" });
+      defs.forEach(function(d) {
+        const cnt = list.filter(function(x) { return x.status === d.key; }).length;
+        const item = createEl("span", { className: "legend-item" });
+        item.appendChild(createEl("span", { className: "legend-dot", style: "background:" + d.color }));
+        item.appendChild(document.createTextNode(d.key + ": " + cnt));
+        leg.appendChild(item);
+      });
+      host.appendChild(leg);
+    }
+
+    // Chart 2: Cột phòng ban
+    function renderDeptBarChart(list) {
+      const host = el("chartDept");
+      clearNode(host);
+      if (list.length === 0) {
+        host.appendChild(createEl("p", { style: "color:var(--muted)" }, "Không có dữ liệu."));
+        return;
+      }
+      const map = {};
+      list.forEach(function(r) {
+        const d = r.department || "Khác";
+        map[d] = (map[d] || 0) + 1;
+      });
+      const keys = Object.keys(map);
+      const maxVal = Math.max.apply(null, keys.map(function(k) { return map[k]; }).concat([1]));
+
+      const svg = svgEl("svg", { viewBox: "0 0 320 175", style: "width:100%; height:175px;" });
+      const barW = Math.min(38, Math.floor(260 / keys.length) - 10);
+      keys.forEach(function(k, i) {
+        const val = map[k];
+        const h = Math.round((val / maxVal) * 115);
+        const x = 25 + i * (280 / keys.length);
+        const y = 135 - h;
+
+        svg.appendChild(svgEl("rect", {
+          x: x, y: y, width: barW, height: h, rx: "4", fill: "#1a56db"
+        }));
+
+        const vTxt = svgEl("text", { x: x + barW / 2, y: y - 5, "text-anchor": "middle", "font-size": "11", "font-weight": "700", fill: "#1b2430" });
+        vTxt.textContent = val;
+        svg.appendChild(vTxt);
+
+        const lTxt = svgEl("text", { x: x + barW / 2, y: 155, "text-anchor": "middle", "font-size": "10", fill: "#5a6778" });
+        lTxt.textContent = k.length > 9 ? k.slice(0, 8) + "…" : k;
+        svg.appendChild(lTxt);
+      });
+      host.appendChild(svg);
+    }
+
+    // Chart 3: Đường/Vùng theo tháng
+    function renderMonthlyLineChart(list) {
+      const host = el("chartMonthly");
+      clearNode(host);
+      if (list.length === 0) {
+        host.appendChild(createEl("p", { style: "color:var(--muted)" }, "Không có dữ liệu."));
+        return;
+      }
+      const monthMap = {};
+      list.forEach(function(r) {
+        const ym = (r.startDate || r.createdAt || "").slice(0, 7);
+        if (ym) monthMap[ym] = (monthMap[ym] || 0) + 1;
+      });
+      const months = Object.keys(monthMap).sort();
+      const maxVal = Math.max.apply(null, months.map(function(m) { return monthMap[m]; }).concat([1]));
+
+      const svg = svgEl("svg", { viewBox: "0 0 320 175", style: "width:100%; height:175px;" });
+      const pts = months.map(function(m, idx) {
+        const x = months.length === 1 ? 160 : 30 + (idx * 260) / (months.length - 1);
+        const y = 135 - Math.round((monthMap[m] / maxVal) * 105);
+        return { x: x, y: y, label: m.slice(5) + "/" + m.slice(2, 4), val: monthMap[m] };
+      });
+
+      if (pts.length > 1) {
+        const areaD = "M " + pts[0].x + " 135 " + pts.map(function(p) { return "L " + p.x + " " + p.y; }).join(" ") + " L " + pts[pts.length - 1].x + " 135 Z";
+        svg.appendChild(svgEl("path", { d: areaD, fill: "rgba(26, 86, 219, 0.14)" }));
+
+        const lineD = "M " + pts.map(function(p) { return p.x + " " + p.y; }).join(" L ");
+        svg.appendChild(svgEl("path", { d: lineD, fill: "none", stroke: "#1a56db", "stroke-width": "2.5" }));
+      }
+
+      pts.forEach(function(p) {
+        svg.appendChild(svgEl("circle", { cx: p.x, cy: p.y, r: "4", fill: "#1a56db" }));
+        const vt = svgEl("text", { x: p.x, y: p.y - 8, "text-anchor": "middle", "font-size": "11", "font-weight": "700", fill: "#1b2430" });
+        vt.textContent = p.val;
+        svg.appendChild(vt);
+
+        const lt = svgEl("text", { x: p.x, y: 155, "text-anchor": "middle", "font-size": "10", fill: "#5a6778" });
+        lt.textContent = p.label;
+        svg.appendChild(lt);
+      });
+      host.appendChild(svg);
+    }
+
+    // Chart 4: Thanh xếp chồng theo loại nghỉ phép
+    function renderStackedCategoryChart(list) {
+      const host = el("chartStacked");
+      clearNode(host);
+      if (list.length === 0) {
+        host.appendChild(createEl("p", { style: "color:var(--muted)" }, "Không có dữ liệu."));
+        return;
+      }
+      const cats = {};
+      list.forEach(function(r) {
+        const c = r.category || "Khác";
+        if (!cats[c]) cats[c] = { "Chờ duyệt": 0, "Đã duyệt": 0, "Từ chối": 0, "Đã rút": 0 };
+        cats[c][r.status] = (cats[c][r.status] || 0) + 1;
+      });
+
+      const statusColors = [
+        { k: "Đã duyệt", c: "#10b981" },
+        { k: "Chờ duyệt", c: "#f59e0b" },
+        { k: "Từ chối", c: "#ef4444" },
+        { k: "Đã rút", c: "#64748b" }
+      ];
+
+      Object.keys(cats).forEach(function(cName) {
+        const row = createEl("div", { style: "margin-bottom: 12px;" });
+        const total = Object.values(cats[cName]).reduce(function(a, b) { return a + b; }, 0);
+        const top = createEl("div", { style: "display:flex; justify-content:space-between; font-size:13px; font-weight:600; margin-bottom:4px;" });
+        top.appendChild(createEl("span", null, cName));
+        top.appendChild(createEl("span", null, total + " đơn"));
+        row.appendChild(top);
+
+        const bar = createEl("div", { style: "display:flex; height:18px; border-radius:6px; overflow:hidden; background:#eef2f6;" });
+        statusColors.forEach(function(sc) {
+          const val = cats[cName][sc.k] || 0;
+          if (val > 0) {
+            const pct = (val / total) * 100;
+            const seg = createEl("div", {
+              style: "width:" + pct + "%; background:" + sc.c + ";",
+              title: sc.k + ": " + val
+            });
+            bar.appendChild(seg);
+          }
+        });
+        row.appendChild(bar);
+        host.appendChild(row);
+      });
+
+      const leg = createEl("div", { className: "chart-legend" });
+      statusColors.forEach(function(sc) {
+        const it = createEl("span", { className: "legend-item" });
+        it.appendChild(createEl("span", { className: "legend-dot", style: "background:" + sc.c }));
+        it.appendChild(document.createTextNode(sc.k));
+        leg.appendChild(it);
+      });
+      host.appendChild(leg);
+    }
+
+    // Chart 5: Heatmap ngày (90 ngày gần nhất chia thành 90 ô 15x6)
+    function renderHeatmapChart(list) {
+      const host = el("chartHeatmap");
+      clearNode(host);
+      const dayCounts = {};
+      list.forEach(function(r) {
+        const d = (r.startDate || "").slice(0, 10);
+        if (d) dayCounts[d] = (dayCounts[d] || 0) + 1;
+      });
+
+      const grid = createEl("div", { className: "heatmap-grid" });
+      const now = new Date();
+      for (let i = 89; i >= 0; i--) {
+        const dt = new Date(now.getTime() - i * 24 * 60 * 60 * 1000);
+        const ymd = dt.toISOString().slice(0, 10);
+        const cnt = dayCounts[ymd] || 0;
+        let bg = "#f1f5f9";
+        let color = "#64748b";
+        if (cnt === 1) { bg = "#bfdbfe"; color = "#1e3a8a"; }
+        else if (cnt === 2) { bg = "#60a5fa"; color = "#ffffff"; }
+        else if (cnt >= 3) { bg = "#1d4ed8"; color = "#ffffff"; }
+
+        const cell = createEl("div", {
+          className: "hm-cell",
+          style: "background:" + bg + "; color:" + color,
+          title: ymd + ": " + cnt + " đơn"
+        }, cnt > 0 ? cnt : "");
+        grid.appendChild(cell);
+      }
+      host.appendChild(grid);
+
+      const leg = createEl("div", { className: "chart-legend" });
+      [
+        { label: "0 đơn", bg: "#f1f5f9" },
+        { label: "1 đơn", bg: "#bfdbfe" },
+        { label: "2 đơn", bg: "#60a5fa" },
+        { label: "3+ đơn", bg: "#1d4ed8" }
+      ].forEach(function(x) {
+        const it = createEl("span", { className: "legend-item" });
+        it.appendChild(createEl("span", { className: "legend-dot", style: "background:" + x.bg + "; border:1px solid #cbd5e1;" }));
+        it.appendChild(document.createTextNode(x.label));
+        leg.appendChild(it);
+      });
+      host.appendChild(leg);
+    }
+
+    function renderSummaryTable(list) {
+      const host = el("summaryDataTable");
+      clearNode(host);
+      const byDept = {};
+      list.forEach(function(r) {
+        const d = r.department || "Khác";
+        if (!byDept[d]) byDept[d] = { total: 0, pending: 0, approved: 0, rejected: 0, withdrawn: 0 };
+        byDept[d].total++;
+        if (r.status === "Chờ duyệt") byDept[d].pending++;
+        else if (r.status === "Đã duyệt") byDept[d].approved++;
+        else if (r.status === "Từ chối") byDept[d].rejected++;
+        else if (r.status === "Đã rút") byDept[d].withdrawn++;
+      });
+
+      const table = createEl("table");
+      const thead = createEl("thead");
+      const trH = createEl("tr");
+      ["Phòng ban", "Tổng đơn", "Chờ duyệt", "Đã duyệt", "Từ chối", "Đã rút"].forEach(function(h) {
+        trH.appendChild(createEl("th", null, h));
+      });
+      thead.appendChild(trH);
+      table.appendChild(thead);
+
+      const tbody = createEl("tbody");
+      const depts = Object.keys(byDept).sort();
+      if (depts.length === 0) {
+        const tr = createEl("tr");
+        const td = createEl("td", { colspan: "6", style: "color:var(--muted)" }, "Không có số liệu.");
+        tr.appendChild(td);
+        tbody.appendChild(tr);
+      } else {
+        depts.forEach(function(d) {
+          const s = byDept[d];
+          const tr = createEl("tr");
+          tr.appendChild(createEl("td", null, d));
+          tr.appendChild(createEl("td", null, s.total));
+          tr.appendChild(createEl("td", null, s.pending));
+          tr.appendChild(createEl("td", null, s.approved));
+          tr.appendChild(createEl("td", null, s.rejected));
+          tr.appendChild(createEl("td", null, s.withdrawn));
+          tbody.appendChild(tr);
+        });
+      }
+      table.appendChild(tbody);
+      host.appendChild(table);
+    }
+
+    // ==================== BẢNG YÊU CẦU & MODAL XỬ LÝ ====================
+    function statusBadgeClass(st) {
+      if (st === "Đã duyệt") return "badge badge-approved";
+      if (st === "Từ chối") return "badge badge-rejected";
+      if (st === "Đã rút") return "badge badge-withdrawn";
+      return "badge badge-pending";
+    }
+
+    function renderRequestsTable(list) {
+      const host = el("requestsTableContainer");
+      clearNode(host);
+
+      if (list.length === 0) {
+        host.appendChild(createEl("p", { style: "color:var(--muted)" }, "Chưa có yêu cầu xin nghỉ phép nào."));
+        return;
+      }
+
+      const isAdmin = state.user.role === "Admin";
+      const table = createEl("table");
+      const thead = createEl("thead");
+      const trH = createEl("tr");
+      const cols = isAdmin
+        ? ["Mã đơn", "Nhân viên", "Phòng ban", "Loại & Tên đơn", "Thời gian nghỉ", "Trạng thái", "Thao tác"]
+        : ["Mã đơn", "Loại & Tên đơn", "Thời gian nghỉ", "Trạng thái", "Ghi chú duyệt", "Thao tác"];
+      cols.forEach(function(c) { trH.appendChild(createEl("th", null, c)); });
+      thead.appendChild(trH);
+      table.appendChild(thead);
+
+      const tbody = createEl("tbody");
+      list.forEach(function(r) {
+        const tr = createEl("tr");
+
+        const tdId = createEl("td");
+        tdId.appendChild(createEl("strong", null, r.requestId));
+        if (r.isSample) {
+          tdId.appendChild(createEl("span", { className: "badge badge-sample" }, "Dữ liệu mẫu"));
+        }
+        tr.appendChild(tdId);
+
+        if (isAdmin) {
+          tr.appendChild(createEl("td", null, r.applicantName));
+          tr.appendChild(createEl("td", null, r.department));
+        }
+
+        const tdTitle = createEl("td");
+        tdTitle.appendChild(createEl("div", { style: "font-weight:600;" }, r.title));
+        tdTitle.appendChild(createEl("div", { style: "font-size:13px; color:var(--muted);" }, r.category));
+        tr.appendChild(tdTitle);
+
+        tr.appendChild(createEl("td", null, r.startDate + " → " + r.endDate));
+
+        const tdSt = createEl("td");
+        tdSt.appendChild(createEl("span", { className: statusBadgeClass(r.status) }, r.status));
+        tr.appendChild(tdSt);
+
+        if (!isAdmin) {
+          tr.appendChild(createEl("td", null, r.adminNote || "—"));
+        }
+
+        const tdAct = createEl("td");
+        const btnDetail = createEl("button", { type: "button", className: "btn btn-sm" }, isAdmin ? "Xem / Xử lý" : "Chi tiết");
+        btnDetail.addEventListener("click", function() {
+          openRequestModal(r);
+        });
+        tdAct.appendChild(btnDetail);
+        tr.appendChild(tdAct);
+
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      host.appendChild(table);
+    }
+
+    function openRequestModal(req) {
+      const isAdmin = state.user.role === "Admin";
+      const canUserEdit = (!isAdmin && req.status === "Chờ duyệt");
+      el("modalReqTitle").textContent = "Đơn " + req.requestId + " — " + req.applicantName + " (" + req.department + ")";
+
+      const body = el("modalReqBody");
+      clearNode(body);
+
+      const cfg = state.formConfig;
+      const catOptions = (cfg.fields.category && cfg.fields.category.options) || ["Nghỉ năm", "Nghỉ việc riêng", "Nghỉ không lương"];
+      if (req.category && catOptions.indexOf(req.category) === -1) {
+        catOptions.push(req.category);
+      }
+
+      const editable = isAdmin || canUserEdit;
+
+      const grid = createEl("div", { className: "form-grid-2" });
+
+      // Loại nghỉ phép
+      const fCat = createEl("div", { className: "field" });
+      fCat.appendChild(createEl("label", null, cfg.fields.category.label));
+      const selCat = createEl("select", { id: "m_category" });
+      if (!editable) selCat.disabled = true;
+      catOptions.forEach(function(opt) {
+        const o = createEl("option", { value: opt }, opt);
+        if (opt === req.category) o.selected = true;
+        selCat.appendChild(o);
+      });
+      fCat.appendChild(selCat);
+      grid.appendChild(fCat);
+
+      // Tên đơn
+      const fTitle = createEl("div", { className: "field" });
+      fTitle.appendChild(createEl("label", null, cfg.fields.title.label));
+      const inpTitle = createEl("input", { id: "m_title", type: "text", value: req.title });
+      if (!editable) inpTitle.disabled = true;
+      fTitle.appendChild(inpTitle);
+      grid.appendChild(fTitle);
+
+      // Ngày bắt đầu
+      const fStart = createEl("div", { className: "field" });
+      fStart.appendChild(createEl("label", null, cfg.fields.startDate.label));
+      const inpStart = createEl("input", { id: "m_startDate", type: "date", value: req.startDate });
+      if (!editable) inpStart.disabled = true;
+      fStart.appendChild(inpStart);
+      grid.appendChild(fStart);
+
+      // Ngày kết thúc
+      const fEnd = createEl("div", { className: "field" });
+      fEnd.appendChild(createEl("label", null, cfg.fields.endDate.label));
+      const inpEnd = createEl("input", { id: "m_endDate", type: "date", value: req.endDate });
+      if (!editable) inpEnd.disabled = true;
+      fEnd.appendChild(inpEnd);
+      grid.appendChild(fEnd);
+
+      // Nội dung bàn giao
+      const fDet = createEl("div", { className: "field col-span-full" });
+      fDet.appendChild(createEl("label", null, cfg.fields.details.label));
+      const inpDet = createEl("textarea", { id: "m_details" }, req.details);
+      if (!editable) inpDet.disabled = true;
+      fDet.appendChild(inpDet);
+      grid.appendChild(fDet);
+
+      // Lý do
+      const fRea = createEl("div", { className: "field col-span-full" });
+      fRea.appendChild(createEl("label", null, cfg.fields.reason.label));
+      const inpRea = createEl("textarea", { id: "m_reason" }, req.reason);
+      if (!editable) inpRea.disabled = true;
+      fRea.appendChild(inpRea);
+      grid.appendChild(fRea);
+
+      // Hiển thị các trường bổ sung nếu có
+      const customFields = cfg.customFields || [];
+      customFields.forEach(function(cf) {
+        const val = (req.extra && req.extra[cf.id] !== undefined) ? req.extra[cf.id] : "";
+        if (!cf.visible && !val) return;
+        const fCf = createEl("div", { className: "field" });
+        fCf.appendChild(createEl("label", null, cf.label));
+        const inp = createEl("input", {
+          type: cf.type === "select" ? "text" : cf.type,
+          value: val,
+          "data-cf-id": cf.id,
+          className: "m_custom_field"
+        });
+        if (!canUserEdit) inp.disabled = true;
+        fCf.appendChild(inp);
+        grid.appendChild(fCf);
+      });
+
+      body.appendChild(grid);
+
+      // Khu vực xử lý của Admin hoặc kết quả duyệt
+      if (isAdmin) {
+        const adminBox = createEl("div", { style: "margin-top:16px; padding-top:16px; border-top:1px solid var(--border);" });
+        adminBox.appendChild(createEl("h3", null, "Quyết định phê duyệt / Điều chỉnh (Admin)"));
+        const aGrid = createEl("div", { className: "form-grid-2" });
+
+        const fSt = createEl("div", { className: "field" });
+        fSt.appendChild(createEl("label", null, "Trạng thái đơn"));
+        const selSt = createEl("select", { id: "m_adminStatus" });
+        ["Chờ duyệt", "Đã duyệt", "Từ chối", "Đã rút"].forEach(function(s) {
+          const opt = createEl("option", { value: s }, s);
+          if (s === req.status) opt.selected = true;
+          selSt.appendChild(opt);
+        });
+        fSt.appendChild(selSt);
+        aGrid.appendChild(fSt);
+
+        const fNote = createEl("div", { className: "field col-span-full" });
+        fNote.appendChild(createEl("label", null, "Ghi chú / Lý do từ chối (Bắt buộc nếu Từ chối)"));
+        const inpNote = createEl("textarea", { id: "m_adminNote" }, req.adminNote);
+        fNote.appendChild(inpNote);
+        aGrid.appendChild(fNote);
+
+        adminBox.appendChild(aGrid);
+        body.appendChild(adminBox);
+
+        const actRow = createEl("div", { className: "actions-row" });
+        const btnApprove = createEl("button", { type: "button", className: "btn btn-primary" }, "Duyệt nhanh");
+        btnApprove.addEventListener("click", function() {
+          el("m_adminStatus").value = "Đã duyệt";
+          submitAdminProcess(req.requestId, btnApprove);
+        });
+
+        const btnReject = createEl("button", { type: "button", className: "btn btn-danger" }, "Từ chối");
+        btnReject.addEventListener("click", function() {
+          el("m_adminStatus").value = "Từ chối";
+          submitAdminProcess(req.requestId, btnReject);
+        });
+
+        const btnApply = createEl("button", { type: "button", className: "btn" }, "Áp dụng điều chỉnh");
+        btnApply.addEventListener("click", function() {
+          submitAdminProcess(req.requestId, btnApply);
+        });
+
+        actRow.appendChild(btnApprove);
+        actRow.appendChild(btnReject);
+        actRow.appendChild(btnApply);
+        body.appendChild(actRow);
+      } else {
+        const infoBox = createEl("div", { style: "margin-top:16px; padding-top:12px; border-top:1px solid var(--border);" });
+        infoBox.appendChild(createEl("p", null, "Trạng thái hiện tại: " + req.status));
+        if (req.adminNote) {
+          infoBox.appendChild(createEl("p", null, "Ghi chú từ Admin: " + req.adminNote));
+        }
+        body.appendChild(infoBox);
+
+        if (canUserEdit) {
+          const actRow = createEl("div", { className: "actions-row" });
+          const btnSave = createEl("button", { type: "button", className: "btn btn-primary" }, "Lưu chỉnh sửa");
+          btnSave.addEventListener("click", function() {
+            submitUserEditOrWithdraw(req.requestId, "edit", btnSave);
+          });
+          const btnWithdraw = createEl("button", { type: "button", className: "btn btn-danger" }, "Rút đơn xin nghỉ");
+          btnWithdraw.addEventListener("click", function() {
+            submitUserEditOrWithdraw(req.requestId, "withdraw", btnWithdraw);
+          });
+          actRow.appendChild(btnSave);
+          actRow.appendChild(btnWithdraw);
+          body.appendChild(actRow);
+        }
+      }
+
+      el("requestModal").classList.remove("hidden");
+    }
+
+    function submitAdminProcess(requestId, btn) {
+      const payload = {
+        category: el("m_category").value,
+        title: el("m_title").value,
+        startDate: el("m_startDate").value,
+        endDate: el("m_endDate").value,
+        details: el("m_details").value,
+        reason: el("m_reason").value,
+        status: el("m_adminStatus").value,
+        adminNote: el("m_adminNote").value
+      };
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          if (!res || !res.ok) {
+            alert((res && res.error) || "Xử lý thất bại.");
+            return;
+          }
+          el("requestModal").classList.add("hidden");
+          showGlobalAlert("Đã cập nhật trạng thái và thông tin đơn.", "success");
+          loadBootstrapData(false);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          alert(err.message || "Lỗi hệ thống.");
+        })
+        .apiAdminProcessRequest(state.token, requestId, payload);
+    }
+
+    function submitUserEditOrWithdraw(requestId, action, btn) {
+      const extra = {};
+      document.querySelectorAll(".m_custom_field").forEach(function(inp) {
+        extra[inp.getAttribute("data-cf-id")] = inp.value;
+      });
+      const payload = {
+        category: el("m_category").value,
+        title: el("m_title").value,
+        startDate: el("m_startDate").value,
+        endDate: el("m_endDate").value,
+        details: el("m_details").value,
+        reason: el("m_reason").value,
+        extra: extra
+      };
+      btn.disabled = true;
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          if (!res || !res.ok) {
+            alert((res && res.error) || "Thao tác thất bại.");
+            return;
+          }
+          el("requestModal").classList.add("hidden");
+          showGlobalAlert(action === "withdraw" ? "Đã rút đơn xin nghỉ." : "Đã lưu chỉnh sửa đơn.", "success");
+          loadBootstrapData(false);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          alert(err.message || "Lỗi hệ thống.");
+        })
+        .apiUserUpdateOrWithdraw(state.token, requestId, action, payload);
+    }
+
+    // ==================== TẠO ĐƠN MỚI (USER) ====================
+    function renderCreateForm() {
+      const cfg = state.formConfig;
+      if (!cfg) return;
+
+      ["category", "title", "details", "startDate", "endDate", "reason"].forEach(function(k) {
+        const f = cfg.fields[k];
+        const wrap = el("wrap_" + k);
+        const lbl = el("lbl_" + k);
+        const inp = el("inp_" + k);
+        if (!f || !wrap) return;
+        wrap.classList.toggle("hidden", f.visible === false);
+        lbl.textContent = f.label + (f.required ? " *" : "");
+        inp.required = Boolean(f.required && f.visible !== false);
+      });
+
+      const selCat = el("inp_category");
+      clearNode(selCat);
+      (cfg.fields.category.options || []).forEach(function(opt) {
+        selCat.appendChild(createEl("option", { value: opt }, opt));
+      });
+
+      const cfHost = el("customFieldsContainer");
+      clearNode(cfHost);
+      (cfg.customFields || []).forEach(function(cf) {
+        if (cf.visible === false) return;
+        const wrap = createEl("div", { className: "field" });
+        wrap.appendChild(createEl("label", { for: "cf_inp_" + cf.id }, cf.label + (cf.required ? " *" : "")));
+        let inp;
+        if (cf.type === "select") {
+          inp = createEl("select", { id: "cf_inp_" + cf.id, "data-cf-id": cf.id, className: "cf-input" });
+          (cf.options || []).forEach(function(o) {
+            inp.appendChild(createEl("option", { value: o }, o));
+          });
+        } else {
+          inp = createEl("input", {
+            id: "cf_inp_" + cf.id,
+            type: cf.type,
+            "data-cf-id": cf.id,
+            className: "cf-input"
+          });
+        }
+        if (cf.required) inp.required = true;
+        wrap.appendChild(inp);
+        cfHost.appendChild(wrap);
+      });
+    }
+
+    function handleCreateRequest(e) {
+      e.preventDefault();
+      const startD = el("inp_startDate").value;
+      const endD = el("inp_endDate").value;
+      if (startD && endD && endD < startD) {
+        showGlobalAlert("Ngày kết thúc không được nhỏ hơn ngày bắt đầu.", "error");
+        return;
+      }
+
+      const extra = {};
+      document.querySelectorAll(".cf-input").forEach(function(inp) {
+        extra[inp.getAttribute("data-cf-id")] = inp.value;
+      });
+
+      const payload = {
+        category: el("inp_category").value,
+        title: el("inp_title").value,
+        details: el("inp_details").value,
+        startDate: startD,
+        endDate: endD,
+        reason: el("inp_reason").value,
+        extra: extra
+      };
+
+      const btn = el("btnSubmitRequest");
+      btn.disabled = true;
+      btn.textContent = "Đang gửi đơn...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Gửi đơn xin nghỉ";
+          if (!res || !res.ok) {
+            showGlobalAlert((res && res.error) || "Gửi đơn thất bại.", "error");
+            return;
+          }
+          el("createRequestForm").reset();
+          updateUserHeader();
+          showGlobalAlert("Đã gửi đơn xin nghỉ thành công (Mã: " + res.requestId + ").", "success");
+          switchTab("dashboard");
+          loadBootstrapData(false);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Gửi đơn xin nghỉ";
+          showGlobalAlert(err.message || "Lỗi kết nối máy chủ.", "error");
+        })
+        .apiSubmitRequest(state.token, payload);
+    }
+
+    // ==================== QUẢN LÝ USER (ADMIN) ====================
+    function handleCreateUser(e) {
+      e.preventDefault();
+      const btn = el("btnCreateUser");
+      const resBox = el("createdUserResult");
+      resBox.classList.add("hidden");
+      btn.disabled = true;
+      btn.textContent = "Đang tạo...";
+
+      const payload = {
+        fullName: el("newFullName").value,
+        email: el("newEmail").value,
+        username: el("newUsername").value,
+        department: el("newDepartment").value,
+        sendEmail: el("newSendEmail").checked
+      };
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Tạo tài khoản";
+          if (!res || !res.ok) {
+            showGlobalAlert((res && res.error) || "Tạo tài khoản thất bại.", "error");
+            return;
+          }
+          el("createUserForm").reset();
+          el("newSendEmail").checked = true;
+
+          let msg = "Đã tạo tài khoản '" + res.username + "' • Mật khẩu tạm: " + res.tempPassword;
+          if (res.emailSent) msg += " • Đã gửi email thông báo thành công.";
+          if (res.emailWarning) msg += " • Cảnh báo: " + res.emailWarning;
+
+          resBox.textContent = msg;
+          resBox.className = "alert " + (res.emailWarning ? "alert-warn" : "alert-success");
+          resBox.classList.remove("hidden");
+          loadBootstrapData(false);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Tạo tài khoản";
+          showGlobalAlert(err.message || "Lỗi hệ thống.", "error");
+        })
+        .apiAdminCreateUser(state.token, payload);
+    }
+
+    function renderUsersTable() {
+      const host = el("usersTableContainer");
+      clearNode(host);
+      const table = createEl("table");
+      const thead = createEl("thead");
+      const trH = createEl("tr");
+      ["Username", "Họ và tên", "Email", "Phòng ban", "Vai trò", "Trạng thái", "Thao tác"].forEach(function(h) {
+        trH.appendChild(createEl("th", null, h));
+      });
+      thead.appendChild(trH);
+      table.appendChild(thead);
+
+      const tbody = createEl("tbody");
+      state.users.forEach(function(u) {
+        const tr = createEl("tr");
+        const tdU = createEl("td", null, u.username);
+        if (u.isSample) tdU.appendChild(createEl("span", { className: "badge badge-sample" }, "Mẫu"));
+        tr.appendChild(tdU);
+
+        tr.appendChild(createEl("td", null, u.fullName));
+        tr.appendChild(createEl("td", null, u.email));
+        tr.appendChild(createEl("td", null, u.department));
+        tr.appendChild(createEl("td", null, u.role));
+
+        const tdSt = createEl("td");
+        tdSt.appendChild(createEl("span", {
+          className: u.active ? "badge badge-approved" : "badge badge-rejected"
+        }, u.active ? "Hoạt động" : "Đã khóa"));
+        tr.appendChild(tdSt);
+
+        const tdAct = createEl("td");
+        if (u.isSample) {
+          tdAct.appendChild(createEl("span", { style: "color:var(--muted); font-size:13px;" }, "Hồ sơ mẫu"));
+        } else {
+          const wrap = createEl("div", { style: "display:flex; flex-wrap:wrap; gap:6px;" });
+
+          const btnEdit = createEl("button", { type: "button", className: "btn btn-sm" }, "Sửa");
+          btnEdit.addEventListener("click", function() {
+            el("editUserId").value = u.userId;
+            el("editFullName").value = u.fullName;
+            el("editEmail").value = u.email;
+            el("editDepartment").value = u.department;
+            el("editUserModal").classList.remove("hidden");
+          });
+          wrap.appendChild(btnEdit);
+
+          if (u.userId !== state.user.userId) {
+            const btnLock = createEl("button", { type: "button", className: "btn btn-sm" }, u.active ? "Khóa" : "Mở khóa");
+            btnLock.addEventListener("click", function() {
+              manageUserAction(u.userId, "toggleActive", {});
+            });
+            wrap.appendChild(btnLock);
+          }
+
+          const btnReset = createEl("button", { type: "button", className: "btn btn-sm btn-danger" }, "Reset MK");
+          btnReset.addEventListener("click", function() {
+            manageUserAction(u.userId, "resetPassword", {});
+          });
+          wrap.appendChild(btnReset);
+
+          tdAct.appendChild(wrap);
+        }
+        tr.appendChild(tdAct);
+        tbody.appendChild(tr);
+      });
+
+      table.appendChild(tbody);
+      host.appendChild(table);
+    }
+
+    function handleSaveEditUser(e) {
+      e.preventDefault();
+      const uid = el("editUserId").value;
+      manageUserAction(uid, "updateInfo", {
+        fullName: el("editFullName").value,
+        email: el("editEmail").value,
+        department: el("editDepartment").value
+      });
+      el("editUserModal").classList.add("hidden");
+    }
+
+    function manageUserAction(targetUserId, action, payload) {
+      google.script.run
+        .withSuccessHandler(function(res) {
+          if (!res || !res.ok) {
+            showGlobalAlert((res && res.error) || "Thao tác thất bại.", "error");
+            return;
+          }
+          if (action === "resetPassword") {
+            showGlobalAlert("Đã reset mật khẩu cho " + res.username + ". Mật khẩu tạm mới: " + res.tempPassword, "success");
+          } else {
+            showGlobalAlert("Cập nhật tài khoản thành công.", "success");
+          }
+          loadBootstrapData(false);
+        })
+        .withFailureHandler(function(err) {
+          showGlobalAlert(err.message || "Lỗi hệ thống.", "error");
+        })
+        .apiAdminManageUser(state.token, targetUserId, action, payload);
+    }
+
+    // ==================== CẤU HÌNH FORM & LOGS (ADMIN) ====================
+    function renderFormConfigEditor() {
+      const host = el("formConfigEditor");
+      clearNode(host);
+      const cfg = state.draftFormConfig;
+
+      const baseKeys = ["category", "title", "details", "startDate", "endDate", "reason"];
+      const table = createEl("table", { style: "margin-bottom: 18px;" });
+      const thead = createEl("thead");
+      const trH = createEl("tr");
+      ["Mã trường", "Nhãn hiển thị", "Bắt buộc", "Hiển thị", "Tùy chọn dropdown (cách nhau dấu phẩy)"].forEach(function(h) {
+        trH.appendChild(createEl("th", null, h));
+      });
+      thead.appendChild(trH);
+      table.appendChild(thead);
+
+      const tbody = createEl("tbody");
+      baseKeys.forEach(function(k) {
+        const f = cfg.fields[k];
+        const tr = createEl("tr");
+        tr.appendChild(createEl("td", null, k));
+
+        const tdLbl = createEl("td");
+        const inpLbl = createEl("input", { type: "text", value: f.label, style: "width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px;" });
+        inpLbl.addEventListener("input", function() { f.label = inpLbl.value; });
+        tdLbl.appendChild(inpLbl);
+        tr.appendChild(tdLbl);
+
+        const tdReq = createEl("td");
+        const chkReq = createEl("input", { type: "checkbox" });
+        chkReq.checked = Boolean(f.required);
+        chkReq.addEventListener("change", function() { f.required = chkReq.checked; });
+        tdReq.appendChild(chkReq);
+        tr.appendChild(tdReq);
+
+        const tdVis = createEl("td");
+        const chkVis = createEl("input", { type: "checkbox" });
+        chkVis.checked = f.visible !== false;
+        chkVis.addEventListener("change", function() { f.visible = chkVis.checked; });
+        tdVis.appendChild(chkVis);
+        tr.appendChild(tdVis);
+
+        const tdOpt = createEl("td");
+        if (k === "category") {
+          const inpOpt = createEl("input", {
+            type: "text",
+            value: (f.options || []).join(", "),
+            style: "width:100%; padding:6px 8px; border:1px solid var(--border); border-radius:6px;"
+          });
+          inpOpt.addEventListener("input", function() {
+            f.options = inpOpt.value.split(",").map(function(s) { return s.trim(); }).filter(Boolean);
+          });
+          tdOpt.appendChild(inpOpt);
+        } else {
+          tdOpt.textContent = "—";
+        }
+        tr.appendChild(tdOpt);
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      host.appendChild(table);
+
+      host.appendChild(createEl("h3", null, "Trường bổ sung (Tối đa 4 trường)"));
+      const cfList = cfg.customFields || [];
+      if (cfList.length === 0) {
+        host.appendChild(createEl("p", { style: "color:var(--muted)" }, "Chưa có trường bổ sung nào."));
+      }
+
+      cfList.forEach(function(cf, idx) {
+        const box = createEl("div", { className: "card", style: "padding:14px; margin-bottom:12px; background:#f8fafc;" });
+        const row = createEl("div", { className: "form-grid" });
+
+        const f1 = createEl("div", { className: "field" });
+        f1.appendChild(createEl("label", null, "Nhãn trường (" + cf.id + ")"));
+        const iLabel = createEl("input", { type: "text", value: cf.label });
+        iLabel.addEventListener("input", function() { cf.label = iLabel.value; });
+        f1.appendChild(iLabel);
+        row.appendChild(f1);
+
+        const f2 = createEl("div", { className: "field" });
+        f2.appendChild(createEl("label", null, "Kiểu dữ liệu"));
+        const sType = createEl("select");
+        ["text", "number", "date", "select"].forEach(function(tp) {
+          const o = createEl("option", { value: tp }, tp);
+          if (tp === cf.type) o.selected = true;
+          sType.appendChild(o);
+        });
+        sType.addEventListener("change", function() { cf.type = sType.value; renderFormConfigEditor(); });
+        f2.appendChild(sType);
+        row.appendChild(f2);
+
+        const f3 = createEl("div", { className: "field" });
+        f3.appendChild(createEl("label", null, "Tùy chọn (nếu kiểu select)"));
+        const iOpts = createEl("input", { type: "text", value: (cf.options || []).join(", "), placeholder: "Lựa chọn 1, Lựa chọn 2" });
+        iOpts.disabled = cf.type !== "select";
+        iOpts.addEventListener("input", function() {
+          cf.options = iOpts.value.split(",").map(function(x) { return x.trim(); }).filter(Boolean);
+        });
+        f3.appendChild(iOpts);
+        row.appendChild(f3);
+
+        box.appendChild(row);
+
+        const ctrl = createEl("div", { className: "actions-row" });
+        const lReq = createEl("label", { style: "display:inline-flex; align-items:center; gap:6px;" });
+        const cReq = createEl("input", { type: "checkbox" });
+        cReq.checked = Boolean(cf.required);
+        cReq.addEventListener("change", function() { cf.required = cReq.checked; });
+        lReq.appendChild(cReq);
+        lReq.appendChild(document.createTextNode("Bắt buộc"));
+        ctrl.appendChild(lReq);
+
+        const lVis = createEl("label", { style: "display:inline-flex; align-items:center; gap:6px; margin-left:12px;" });
+        const cVis = createEl("input", { type: "checkbox" });
+        cVis.checked = cf.visible !== false;
+        cVis.addEventListener("change", function() { cf.visible = cVis.checked; });
+        lVis.appendChild(cVis);
+        lVis.appendChild(document.createTextNode("Hiển thị"));
+        ctrl.appendChild(lVis);
+
+        const btnDel = createEl("button", { type: "button", className: "btn btn-sm btn-danger" }, "Ẩn / Xóa khỏi cấu hình");
+        btnDel.addEventListener("click", function() {
+          cfg.customFields.splice(idx, 1);
+          renderFormConfigEditor();
+        });
+        ctrl.appendChild(btnDel);
+
+        box.appendChild(ctrl);
+        host.appendChild(box);
+      });
+    }
+
+    function handleAddCustomField() {
+      const cfg = state.draftFormConfig;
+      if (cfg.customFields.length >= 4) {
+        showGlobalAlert("Chỉ được thêm tối đa 4 trường bổ sung.", "error");
+        return;
+      }
+      const nextId = "cf_" + Date.now().toString().slice(-4);
+      cfg.customFields.push({
+        id: nextId,
+        label: "Trường bổ sung " + (cfg.customFields.length + 1),
+        type: "text",
+        required: false,
+        visible: true,
+        options: []
+      });
+      renderFormConfigEditor();
+    }
+
+    function handleSaveFormConfig() {
+      const btn = el("btnSaveFormConfig");
+      btn.disabled = true;
+      btn.textContent = "Đang lưu...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Lưu cấu hình form";
+          if (!res || !res.ok) {
+            showGlobalAlert((res && res.error) || "Lưu cấu hình thất bại.", "error");
+            return;
+          }
+          state.formConfig = res.formConfig;
+          showGlobalAlert("Đã lưu cấu hình biểu mẫu thành công.", "success");
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Lưu cấu hình form";
+          showGlobalAlert(err.message || "Lỗi hệ thống.", "error");
+        })
+        .apiAdminSaveFormConfig(state.token, state.draftFormConfig);
+    }
+
+    function handleClearSampleData() {
+      const btn = el("btnClearSample");
+      btn.disabled = true;
+      btn.textContent = "Đang xóa mẫu...";
+
+      google.script.run
+        .withSuccessHandler(function(res) {
+          btn.disabled = false;
+          btn.textContent = "Xóa toàn bộ dữ liệu mẫu";
+          if (!res || !res.ok) {
+            showGlobalAlert((res && res.error) || "Xóa dữ liệu mẫu thất bại.", "error");
+            return;
+          }
+          showGlobalAlert("Đã xóa " + res.deletedCount + " bản ghi mẫu (giữ nguyên dữ liệu thật).", "success");
+          loadBootstrapData(false);
+        })
+        .withFailureHandler(function(err) {
+          btn.disabled = false;
+          btn.textContent = "Xóa toàn bộ dữ liệu mẫu";
+          showGlobalAlert(err.message || "Lỗi hệ thống.", "error");
+        })
+        .apiAdminClearSampleData(state.token);
+    }
+
+    function renderLogsTable() {
+      const host = el("logsTableContainer");
+      clearNode(host);
+      const table = createEl("table");
+      const thead = createEl("thead");
+      const trH = createEl("tr");
+      ["Thời gian", "Người thực hiện", "Thao tác", "Mã liên quan", "Ghi chú"].forEach(function(h) {
+        trH.appendChild(createEl("th", null, h));
+      });
+      thead.appendChild(trH);
+      table.appendChild(thead);
+
+      const tbody = createEl("tbody");
+      state.logs.forEach(function(l) {
+        const tr = createEl("tr");
+        tr.appendChild(createEl("td", null, l.createdAt));
+        tr.appendChild(createEl("td", null, l.actor));
+        tr.appendChild(createEl("td", null, l.action));
+        tr.appendChild(createEl("td", null, l.requestId || "—"));
+        tr.appendChild(createEl("td", null, l.note || "—"));
+        tbody.appendChild(tr);
+      });
+      table.appendChild(tbody);
+      host.appendChild(table);
+    }
+  </script>
+</body>
+</html>

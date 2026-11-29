@@ -40,5 +40,14 @@ export default function IdeaSubmissionSlide({ sectionId, scale, isAdmin }: { sec
     setItems(current => current.filter(item => item.id !== id));
     void refresh();
   }
-  return <IdeaSubmissionView scale={scale} presenter={isAdmin} items={items} message={message} onSubmit={submit} onRefresh={() => void refresh()} onDelete={canDelete ? remove : undefined} />;
+  async function removeAll() {
+    const existing = new Set(items.map(item => item.id));
+    const response = await fetch(url, { method: "DELETE", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ all: true }) });
+    const data = await response.json();
+    if (!response.ok || data.success !== true || typeof data.deletedCount !== "number") throw new Error(data.message || "Chưa xóa được tất cả ý tưởng. Vui lòng thử lại.");
+    revision.current++;
+    setItems(current => current.filter(item => !existing.has(item.id)));
+    void refresh();
+  }
+  return <IdeaSubmissionView scale={scale} presenter={isAdmin} items={items} message={message} onSubmit={submit} onRefresh={() => void refresh()} onDelete={canDelete ? remove : undefined} onDeleteAll={canDelete ? removeAll : undefined} />;
 }

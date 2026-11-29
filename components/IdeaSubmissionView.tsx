@@ -1,13 +1,24 @@
-import { useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import styles from "./IdeaSubmissionView.module.css";
 import IdeaCloud from "./IdeaCloud";
 
 export type IdeaItem = { id: string; name?: string; idea: string; submittedAt: string };
-type Props = { scale?: number; presenter?: boolean; offline?: boolean; items?: IdeaItem[]; message?: string; onSubmit?: (idea: string) => Promise<void>; onRefresh?: () => void; onDelete?: (id: string) => Promise<void> };
-export default function IdeaSubmissionView({ scale = 1, presenter = false, offline = false, items = [], message = "", onSubmit, onRefresh, onDelete }: Props) {
+type Props = { scale?: number; presenter?: boolean; offline?: boolean; items?: IdeaItem[]; message?: string; onSubmit?: (idea: string) => Promise<void>; onRefresh?: () => void; onDelete?: (id: string) => Promise<void>; onDeleteAll?: () => Promise<void> };
+export default function IdeaSubmissionView({ scale = 1, presenter = false, offline = false, items = [], message = "", onSubmit, onRefresh, onDelete, onDeleteAll }: Props) {
   const [idea, setIdea] = useState("");
   const [status, setStatus] = useState("");
   const [sending, setSending] = useState(false);
+  const [clearing, setClearing] = useState(false);
+  const [clearError, setClearError] = useState("");
+  const clearPending = useRef(false);
+  async function clearAll() {
+    if (clearPending.current || !onDeleteAll || !items.length || !window.confirm("Xóa vĩnh viễn tất cả ý tưởng trong lượt học hiện tại? Các lần gửi tương ứng cũng sẽ bị xóa khỏi báo cáo.")) return;
+    clearPending.current = true;
+    setClearing(true); setClearError("");
+    try { await onDeleteAll(); }
+    catch (error) { setClearError(error instanceof Error ? error.message : "Chưa xóa được tất cả ý tưởng."); }
+    finally { clearPending.current = false; setClearing(false); }
+  }
   async function submit(event: FormEvent) {
     event.preventDefault();
     if (sending || !idea.trim() || !onSubmit) return;
@@ -32,7 +43,7 @@ export default function IdeaSubmissionView({ scale = 1, presenter = false, offli
         </div>)}
         <small>Bắt đầu từ nhu cầu thực tế của đội ngũ.</small>
       </aside>}
-      {presenter ? <section className={styles.board} aria-label="Ý tưởng"><div className={styles.boardHeading}><h2>Ý tưởng <span>{items.length}</span></h2><button type="button" onClick={onRefresh}>Cập nhật</button></div><div className={`${styles.results} ${items.length ? styles.cloudResults : styles.waitingResults}`}>{items.length ? <IdeaCloud items={items} onDelete={onDelete}/> : <div className={styles.empty} data-ideas-waiting role="status" aria-label="Đang chờ ý tưởng đầu tiên"><span className={styles.spinner} aria-hidden="true"/><div className={styles.loadingDots} aria-hidden="true"><i/><i/><i/></div></div>}</div>{message && <p className={styles.status} role="status">{message}</p>}</section>
+      {presenter ? <section className={styles.board} aria-label="Ý tưởng"><div className={styles.boardHeading}><h2>Ý tưởng <span>{items.length}</span></h2><div className={styles.boardActions}><button type="button" onClick={onRefresh} disabled={clearing}>Cập nhật</button>{onDeleteAll && <button type="button" className={styles.clearIdeas} onClick={() => void clearAll()} disabled={clearing || !items.length}>{clearing ? "Đang xóa…" : "Xóa hết"}</button>}</div></div><div className={`${styles.results} ${items.length ? styles.cloudResults : styles.waitingResults}`}>{items.length ? <IdeaCloud items={items} onDelete={clearing ? undefined : onDelete}/> : <div className={styles.empty} data-ideas-waiting role="status" aria-label="Đang chờ ý tưởng đầu tiên"><span className={styles.spinner} aria-hidden="true"/><div className={styles.loadingDots} aria-hidden="true"><i/><i/><i/></div></div>}</div>{clearError && <p className={styles.status} role="alert">{clearError}</p>}{message && <p className={styles.status} role="status">{message}</p>}</section>
         : <form className={styles.form} onSubmit={submit} data-interactive="true"><div className={styles.formHeading}><label htmlFor="manager-idea">Ý tưởng của bạn</label><span>Tối đa 500 ký tự</span></div><textarea id="manager-idea" required maxLength={500} value={idea} onChange={event => setIdea(event.target.value)} disabled={sending}/><div className={styles.counter}>{idea.length}/500</div><div className={styles.actions}>{offline && <p>Bản tải xuống: lưu bản nháp và gửi bài trên website khóa học.</p>}{offline ? <button type="button" onClick={download} disabled={!idea.trim()}>Tải bản nháp ↓</button> : <button type="submit" disabled={sending || !idea.trim()}>{sending ? "Đang gửi…" : "Gửi ý tưởng ↗"}</button>}</div><p className={styles.status} role="status">{status || message}</p></form>}
     </div>
   </main></div>;

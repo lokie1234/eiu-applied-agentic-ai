@@ -1,0 +1,24 @@
+import {useEffect,useRef,useState} from 'react';
+import Native from '../../../components/section1/SectionOneNativeSlide';
+import styles from './role.module.css';
+
+export default function Role(){
+  const [open,setOpen]=useState(false);
+  const trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{if(!open)return;const opener=trigger.current;close.current?.focus();return()=>{if(opener?.isConnected)opener.focus();};},[open]);
+  return <section className={styles.root} data-manager-role data-preserve-original="true">
+    <div inert={open} aria-hidden={open}>
+      <div data-role-base><Native page={17} scale={1} roleTitle="Vai trò của GenAI"/></div>
+      <button ref={trigger} type="button" className={styles.trigger} data-role-note-trigger data-interactive="true" aria-haspopup="dialog" aria-expanded={open} onClick={event=>{event.stopPropagation();setOpen(true);}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 4-8 14a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2.3 2.3 0 0 0-4 0Z"/><path d="M12 9v5m0 3v.1"/></svg>Lưu ý!</button>
+    </div>
+    {open&&<div className={styles.backdrop} data-role-note-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>
+      <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="genai-warning-title" data-role-note-dialog onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false);}if(event.key==='Tab'){event.preventDefault();close.current?.focus();}}}>
+        <button ref={close} type="button" className={styles.close} aria-label="Đóng lưu ý" onClick={()=>setOpen(false)}>×</button>
+        <span className={styles.icon} aria-hidden="true">!</span>
+        <h2 id="genai-warning-title">AI KHÔNG ĐỌC ĐƯỢC SUY NGHĨ</h2>
+        <p>Muốn AI làm đúng → phải mô tả đúng.</p>
+        <strong className={styles.principle}>Garbage In → Garbage Out</strong>
+      </section>
+    </div>}
+  </section>;
+}

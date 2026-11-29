@@ -1,0 +1,40 @@
+import {useState,type CSSProperties} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import icons from './workspace-icons.json';
+import tools from './tool-icons.json';
+import styles from './lab.module.css';
+
+const apps=[
+  {id:'sheets',title:'Google Sheets',functions:['Đọc và cập nhật dữ liệu bảng tính','Tạo báo cáo, biểu đồ tự động','Viết hàm tùy chỉnh']},
+  {id:'calendar',title:'Google Calendar',functions:['Tạo và cập nhật sự kiện','Mời người tham dự','Đọc lịch và đặt nhắc nhở']},
+  {id:'gmail',title:'Gmail',functions:['Gửi email tự động','Tìm kiếm và đọc thư','Quản lý nhãn và bản nháp']},
+  {id:'forms',title:'Google Forms',functions:['Tạo biểu mẫu và câu hỏi','Đọc phản hồi đã gửi','Tự động xử lý khi có phản hồi']},
+  {id:'drive',title:'Google Drive',functions:['Tạo và sắp xếp tệp, thư mục','Tìm kiếm tài liệu','Quản lý quyền chia sẻ']},
+  {id:'docs',title:'Google Docs',functions:['Tạo tài liệu từ mẫu','Thay thế và định dạng nội dung','Chèn bảng và hình ảnh']},
+  {id:'slides',title:'Google Slides',functions:['Tạo bài trình chiếu từ mẫu','Cập nhật chữ và hình ảnh','Tạo slide báo cáo tự động']},
+  {id:'chat',title:'Google Chat',functions:['Gửi thông báo vào không gian','Tạo ứng dụng hội thoại','Đọc và cập nhật tin nhắn'],advanced:true},
+  {id:'tasks',title:'Google Tasks',functions:['Tạo danh sách công việc','Cập nhật hạn và trạng thái','Đồng bộ nhiệm vụ tự động'],advanced:true},
+  {id:'contacts',title:'Google Contacts',functions:['Tìm và đọc danh bạ','Tạo, cập nhật liên hệ','Đồng bộ thông tin liên hệ'],advanced:true},
+] as const;
+// Keep this local illustration expanded when the standalone player evicts a root.
+let workspaceExpanded=false;
+
+export default function Lab(){
+  const [expanded,setExpanded]=useState(workspaceExpanded);
+  const [active,setActive]=useState<string|null>(null);
+  function toggle(){const next=!expanded;workspaceExpanded=next;setExpanded(next);setActive(null);}
+  return <section className={`${frame.root} ${styles.root}`} data-preserve-original="true" data-manager-lab data-workspace-expanded={expanded}>
+    <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+    <header className={styles.heading}><span className={styles.badge}>LAB 1</span><h1>XÂY DỰNG WEB APP NỘI BỘ</h1></header>
+    {expanded&&<svg className={styles.connections} viewBox="0 0 960 540" aria-hidden="true">{apps.map((app,index)=>{const left=index<5,y=231+(index%5)*58;return <path key={app.id} d={`M${left?432:528} 341 C${left?370:590} 341 ${left?370:590} ${y} ${left?290:670} ${y}`}/>;})}</svg>}
+    <button type="button" className={styles.hub} data-workspace-toggle data-interactive="true" aria-label="Khám phá công cụ kết hợp với Google Apps Script" aria-expanded={expanded} aria-controls="manager-workspace-tools" onClick={event=>{event.stopPropagation();toggle();}}><img src={tools['apps-script'].src} alt="Google Apps Script" width="64" height="64"/></button>
+    <div className={styles.caption}><strong>Google Apps Script</strong></div>
+    <div id="manager-workspace-tools" className={styles.apps} hidden={!expanded} aria-label="Các công cụ Google Workspace có thể kết hợp">
+      {expanded&&apps.map((app,index)=><article key={app.id} className={styles.app} data-workspace-tool={app.id} style={{'--index':index,'--row':index%5} as CSSProperties} onMouseEnter={()=>setActive(app.id)} onMouseLeave={()=>setActive(null)}>
+        <button type="button" aria-describedby={active===app.id?`workspace-tip-${app.id}`:undefined} onFocus={()=>setActive(app.id)} onBlur={()=>setActive(null)} onClick={event=>{event.stopPropagation();setActive(active===app.id?null:app.id);}} onKeyDown={event=>{if(event.key==='Escape'){event.stopPropagation();setActive(null);}}}><img src={icons[app.id].src} alt="" width="32" height="32"/><h2>{app.title}</h2></button>
+        {active===app.id&&<div className={styles.tooltip} id={`workspace-tip-${app.id}`} role="tooltip"><strong>{app.title}</strong><ul>{app.functions.map(item=><li key={item}>{item}</li>)}</ul>{'advanced' in app&&<small>{app.id==='contacts'?'Qua People API · bật dịch vụ nâng cao':'Bật dịch vụ nâng cao trong Apps Script'}</small>}</div>}
+      </article>)}
+    </div>
+    <span className={styles.status} role="status">{expanded?'Đã hiện 10 công cụ Google Workspace có thể kết hợp với Apps Script.':''}</span>
+  </section>;
+}

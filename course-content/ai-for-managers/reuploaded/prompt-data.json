@@ -1,0 +1,52 @@
+{
+  "sections": [
+    {
+      "id": "goal",
+      "label": "Mục tiêu & phạm vi",
+      "why": "App gọn, đủ chức năng và dễ triển khai; ưu tiên thao tác thực tế.",
+      "prompt": "Tạo web app \"{{appName}}\" bằng Google Apps Script và Google Sheets, chỉ hai vai trò Admin/User, không cần Workspace. Ưu tiên code ngắn, dễ hiểu, chạy được; không thiết kế kiến trúc phức tạp. Ví dụ: {{exampleRequest}}.\nGiữ đủ đăng nhập, phiên sau refresh, tạo tài khoản, gửi email, gửi/xử lý yêu cầu, dashboard và lịch sử. Chạy setup() rồi deploy, đăng nhập admin / 123456; có 50 yêu cầu mẫu. Giao đủ code.gs, Index.html và hướng dẫn trong một lượt."
+    },
+    {
+      "id": "technology",
+      "label": "Tài khoản & đăng nhập",
+      "why": "Đăng nhập đơn giản, giữ phiên sau refresh; bỏ crypto nặng và thư viện ngoài.",
+      "prompt": "code.gs khai báo function setup() cấp cao nhất, không tham số. Đăng nhập account name/password; hash mật khẩu SHA-256 kèm salt bằng Utilities.computeDigest, không lưu password rõ. Không PBKDF2, bcrypt, benchmark hay thư viện crypto ngoài.\nTạo token bằng Utilities.getUuid(), lưu hash token/User/hạn 8 giờ trong Sessions. Lưu token phía trình duyệt bằng sessionStorage. Khi refresh, gọi API xác minh phiên rồi khôi phục tài khoản/dữ liệu; không đăng nhập lại khi còn hạn. Logout hoặc hết hạn xóa token; khóa tài khoản/reset password thu hồi phiên. Server kiểm tra phiên và vai trò mỗi API; không tin role/userId do client gửi."
+    },
+    {
+      "id": "permissions",
+      "label": "Quyền Admin / User",
+      "why": "User chỉ thao tác dữ liệu của mình; Admin quản lý tài khoản và xử lý yêu cầu.",
+      "prompt": "User gửi yêu cầu, sửa/rút khi Chờ duyệt, xem lịch sử/kết quả/ghi chú của mình và đổi mật khẩu. Không thấy yêu cầu của người khác. Admin xem toàn bộ, duyệt/từ chối/điều chỉnh, tạo/sửa/khóa/mở khóa/reset tài khoản User.\nsetup() tự tạo Admin: admin / 123456, lưu hash mật khẩu trong Sheet, không đưa password vào Index.html; buộc đổi lần đầu. Chạy lại không tạo trùng hay reset mật khẩu đã đổi. Không tự đăng ký hay chọn vai trò.\nDùng 5 hồ sơ giả lập active=false, isSample=true cho dữ liệu mẫu; không mật khẩu đăng nhập, không gửi thư. Không cho đăng nhập bằng hồ sơ mẫu."
+    },
+    {
+      "id": "data",
+      "label": "Sheet & dữ liệu thật",
+      "why": "Bốn bảng đơn giản, lưu thật trong Sheet; setup nhanh và không tạo trùng.",
+      "prompt": "setup() tự tạo một spreadsheet trống thuộc chủ triển khai, lưu ID trong ScriptProperties để dùng lại; không chia sẻ Sheet gốc cho Users. Tạo 4 bảng: Users, Requests, Sessions, Logs.\nUsers lưu userId, username, họ tên, email, phòng ban, role, active, passwordHash, salt, mustChangePassword, isSample. Requests lưu requestId, userId, category, title, details, startDate, endDate, reason, status, adminNote, decidedBy, decidedAt, createdAt, updatedAt, isSample, seedBatchId. Sessions lưu hash token, userId, expiresAt. Logs lưu người, thao tác, yêu cầu, ghi chú và thời gian.\nNhãn category = \"{{categoryLabel}}\", title = \"{{titleLabel}}\", details = \"{{detailsLabel}}\". Dựng dữ liệu trong RAM, mỗi bảng ghi setValues() theo lô. setup không benchmark; ID mẫu cố định chống trùng, không xóa/ghi đè dữ liệu thật. Chỉ dùng ScriptLock ngắn lúc ghi, giải phóng trong finally.\nsetup() luôn in Logger.log(\"Google Sheet: \" + ss.getUrl()) trong Execution log, cả khi chạy lại; trả thêm spreadsheetUrl."
+    },
+    {
+      "id": "workflow",
+      "label": "Gửi · xử lý · điều chỉnh",
+      "why": "Admin cấu hình form nộp; User gửi yêu cầu và theo dõi kết quả.",
+      "prompt": "Form mặc định: \"{{categoryLabel}}\" ({{categoryExamples}}), \"{{titleLabel}}\", \"{{detailsLabel}}\", ngày bắt đầu/kết thúc, lý do; họ tên/phòng ban lấy từ tài khoản.\nAdmin có mục Cấu hình form: đổi nhãn, bắt buộc/ẩn hiện, lựa chọn dropdown và thêm tối đa 4 trường text/number/date/select. Lưu một JSON cấu hình trong ScriptProperties; giá trị bổ sung lưu JSON trong Requests. User nhận form đã lưu; server kiểm tra theo cấu hình. Giữ ID trường và dữ liệu đơn cũ khi đổi nhãn/ẩn trường; không cho sửa danh tính/quyền qua form. Dùng chung cơ chế nhẹ cho cả 8 chủ đề.\nGửi tạo Chờ duyệt. Admin Duyệt/Không duyệt, từ chối cần lý do; sửa dữ liệu/ghi chú/trạng thái rồi Áp dụng. Ghi Logs, cập nhật bảng/dashboard; User thấy kết quả khi Làm mới. Kiểm tra ngày, khóa nút đang gửi.\nMọi google.script.run khớp hàm public cấp cao nhất trong code.gs; không dùng [fnName] động hay gọi hàm private hậu tố _. Khớp tên/tham số/response hai file; không mock thành công."
+    },
+    {
+      "id": "dashboard",
+      "label": "Dashboard & lịch sử",
+      "why": "Có dữ liệu mẫu đa dạng; KPI, chart và bộ lọc tính từ Sheet.",
+      "prompt": "User xem KPI/đơn của mình; Admin xem toàn bộ. KPI/chart/bảng tính từ Sheet, chung bộ lọc ngày/trạng thái/phòng ban; có loading/lỗi/trống, Làm mới.\nsetup tạo đúng 50 yêu cầu mẫu cho \"{{appName}}\": {{categoryExamples}}, rải 90 ngày/5 phòng ban; 20 Chờ duyệt, 18 Đã duyệt, 8 Từ chối, 4 Đã rút. Gắn isSample/seedBatchId; lọc Tất cả/Thật/Mẫu. clearSampleData_() chỉ xóa mẫu.\n5 chart SVG/CSS: donut, cột phòng ban, đường/vùng theo tháng, thanh xếp chồng, heatmap; có legend/bảng. Gom ngày theo khóa YYYY-MM, sắp tăng dần, nhãn MM/YYYY; không nhóm theo chuỗi Date.\nChart width:100%, viewBox responsive, chừa lề nhãn/số. Hiện 3–6 nhãn trục X tùy chiều rộng; tooltip/bảng giữ đủ dữ liệu. Chữ SVG 12–14px ở kích thước hiển thị, không phóng theo viewBox. Nhãn dài rút gọn có tooltip; legend wrap có gap. Grid minmax(0,1fr), card min-width:0; thiếu chỗ giảm cột. Không đè chữ/cắt nhãn/tràn khung; kiểm tra 360/768/1440px và khi đổi bộ lọc."
+    },
+    {
+      "id": "interface",
+      "label": "Tạo User & gửi email",
+      "why": "Giữ nguyên tạo tài khoản và tùy chọn gửi thư từ email chủ triển khai.",
+      "prompt": "Admin tạo User: họ tên, email, username duy nhất, phòng ban, checkbox Gửi email thông báo; sinh password tạm, buộc đổi lần đầu. MailApp gửi URL app, username, password tạm và thông báo tạo tài khoản. Không gửi email khi checkbox tắt.\nDeploy Execute as me: mail từ chủ triển khai, không giả From. Lưu User trước rồi gửi mail; báo riêng lỗi gửi, không tạo tài khoản trùng. Reset cấp password mới.\nUI HTML/CSS/JS thuần, không framework/CDN; không render dữ liệu User bằng innerHTML. Một font thống nhất cho toàn app, kể cả input/button/chart. Title lớn 28–32px, đậm 800; tiêu đề khối 20–24px, nội dung 15–16px. Nhãn/nút ngắn giữ một dòng khi đủ chỗ; không chèn br tùy tiện, không bẻ giữa từ hoặc ép nowrap gây tràn mobile.\nTận dụng chiều ngang bằng CSS Grid/Flex: dashboard phủ vùng nội dung, hàng chart cuối lấp đủ cột; form 2–3 cột desktop, textarea rộng cả hàng, mobile 1 cột. Khoảng cách 16–24px; khung theo nội dung, tránh max-width hẹp và khoảng trắng lớn. Giữ đủ Users, cấu hình form, gửi/xử lý yêu cầu, dashboard, đổi mật khẩu; chỉ CSS và cấu hình JSON gọn."
+    },
+    {
+      "id": "delivery",
+      "label": "Hai file & hướng dẫn",
+      "why": "Đủ code ngay trong chat để copy/paste; khung mã có Copy và scroll khi chat hỗ trợ.",
+      "prompt": "Hoàn thành trọn bộ trong một lượt. Trả toàn bộ mã ngay trong chat, đúng 2 khối code riêng: code.gs (javascript) và Index.html (html), đầy đủ và khớp API. Chỉ hoàn tất khi đủ hai khối code và hướng dẫn; không hỏi có muốn tiếp tục. Không TODO, mock, dấu ... hoặc đoạn mã bị lược bỏ.\nDùng khung mã sẵn của chat có nút Copy toàn bộ; nếu hỗ trợ thì giới hạn chiều cao để chỉ hiện một phần và scroll xem phần còn lại. Nội dung bên trong luôn đủ mã; không cắt code để làm khung ngắn, không tạo thêm trang viewer. Nếu chat không hỗ trợ khung cuộn, vẫn trả đủ hai khối code. Không yêu cầu tệp tải về, không dừng vì không đính kèm được file.\nSau code, viết hướng dẫn cụ thể, gọn theo đoạn: dán vào Apps Script, chạy setup(), cấp quyền, deploy Execute as me, lấy URL; đăng nhập admin / 123456, đổi mật khẩu. Nêu cách tạo User/gửi email, gửi/duyệt/từ chối/điều chỉnh, xem dashboard và cập nhật deploy. Không benchmark, không xác nhận test chưa chạy."
+    }
+  ]
+}

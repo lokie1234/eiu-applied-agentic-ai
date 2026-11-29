@@ -1,0 +1,27 @@
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import styles from './authorize-help.module.css';
+
+let rememberedOpen=false;
+const permissions=['Đọc Google Sheets','Ghi dữ liệu','Truy cập Drive'];
+export default function AuthorizeHelp({children}:{children:ReactNode}){
+  const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
+  const [open,setOpenState]=useState(rememberedOpen),[left,setLeft]=useState(720);
+  function setOpen(value:boolean){rememberedOpen=value;setOpenState(value);}
+  useLayoutEffect(()=>{
+    let active=true;
+    function place(){if(!active||!root.current)return;const title=root.current.querySelector('h1');if(!title)return;const range=document.createRange();range.selectNodeContents(title);const b=range.getBoundingClientRect(),canvas=root.current.getBoundingClientRect(),scale=canvas.width/960;setLeft(Math.min(884,(b.right-canvas.left)/scale+16));}
+    place();void document.fonts.ready.then(place);return()=>{active=false;};
+  },[]);
+  useEffect(()=>{if(!open)return;const previous=trigger.current;close.current?.focus();return()=>{if(previous?.isConnected)previous.focus();};},[open]);
+  return <div ref={root} className={styles.root} data-manager-authorize>
+    <div inert={open} aria-hidden={open}>{children}</div>
+    <button ref={trigger} type="button" className={styles.trigger} style={{left}} data-authorize-help data-interactive="true" aria-label="Xem các quyền ứng dụng cần" aria-haspopup="dialog" aria-expanded={open} onClick={event=>{event.stopPropagation();setOpen(true);}}>?</button>
+    {open&&<div className={styles.backdrop} data-authorize-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>
+      <section className={styles.dialog} role="dialog" aria-modal="true" aria-label="Các quyền ứng dụng cần" aria-describedby="authorize-intro" data-authorize-dialog onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false);}if(event.key==='Tab'){event.preventDefault();close.current?.focus();}}}>
+        <button ref={close} type="button" className={styles.close} aria-label="Đóng phần cấp quyền" onClick={()=>setOpen(false)}>×</button>
+        <p id="authorize-intro" className={styles.intro}>Google cần xác nhận ứng dụng được phép:</p>
+        <ol className={styles.permissions}>{permissions.map((permission,index)=><li key={permission}><span aria-hidden="true">{String(index+1).padStart(2,'0')}</span><h3>{permission}</h3></li>)}</ol>
+      </section>
+    </div>}
+  </div>;
+}

@@ -1,10 +1,250 @@
 [
-  {"id":"leave","title":"Xin nghỉ phép","icon":"calendar","result":"Rõ người duyệt · Nắm được lịch nghỉ của đội ngũ","steps":[{"label":"Gửi đơn","icon":"send"},{"label":"Quản lý duyệt","icon":"approve"},{"label":"Cập nhật trạng thái","icon":"status"},{"label":"Xem tổng quan","icon":"chart"}]},
-  {"id":"incident","title":"Báo cáo sự cố","icon":"alert","result":"Tiếp nhận nhanh · Theo dõi đến khi xử lý xong","steps":[{"label":"Báo sự cố","icon":"alert"},{"label":"Quản lý phân loại","icon":"filter"},{"label":"Bộ phận xử lý","icon":"tools"},{"label":"Đóng sự cố","icon":"shield"}]},
-  {"id":"vehicle","title":"Đặt xe","icon":"car","result":"Phối hợp lịch xe · Biết rõ trạng thái từng yêu cầu","steps":[{"label":"Tạo yêu cầu","icon":"send"},{"label":"Xác nhận xe","icon":"car"},{"label":"Sắp lịch","icon":"calendar"},{"label":"Hoàn tất chuyến","icon":"check"}]},
-  {"id":"attendance","title":"Quản lý chấm công","icon":"clock","result":"Tổng hợp dữ liệu · Giảm thao tác đối chiếu thủ công","steps":[{"label":"Nhân viên chấm công","icon":"clock"},{"label":"Tổ trưởng kiểm tra","icon":"search"},{"label":"HR tổng hợp","icon":"people"},{"label":"Xuất báo cáo","icon":"chart"}]},
-  {"id":"content","title":"Phê duyệt nội dung","icon":"document","result":"Duyệt đúng luồng · Kiểm soát phiên bản trước khi xuất bản","steps":[{"label":"Soạn nội dung","icon":"document"},{"label":"Quản lý duyệt","icon":"approve"},{"label":"Chỉnh sửa","icon":"edit"},{"label":"Xuất bản","icon":"publish"}]},
-  {"id":"probation","title":"Đánh giá thử việc","icon":"person","result":"Gom phản hồi · Hỗ trợ quyết định có căn cứ","steps":[{"label":"Tự đánh giá","icon":"person"},{"label":"Quản lý nhận xét","icon":"comment"},{"label":"HR tổng hợp","icon":"people"},{"label":"Ra quyết định","icon":"approve"}]},
-  {"id":"tasks","title":"Theo dõi công việc","icon":"tasks","result":"Rõ trách nhiệm · Nhìn thấy tiến độ và việc cần hỗ trợ","steps":[{"label":"Giao việc","icon":"people"},{"label":"Cập nhật tiến độ","icon":"tasks"},{"label":"Kiểm tra","icon":"search"},{"label":"Báo cáo kết quả","icon":"chart"}]},
-  {"id":"results","title":"Báo cáo kết quả","icon":"chart","result":"Từ số liệu đến tổng quan phục vụ quyết định","steps":[{"label":"Nhập số liệu","icon":"data"},{"label":"Tổng hợp tự động","icon":"sync"},{"label":"Kiểm tra dữ liệu","icon":"search"},{"label":"Trình quản lý","icon":"chart"}]}
+  {
+    "id": "leave",
+    "title": "Xin nghỉ phép",
+    "icon": "calendar",
+    "result": "Quản lý quyết định · Hệ thống lưu trạng thái và thông báo",
+    "approved": "Duyệt: ghi nhận ngày nghỉ",
+    "rejected": "Không duyệt: nêu lý do, nhân viên sửa / gửi lại",
+    "rejectedSteps": [
+      "Lưu trạng thái từ chối",
+      "Báo lý do cho nhân viên"
+    ],
+    "steps": [
+      {
+        "label": "Nhân viên gửi đơn nghỉ",
+        "icon": "send"
+      },
+      {
+        "label": "Quản lý xem xét",
+        "icon": "approve"
+      },
+      {
+        "label": "Lưu đơn đã duyệt",
+        "icon": "status"
+      },
+      {
+        "label": "Thông báo & cập nhật lịch",
+        "icon": "calendar"
+      }
+    ],
+    "systemStart": 2
+  },
+  {
+    "id": "incident",
+    "title": "Báo cáo sự cố",
+    "icon": "alert",
+    "result": "Bộ phận phụ trách xử lý thực tế · Người báo nhận cập nhật",
+    "approved": "Duyệt: chuyển bộ phận xử lý",
+    "rejected": "Không duyệt: báo trùng / thiếu tin, người báo bổ sung",
+    "rejectedSteps": [
+      "Không chuyển xử lý",
+      "Báo lý do, yêu cầu bổ sung"
+    ],
+    "steps": [
+      {
+        "label": "Bất kỳ ai báo sự cố",
+        "icon": "alert"
+      },
+      {
+        "label": "Phụ trách xác minh",
+        "icon": "search"
+      },
+      {
+        "label": "Xử lý & xác nhận xong",
+        "icon": "tools"
+      },
+      {
+        "label": "Đóng phiếu & thông báo",
+        "icon": "shield"
+      }
+    ],
+    "systemStart": 3
+  },
+  {
+    "id": "vehicle",
+    "title": "Đặt xe",
+    "icon": "car",
+    "result": "Điều phối xác nhận xe · Hệ thống giữ lịch sau khi duyệt",
+    "approved": "Duyệt: xác nhận xe và lịch",
+    "rejected": "Không duyệt: hết xe / trùng lịch, nhân viên đổi yêu cầu",
+    "rejectedSteps": [
+      "Lưu yêu cầu bị từ chối",
+      "Báo đổi lịch / gửi lại"
+    ],
+    "steps": [
+      {
+        "label": "Nhân viên gửi yêu cầu xe",
+        "icon": "send"
+      },
+      {
+        "label": "Điều phối xe xem xét",
+        "icon": "car"
+      },
+      {
+        "label": "Giữ xe & cập nhật lịch",
+        "icon": "calendar"
+      },
+      {
+        "label": "Gửi xác nhận chuyến đi",
+        "icon": "check"
+      }
+    ],
+    "systemStart": 2
+  },
+  {
+    "id": "attendance",
+    "title": "Quản lý chấm công",
+    "icon": "clock",
+    "result": "Tổ trưởng / HR kiểm tra · Hệ thống tổng hợp số công đã duyệt",
+    "approved": "Duyệt: chốt dữ liệu công",
+    "rejected": "Không duyệt: sai / thiếu công, nhân viên giải trình",
+    "rejectedSteps": [
+      "Đánh dấu công cần sửa",
+      "Yêu cầu giải trình công"
+    ],
+    "steps": [
+      {
+        "label": "Nhân viên gửi bảng công",
+        "icon": "clock"
+      },
+      {
+        "label": "Tổ trưởng / HR duyệt",
+        "icon": "search"
+      },
+      {
+        "label": "Tổng hợp công đã duyệt",
+        "icon": "sync"
+      },
+      {
+        "label": "Xuất báo cáo chấm công",
+        "icon": "chart"
+      }
+    ],
+    "systemStart": 2
+  },
+  {
+    "id": "content",
+    "title": "Phê duyệt nội dung",
+    "icon": "document",
+    "result": "Nhân viên chịu trách nhiệm bản thảo · Chỉ xuất bản bản đã duyệt",
+    "approved": "Duyệt: cho phép xuất bản",
+    "rejected": "Không duyệt: nhân viên chỉnh sửa và trình lại",
+    "rejectedSteps": [
+      "Lưu bản cần chỉnh sửa",
+      "Gửi góp ý cho nhân viên"
+    ],
+    "steps": [
+      {
+        "label": "Nhân viên gửi bản thảo",
+        "icon": "document"
+      },
+      {
+        "label": "Quản lý duyệt nội dung",
+        "icon": "approve"
+      },
+      {
+        "label": "Lưu phiên bản đã duyệt",
+        "icon": "status"
+      },
+      {
+        "label": "Xuất bản theo lịch",
+        "icon": "publish"
+      }
+    ],
+    "systemStart": 2
+  },
+  {
+    "id": "probation",
+    "title": "Đánh giá thử việc",
+    "icon": "person",
+    "result": "Quản lý / HR ra quyết định · Hệ thống không tự đánh giá nhân sự",
+    "approved": "Duyệt: thông qua thử việc",
+    "rejected": "Không duyệt: không thông qua, HR trao đổi lý do",
+    "rejectedSteps": [
+      "Lưu kết quả chưa đạt",
+      "Thông báo HR & nhân viên"
+    ],
+    "steps": [
+      {
+        "label": "Nhân viên gửi tự đánh giá",
+        "icon": "person"
+      },
+      {
+        "label": "Quản lý / HR đánh giá",
+        "icon": "comment"
+      },
+      {
+        "label": "Lưu kết quả thông qua",
+        "icon": "data"
+      },
+      {
+        "label": "Thông báo HR & nhân viên",
+        "icon": "people"
+      }
+    ],
+    "systemStart": 2
+  },
+  {
+    "id": "tasks",
+    "title": "Theo dõi công việc",
+    "icon": "tasks",
+    "result": "Quản lý giao việc và nghiệm thu · Nhân viên gửi kết quả thực hiện",
+    "approved": "Duyệt: nghiệm thu kết quả",
+    "rejected": "Không duyệt: nhân viên làm lại / bổ sung kết quả",
+    "rejectedSteps": [
+      "Cập nhật cần làm lại",
+      "Gửi phản hồi cho nhân viên"
+    ],
+    "steps": [
+      {
+        "label": "Nhân viên gửi kết quả việc",
+        "icon": "tasks"
+      },
+      {
+        "label": "Quản lý nghiệm thu",
+        "icon": "search"
+      },
+      {
+        "label": "Cập nhật việc hoàn tất",
+        "icon": "status"
+      },
+      {
+        "label": "Tổng hợp báo cáo tiến độ",
+        "icon": "chart"
+      }
+    ],
+    "systemStart": 2
+  },
+  {
+    "id": "results",
+    "title": "Báo cáo kết quả",
+    "icon": "chart",
+    "result": "Nhân viên chịu trách nhiệm số liệu · Quản lý kiểm tra trước khi tổng hợp",
+    "approved": "Duyệt: dùng số liệu báo cáo",
+    "rejected": "Không duyệt: nhân viên sửa số liệu và gửi lại",
+    "rejectedSteps": [
+      "Đánh dấu số liệu cần sửa",
+      "Yêu cầu sửa số liệu"
+    ],
+    "steps": [
+      {
+        "label": "Nhân viên gửi số liệu",
+        "icon": "data"
+      },
+      {
+        "label": "Quản lý kiểm tra số liệu",
+        "icon": "search"
+      },
+      {
+        "label": "Tổng hợp số liệu đã duyệt",
+        "icon": "sync"
+      },
+      {
+        "label": "Cập nhật bảng tổng quan",
+        "icon": "chart"
+      }
+    ],
+    "systemStart": 2
+  }
 ]

@@ -1,0 +1,54 @@
+import type {ReactNode} from 'react';
+import native from '../../../components/section1/SectionOneNativeSlide.module.css';
+import html from '../../../components/section1/SectionOneHtmlSlide.module.css';
+import FileHelp from './file-help.tsx.txt';
+import AuthorizeHelp from './authorize-help.tsx.txt';
+
+// Scope the heading contract to this uploaded Manager lesson only.
+const scope='[data-manager-titles]';
+const headers=[native.heading,html.dnaExperienceHeading,html.applyIdeaHeading,html.dashboardHeader].map(name=>`${scope} .${name}`).join(',');
+const heroes=[native.warningHero,native.businessFirst,native.completionCopy,native.importantCopy].map(name=>`${scope} .${name}`).join(',');
+const css=`
+${scope}{position:relative;width:960px;height:540px;transform:translateZ(0)}
+${headers}{position:relative;height:75px;max-width:none;box-sizing:border-box}
+${headers.split(',').map(s=>`${s}>span,${s}>div:first-child:not(:has(h1))`).join(',')}{display:none}
+${scope} h1{position:fixed;left:50px;top:38px;width:860px;max-width:860px;margin:0!important;font-size:46px!important;line-height:1.12!important;letter-spacing:-.04em;font-weight:800;text-align:left;animation:none!important;transform:none!important;z-index:2}
+${scope}[data-title-page="17"] h1{width:720px;max-width:720px}
+${scope} [data-file-instruction-emphasis]{display:inline-block;font:inherit;letter-spacing:inherit;text-transform:none;color:#9d7944;border-radius:4px;border-bottom:3px solid #b39159;animation:managerFileEmphasis 2s ease-in-out infinite}
+@keyframes managerFileEmphasis{0%,100%{background:#f4dfb026;box-shadow:0 3px 0 #b3915933;text-shadow:0 0 0 transparent}50%{background:#f4dfb099;box-shadow:0 3px 14px #b3915955;text-shadow:0 0 12px #e9ca8b66}}
+@media(prefers-reduced-motion:reduce){${scope} [data-file-instruction-emphasis]{animation:none;background:#f4dfb066}}
+${heroes}{position:static;transform:none;width:auto}
+${heroes.split(',').map(s=>`${s}>span`).join(',')}{position:fixed;top:196px;left:50px;width:860px;margin:0;box-sizing:border-box;text-align:center}
+${scope} .${native.warningHero}>span{left:445px;width:70px}
+${scope} .${native.completionCopy}>span{left:441px;width:78px}
+${heroes.split(',').map(s=>`${s}>p`).join(',')}{position:fixed;left:50px;top:310px;width:860px;margin:0;text-align:center}
+${scope} .${native.warningHero}>strong{position:fixed;left:330px;top:404px;margin:0}
+${scope}[data-title-page="21"] .${native.heading},${scope}[data-title-page="26"] .${native.heading}{height:117px}
+${scope} .${native.fileStructureBody}{top:10px}
+${scope}[data-title-page="26"] .${native.fileList}>div{position:relative}
+${scope}[data-title-page="26"] .${native.fileStructureBody}{position:fixed;left:50px;right:50px;top:142px;bottom:32px;gap:20px}
+${scope}[data-title-page="26"] .${native.filesLayoutInner}{display:block;flex:none}
+${scope}[data-title-page="26"] .${native.filesLayoutInner}>.${native.mockWindow}{display:none}
+${scope}[data-title-page="26"] .${native.fileList}{grid-template-columns:repeat(2,minmax(0,1fr));gap:20px}
+${scope}[data-title-page="26"] .${native.fileList}>div{height:198px;min-height:198px;padding:24px;flex-direction:column;align-items:flex-start;justify-content:center;gap:18px;border:1px solid #ded8c9;border-radius:22px;background:linear-gradient(145deg,#fff,#fbfaf7);box-shadow:0 12px 28px #0829450c}
+${scope}[data-title-page="26"] .${native.fileList}>div>span{width:60px;height:60px;flex:0 0 60px;border-radius:16px;font-size:18px}
+${scope}[data-title-page="26"] .${native.fileMeta}{gap:7px}
+${scope}[data-title-page="26"] .${native.fileMeta}>strong{font-size:24px;line-height:1.2;letter-spacing:-.03em}
+${scope}[data-title-page="26"] .${native.fileMeta}>small{font-size:14px;line-height:1.4;font-weight:500}
+${scope}[data-title-page="26"] .${native.mergedWarningBox}{margin-top:0;padding:14px 18px;border-radius:18px;flex:none}
+${scope}[data-title-page="26"] .${native.mergedWarningItem}{font-size:13px;line-height:1.45}
+${scope} .${native.youOnly}>span,${scope} .${native.youOnly}>strong{font-size:28px;line-height:1.25;font-weight:800}
+${scope} .${native.loopOrbitRing} article{translate:-50% -50%}
+${scope} .${html.dnaExperienceHeading}{height:107px}
+${scope} .${html.dnaExperienceHeading}>p{position:absolute;top:68px;left:0;margin:0;max-width:860px}
+${scope} .${html.applyIdeaSlide}{padding:38px 50px}
+${scope} .${html.applyIdeaHeading}{height:106px;flex:none}
+${scope} .${html.applyIdeaHeading}>p{position:absolute;top:68px;margin:0}
+${scope} .${html.realtimeDashboardSlide}{padding:38px 50px 18px;gap:8px}
+${scope} .${html.dashboardHeader}{height:132px;flex:none}
+${scope} .${html.dashboardHeader}>p{position:absolute;top:112px;margin:0}
+${scope} .${html.demoDock}{position:fixed;left:542px;top:179px;width:368px;margin:0;justify-content:flex-end;z-index:3}
+${scope} .${html.demoLink}{padding:5px 12px;font-size:12px;gap:7px;white-space:nowrap}
+${scope} .${html.demoLinkLogo}{width:20px;height:20px}
+`;
+export default function Titles({children,page}:{children:ReactNode,page:number|string}){return <div data-manager-titles data-title-page={page} data-preserve-original="true"><style>{css}</style>{page===26?<FileHelp>{children}</FileHelp>:page===29?<AuthorizeHelp>{children}</AuthorizeHelp>:children}</div>;}

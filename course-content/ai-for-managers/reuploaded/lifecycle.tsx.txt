@@ -1,0 +1,71 @@
+import {useEffect,useLayoutEffect,useRef,useState,type CSSProperties} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import styles from './lifecycle.module.css';
+
+const steps = [
+  {title:'Vấn đề doanh nghiệp',ai:false},
+  {title:'Phân tích yêu cầu',ai:true},
+  {title:'Thiết kế & phát triển',ai:true},
+  {title:'Kiểm thử',ai:true},
+  {title:'Triển khai',ai:true},
+  {title:'Thu thập phản hồi',ai:true},
+  {title:'Quyết định hướng xử lý',ai:false},
+  {title:'Cải tiến',ai:true},
+];
+// Standalone player fallback survives detached slides and root eviction.
+let lifecyclePlayed = false;
+
+export default function Lifecycle(){
+  const root=useRef<HTMLElement>(null),started=useRef(false);
+  const [phase,setPhase]=useState<'pending'|'playing'|'complete'>('pending');
+  const [canClassify,setCanClassify]=useState(false),[classified,setClassified]=useState(false);
+  const [animateClassification,setAnimateClassification]=useState(false);
+  useEffect(()=>{
+    let active=true,timeout:ReturnType<typeof setTimeout>|undefined,observer:MutationObserver|undefined;
+    const requestId=(window as Window & {eiuLessonRequestId?:string}).eiuLessonRequestId;
+    const start=(play:boolean)=>{if(!active)return;lifecyclePlayed=true;setPhase(play?'playing':'complete');};
+    const receive=(event:MessageEvent)=>{
+      if(event.source!==parent||event.data?.type!=='eiu-lifecycle-state'||event.data.requestId!==requestId||typeof event.data.play!=='boolean')return;
+      clearTimeout(timeout);
+      const admin=event.data.canClassify===true;
+      setCanClassify(admin);setClassified(admin&&event.data.classified===true);start(event.data.play);
+    };
+    const connect=()=>{
+      if(!root.current?.isConnected)return;
+      observer?.disconnect();
+      if(requestId){window.addEventListener('message',receive);parent.postMessage({type:'eiu-lifecycle-load',requestId},'*');timeout=setTimeout(()=>start(!lifecyclePlayed),800);}
+      else start(!lifecyclePlayed);
+    };
+    if(root.current?.isConnected)connect();else{observer=new MutationObserver(connect);observer.observe(document.documentElement,{childList:true,subtree:true});}
+    return()=>{active=false;observer?.disconnect();clearTimeout(timeout);window.removeEventListener('message',receive);};
+  },[]);
+  useLayoutEffect(()=>{
+    if(phase!=='playing'||!root.current)return;
+    if(started.current){setPhase('complete');return;}
+    started.current=true;
+    let active=true;
+    const animations=root.current.getAnimations({subtree:true}).filter(animation=>animation.effect?.getTiming().iterations!==Infinity);
+    void Promise.all(animations.map(animation=>animation.finished.catch(()=>{}))).then(()=>{if(active)setPhase('complete');});
+    return()=>{active=false;for(const animation of animations)animation.cancel();};
+  },[phase]);
+  function classify(){
+    if(!canClassify)return;
+    const next=!classified;setAnimateClassification(true);setClassified(next);
+    const requestId=(window as Window & {eiuLessonRequestId?:string}).eiuLessonRequestId;
+    if(requestId)parent.postMessage({type:'eiu-lifecycle-classify',requestId,classified:next},'*');
+  }
+  return <section ref={root} className={`${frame.root} ${styles.root} ${phase==='playing'?styles.playing:styles.settled} ${phase==='pending'?styles.pending:''}`} data-manager-lifecycle data-lifecycle-phase={phase} data-ai-classified={classified} data-classification-animate={animateClassification}>
+    <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+    <header className={`${frame.heading} ${styles.heading}`}><span><i/>8 BƯỚC TỪ VẤN ĐỀ ĐẾN CẢI TIẾN</span><h1>Quy trình phát triển phần mềm</h1></header>
+    {canClassify&&<button type="button" className={styles.classify} data-lifecycle-classify aria-label="Phân loại vai trò AI" title="Phân loại bước AI có thể hỗ trợ" aria-pressed={classified} onClick={classify}>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><rect x="3" y="3" width="6" height="6" rx="1.5"/><rect x="15" y="15" width="6" height="6" rx="1.5"/><path d="M15 3h6v6h-6zM3 15h6v6H3zM12 2v20"/></svg>
+    </button>}
+    <div className={styles.grid} aria-label="8 bước của quy trình phát triển phần mềm">
+      {steps.map((step,index)=><article key={step.title} className={styles.card} data-lifecycle-step data-ai-capable={step.ai} style={{'--reveal-delay':`${index*120}ms`} as CSSProperties}>
+        <span className={styles.number}>{index+1}</span><h2>{step.title}</h2>
+        <span className={styles.role} aria-hidden={!classified}>{step.ai?'AI có thể hỗ trợ':'Con người chủ trì'}</span>
+      </article>)}
+    </div>
+    <span className={styles.status} role="status">{classified?'AI có thể hỗ trợ 6 bước; con người chủ trì vấn đề doanh nghiệp và quyết định hướng xử lý.':''}</span>
+  </section>;
+}

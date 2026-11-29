@@ -1,0 +1,20 @@
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import styles from './iterate.module.css';
+
+const stages=[
+ {title:'Mô tả yêu cầu',body:'Rõ người dùng, vấn đề và kết quả.',path:'M5 4h21v19H13l-8 6z M10 10h11M10 16h8'},
+ {title:'Tạo bản cập nhật',body:'Gửi genAI, cập nhật đúng file.',path:'m11 8-7 8 7 8m10-16 7 8-7 8M18 5l-4 22'},
+ {title:'Kiểm thử thực tế',body:'Thử thao tác, dữ liệu và quyền.',path:'M6 4h20v25H6z M11 12l3 3 7-7M11 22h10'},
+ {title:'Cải tiến tiếp',body:'Ghi nhận lỗi, bổ sung yêu cầu.',path:'M6 12a11 11 0 1 1-1 10M6 5v8h8'},
+];
+export default function Iterate(){
+ return <section className={`${frame.root} ${styles.root}`} data-manager-iterate="loop" data-preserve-original="true">
+  <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+  <header className={`${frame.heading} ${styles.heading}`}><h1>Cải tiến cùng genAI</h1></header>
+  <div className={styles.loop}>
+   <svg className={styles.connectors} viewBox="0 0 860 348" aria-hidden="true">{[[370,70,0,102],[675,140,90,48],[490,278,180,102],[185,208,270,48]].map(([x,y,angle,length],i)=><g key={i} transform={`translate(${x} ${y}) rotate(${angle})`} data-iterate-arrow><path className={styles.arrowTrack} d={`M8 0h${length}m-8-7 8 7-8 7`}/><path className={styles.arrowMotion} d="M-4-6 3 0-4 6" style={{animationDelay:`${i}s`,['--arrow-end' as string]:`${length-2}px`}}/></g>)}</svg>
+   {stages.map((stage,i)=><article key={stage.title} data-iterate-step={i+1} className={styles[`stage${i+1}`]}><span className={styles.number}>{i+1}</span><svg viewBox="0 0 32 32" aria-hidden="true"><path d={stage.path}/></svg><h2>{stage.title}</h2><p>{stage.body}</p></article>)}
+   <div className={styles.center}><strong>genAI</strong><span>Lặp lại</span></div>
+  </div>
+ </section>;
+}

@@ -10,5 +10,48 @@
 .complete{position:absolute;right:-5px;bottom:-3px;display:grid;place-items:center;width:23px;height:23px;border-radius:50%;background:#e9ca8b;color:#082945;border:3px solid #fbfaf7;box-sizing:content-box;font-size:14px;font-weight:900;animation:done 6.4s ease-in-out var(--step-delay) infinite}.step h3{font-size:15px;line-height:1.35;margin:15px auto 0;max-width:170px;color:#17324a;font-weight:750}
 .connector{position:absolute;left:calc(50% + 55px);top:69px;width:calc(100% - 90px);height:2px;background:#b391593d;z-index:-1}.connector i{position:absolute;top:-3px;width:8px;height:8px;border-radius:50%;background:#b39159;box-shadow:0 0 0 4px #e9ca8b22;animation:travel 6.4s ease-in-out var(--step-delay) infinite}.connector b{position:absolute;right:-1px;top:-11px;font-size:20px;color:#b39159;font-weight:400}
 .dialogFooter{position:absolute;left:28px;right:28px;bottom:21px;padding-top:15px;border-top:1px solid #e4e3dd;display:flex;align-items:center;justify-content:space-between;gap:12px}.result{font-size:12px;color:#687987;line-height:1.4}.result i{display:inline-block;width:5px;height:5px;background:#b39159;border-radius:50%;margin-right:5px}.dialogFooter>div{display:flex;align-items:center;gap:11px;flex:none}.dialogFooter>div>span{font-size:10px;color:#9d7944;font-weight:800;letter-spacing:.08em}.dialogFooter button{width:29px;height:29px;border:1px solid #dce2e6;border-radius:9px;background:#fff;color:#123f68;font-size:17px;cursor:pointer}.dialogFooter button:hover{background:#f0e8d8;border-color:#b39159}
-@keyframes iconNudge{to{transform:translateY(-2px) rotate(-4deg)}}@keyframes dialogIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes stepActive{0%,40%,100%{transform:translateY(0);border-color:#cfdbe4}12%,28%{transform:translateY(-4px);border-color:#b39159;background:#f5efdf;box-shadow:0 6px 0 #e0d4b9}}@keyframes markPulse{0%,40%,100%{opacity:.55}12%,28%{opacity:1;stroke:#9d7944}}@keyframes done{0%,9%,44%,100%{opacity:0;transform:scale(.8)}18%,35%{opacity:1;transform:scale(1)}}@keyframes travel{0%,7%{left:0;opacity:0}12%{opacity:1}29%{left:calc(100% - 8px);opacity:1}36%,100%{left:calc(100% - 8px);opacity:0}}@keyframes clockHand{to{transform:rotate(360deg)}}@keyframes barRise{0%,40%,100%{stroke-dashoffset:18}15%,28%{stroke-dashoffset:0}}
+@keyframes iconNudge{to{transform:translateY(-2px) rotate(-4deg)}}@keyframes dialogIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}@keyframes stepActive{0%,40%,100%{border-color:#cfdbe4}12%,28%{border-color:#b39159;background:#f5efdf;box-shadow:0 6px 0 #e0d4b9}}@keyframes markPulse{0%,40%,100%{opacity:.55}12%,28%{opacity:1;stroke:#9d7944}}@keyframes done{0%,9%,44%,100%{opacity:0;transform:scale(.8)}18%,35%{opacity:1;transform:scale(1)}}@keyframes travel{0%,7%{left:0;opacity:0}12%{opacity:1}29%{left:calc(100% - 8px);opacity:1}36%,100%{left:calc(100% - 8px);opacity:0}}@keyframes clockHand{to{transform:rotate(360deg)}}@keyframes barRise{0%,40%,100%{stroke-dashoffset:18}15%,28%{stroke-dashoffset:0}}
 @media(prefers-reduced-motion:reduce){.root *,.root *:before,.root *:after{animation:none!important;transition:none!important}.idea:hover,.idea:focus-visible{transform:none}.complete{opacity:1}.connector i{display:none}.stepIcon .bar{stroke-dashoffset:0}}
+
+/* One system lane owns both automated steps; decisions remain human actions. */
+.dialog{width:864px;height:432px}
+.flow{grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:8px}
+.humanStep{position:relative;padding-top:34px}
+.actor{position:absolute;top:8px;left:0;right:0;text-align:center;font-size:10px;line-height:16px;letter-spacing:.08em;font-weight:800;color:#687987}
+.system{position:relative;grid-column:span 2;padding:34px 0 0;border:0;background:none}
+.systemLabel{position:absolute;top:6px;left:0;right:0;text-align:center;font-size:15px;line-height:19px;font-weight:800;color:#123f68}
+.systemStem{position:absolute;left:50%;top:25px;height:3px;border-left:1.5px dashed #b39159}
+.systemBus{position:absolute;left:calc(25% - 3.5px);right:calc(25% - 3.5px);top:28px;border-top:1.5px dashed #b39159}
+.systemPointer{position:absolute;left:50%;top:-6px;width:12px;height:24px;transform:translateX(-50%);overflow:visible;fill:none;stroke:#b39159;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.pointerShaft{stroke-dasharray:4 3;animation:systemFlow 1.5s linear infinite}
+.pointerHead{stroke-dasharray:none}
+.systemSteps{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.singleSystem{grid-template-columns:repeat(4,1fr)}
+.singleSystem .systemSteps{grid-template-columns:1fr}
+.singleSystem .system{grid-column:auto}
+.singleSystem .systemBus{display:none}
+.system .stepNumber{display:block;text-align:left;padding-left:18px}
+.stepNumber{display:block;line-height:14px}
+.stepIcon{width:72px;height:72px;border-radius:20px;margin-top:9px}
+.stepIcon>svg{width:40px;height:40px}
+.step h3{font-size:14.5px;line-height:1.4;margin-top:12px;min-height:42px;max-width:none;white-space:nowrap}
+.idea strong{font-size:17px;max-width:none;white-space:nowrap}
+.connector{top:54px;left:calc(50% + 45px);width:calc(100% - 70px);height:10px;background:none;color:#b39159}
+.connector:before{content:'';position:absolute;left:0;right:3px;top:50%;height:1.5px;background:#b391595c;transform:translateY(-50%)}
+.connector i{top:1px}
+.arrowTip{position:absolute;right:0;top:0;width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.connector small{position:absolute;left:0;right:0;bottom:calc(100% + 4px);text-align:center;white-space:nowrap;font-size:10px;font-weight:750;color:#23624f}
+.flow[data-approval-state=rejected] .connector small{color:#9c4b4b}
+.branches{display:grid;grid-template-columns:1fr 1.45fr;gap:12px;margin-top:8px}
+.branches button{display:flex;align-items:center;gap:10px;min-height:52px;border:1px solid #d8e1e6;border-radius:12px;padding:8px 12px;text-align:left;background:#fff;color:#47596a;font:inherit;cursor:pointer;line-height:1.3}
+.branches strong{font-size:13px;white-space:nowrap}
+.branches span{font-size:12px}
+.accept strong{color:#23624f}.reject strong{color:#9c4b4b}
+.accept[aria-pressed=true]{border-color:#82ac98;background:#edf7f0}
+.reject[aria-pressed=true]{border-color:#be8f8d;background:#fcf0ed}
+.branches button:focus-visible{outline:2px solid #b39159;outline-offset:3px}
+.flow[data-approval-state=rejected] .humanStep:not(:first-child) .complete{background:#b24b4b;color:#fff}
+.result{max-width:620px;font-size:12px}
+.srOnly{position:absolute;width:1px;height:1px;padding:0;margin:-1px;clip-path:inset(50%);white-space:nowrap;overflow:hidden}
+@keyframes systemFlow{to{stroke-dashoffset:-14}}
+@media(prefers-reduced-motion:reduce){.pointerShaft{animation:none}}

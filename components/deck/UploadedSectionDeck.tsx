@@ -40,6 +40,7 @@ type Props = {
   sectionId: string;
   uploadedContent?: boolean;
   isAdmin?: boolean;
+  actualAdmin?: boolean;
   templateKey?: string;
   contentType: "pdf" | "tsx" | "pptx";
   slideCount: number | null;
@@ -87,7 +88,7 @@ const TsxSlide = memo(function TsxSlide({ code, page, background, templateKey, t
     title={`${title} · slide ${page}`} srcDoc={document} />;
 });
 
-export default function UploadedSectionDeck({ sectionId, uploadedContent, contentType, slideCount, courseTitle, sectionTitle, templateKey, isAdmin = false }: Props) {
+export default function UploadedSectionDeck({ sectionId, uploadedContent, contentType, slideCount, courseTitle, sectionTitle, templateKey, isAdmin = false, actualAdmin = false }: Props) {
   const compiled = contentType === "tsx" && !uploadedContent ? getCompiledSectionMetadata(sectionId) : undefined;
   const compiledCount = compiled ? isAdmin ? compiled.teachingSlides : compiled.learnerSlides : undefined;
   const needsTemplate = Boolean(templateKey && !(templateKey === "eiu-business-v1" && compiled?.preservesBusinessTemplate));
@@ -97,7 +98,7 @@ export default function UploadedSectionDeck({ sectionId, uploadedContent, conten
   const practiceAllowed = sectionId !== MIS301_SECTION_ID || isAdmin || Boolean(practiceAccess?.assignment);
   const practiceAssignmentKey = `${practiceAccess?.practiceSession || ""}:${practiceAccess?.assignment?.drawId || ""}:${practiceAccess?.assignment?.subject || ""}:${practiceAccess?.assignment?.part || ""}`;
   useMis301NotebookBridge(sectionId, iframeRef);
-  useLessonRevealBridge(sectionId, iframeRef);
+  useLessonRevealBridge(sectionId, iframeRef, actualAdmin);
   useRiskChatBridge(sectionId, iframeRef);
   useMis311PresentationBridge(sectionId, iframeRef);
   const contentUrl = `/api/sections/${encodeURIComponent(sectionId)}/content`;

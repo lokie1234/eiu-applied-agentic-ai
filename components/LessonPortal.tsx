@@ -1746,6 +1746,7 @@ export default function LessonPortal({
             key={`${activeUploadedSection.id}-${activeUploadedSection.contentRevision ?? ""}-${activeUploadedSection.templateKey ?? ""}-${deckSessionKey}`}
             sectionId={activeUploadedSection.id}
             isAdmin={isAdmin || Boolean(activeUploadedSection.canFacilitate)}
+            actualAdmin={isAdmin}
             templateKey={activeUploadedSection.templateKey}
             contentType={activeUploadedSection.contentType === "pptx" ? "pptx" : activeUploadedSection.contentType === "pdf" ? "pdf" : "tsx"}
             slideCount={activeUploadedSection.slideCount}

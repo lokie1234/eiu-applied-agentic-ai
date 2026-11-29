@@ -12,6 +12,17 @@ const base = () => ({ scopes: [scope], learners: [person], ideas: [], showcase: 
 const headers = sheet => sheet.getRow(5).values.slice(1);
 const value = (sheet, label, row = 6) => sheet.getRow(row).getCell(headers(sheet).indexOf(label) + 1).value;
 
+test("Manager GAS work keeps existing showcase columns and excludes app credentials", async () => {
+  const data = base();
+  data.showcase = [{ ...person, id: "gas-work", url: "https://script.google.com/macros/s/demo/exec", shared_at: person.created_at, appUsername: "private-demo-user", appPassword: "private-demo-password", workSpace: "manager-gas" }];
+  const book = await exports.buildReportWorkbook(data);
+  assert.equal(book.worksheets.length, 2);
+  const contents = JSON.stringify(book.worksheets.map(sheet => sheet.getSheetValues()));
+  assert(contents.includes("/macros/s/demo/exec"));
+  assert(!contents.includes("private-demo-user"));
+  assert(!contents.includes("private-demo-password"));
+});
+
 test("every export has exactly two sheets, including an empty report", async () => {
   const data = base(); data.learners = [];
   assert.equal(exports.reportFilename(data), "Web-Development_Section-1_2026-10-28.xlsx");

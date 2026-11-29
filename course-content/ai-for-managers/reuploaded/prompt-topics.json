@@ -1,0 +1,108 @@
+{
+  "baseline": {
+    "appName": "Quản lý yêu cầu nội bộ",
+    "categoryLabel": "Nhóm yêu cầu",
+    "titleLabel": "Tên yêu cầu",
+    "detailsLabel": "Mô tả chi tiết",
+    "categoryExamples": "Vận hành, Hành chính, Hỗ trợ",
+    "exampleRequest": "Đề nghị hỗ trợ chuẩn bị buổi họp"
+  },
+  "topics": [
+    {
+      "id": "leave",
+      "label": "Xin nghỉ phép",
+      "values": {
+        "appName": "Quản lý xin nghỉ phép",
+        "categoryLabel": "Loại nghỉ phép",
+        "titleLabel": "Tên đơn xin nghỉ",
+        "detailsLabel": "Nội dung bàn giao",
+        "categoryExamples": "Nghỉ năm, Nghỉ việc riêng, Nghỉ không lương",
+        "exampleRequest": "Xin nghỉ hai ngày và bàn giao công việc cho đồng nghiệp"
+      }
+    },
+    {
+      "id": "incident",
+      "label": "Báo cáo sự cố",
+      "values": {
+        "appName": "Quản lý báo cáo sự cố",
+        "categoryLabel": "Loại sự cố",
+        "titleLabel": "Sự cố cần báo cáo",
+        "detailsLabel": "Diễn biến và ảnh hưởng",
+        "categoryExamples": "Kỹ thuật, Vận hành, An toàn",
+        "exampleRequest": "Báo cáo máy in gặp lỗi gây gián đoạn công việc"
+      }
+    },
+    {
+      "id": "vehicle",
+      "label": "Đặt xe",
+      "values": {
+        "appName": "Quản lý đặt xe",
+        "categoryLabel": "Nhóm xe",
+        "titleLabel": "Tên đề nghị đặt xe",
+        "detailsLabel": "Lộ trình và mục đích",
+        "categoryExamples": "Xe 4 chỗ, Xe 7 chỗ, Xe 16 chỗ",
+        "exampleRequest": "Đề nghị đặt xe phục vụ chuyến công tác"
+      }
+    },
+    {
+      "id": "attendance",
+      "label": "Quản lý chấm công",
+      "values": {
+        "appName": "Quản lý yêu cầu chấm công",
+        "categoryLabel": "Loại yêu cầu chấm công",
+        "titleLabel": "Nội dung chấm công",
+        "detailsLabel": "Giải trình chấm công",
+        "categoryExamples": "Bổ sung giờ vào, Bổ sung giờ ra, Điều chỉnh công",
+        "exampleRequest": "Đề nghị bổ sung giờ vào do quên chấm công"
+      }
+    },
+    {
+      "id": "content",
+      "label": "Phê duyệt nội dung",
+      "values": {
+        "appName": "Quản lý phê duyệt nội dung",
+        "categoryLabel": "Loại nội dung",
+        "titleLabel": "Tiêu đề nội dung",
+        "detailsLabel": "Nội dung cần duyệt",
+        "categoryExamples": "Thông báo, Bài viết, Tài liệu",
+        "exampleRequest": "Gửi bài viết truyền thông để Admin xem xét trước khi đăng"
+      }
+    },
+    {
+      "id": "probation",
+      "label": "Đánh giá thử việc",
+      "values": {
+        "appName": "Quản lý đánh giá thử việc",
+        "categoryLabel": "Loại đánh giá",
+        "titleLabel": "Hồ sơ đánh giá",
+        "detailsLabel": "Nội dung đánh giá",
+        "categoryExamples": "Giữa kỳ, Cuối kỳ, Bổ sung",
+        "exampleRequest": "Gửi bản đánh giá cuối kỳ thử việc để Admin xem xét"
+      }
+    },
+    {
+      "id": "tasks",
+      "label": "Theo dõi công việc",
+      "values": {
+        "appName": "Quản lý theo dõi công việc",
+        "categoryLabel": "Nhóm công việc",
+        "titleLabel": "Tên công việc",
+        "detailsLabel": "Nội dung và tiến độ",
+        "categoryExamples": "Vận hành, Dự án, Hành chính",
+        "exampleRequest": "Gửi cập nhật tiến độ công việc để Admin xác nhận"
+      }
+    },
+    {
+      "id": "results",
+      "label": "Báo cáo kết quả",
+      "values": {
+        "appName": "Quản lý báo cáo kết quả",
+        "categoryLabel": "Loại báo cáo",
+        "titleLabel": "Tên báo cáo",
+        "detailsLabel": "Kết quả và nhận xét",
+        "categoryExamples": "Tuần, Tháng, Dự án",
+        "exampleRequest": "Gửi báo cáo kết quả công việc trong tuần để Admin xem xét"
+      }
+    }
+  ]
+}

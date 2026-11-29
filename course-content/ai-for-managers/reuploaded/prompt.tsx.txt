@@ -1,0 +1,98 @@
+import {Fragment,useEffect,useRef,useState,type KeyboardEvent} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import data from './prompt-data.json';
+import catalog from './prompt-topics.json';
+import {resolveTopicPrompt,topicPromptParts} from './prompt-topics.mjs';
+import styles from './prompt.module.css';
+
+let lastSection=0,introOpen=false,reviewOpen=false,reviewPage=0,lastTopic='leave';
+function TopicText({text,topic}:{text:string;topic:typeof catalog.topics[number]}){
+  const important='setup() tự tạo một spreadsheet trống thuộc chủ triển khai';
+  return <>{topicPromptParts(text,topic.values,catalog.baseline).map((part:{text:string;changed:boolean},index:number)=>{
+    if(part.changed)return <mark key={index} className={styles.changed} data-topic-change>{part.text}</mark>;
+    const at=part.text.indexOf(important);
+    return at<0?part.text:<Fragment key={index}>{part.text.slice(0,at)}<span className={styles.important} data-prompt-important>{important}</span>{part.text.slice(at+important.length)}</Fragment>;
+  })}</>;
+}
+
+export function TopicPicker({value,onChange,id='prompt-topic'}:{value:string;onChange:(value:string)=>void;id?:string}){
+  const [open,setOpen]=useState(false),[active,setActive]=useState(0);
+  const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),list=useRef<HTMLDivElement>(null);
+  const current=catalog.topics.find(item=>item.id===value)??catalog.topics[0];
+  function close(focus=true){setOpen(false);if(focus)trigger.current?.focus();}
+  function show(){setActive(catalog.topics.findIndex(item=>item.id===current.id));setOpen(true);}
+  function choose(index:number){onChange(catalog.topics[index].id);close();}
+  useEffect(()=>{
+    if(!open)return;list.current?.focus();
+    function outside(event:PointerEvent){if(!root.current?.contains(event.target as Node))setOpen(false);}
+    document.addEventListener('pointerdown',outside);
+    return()=>document.removeEventListener('pointerdown',outside);
+  },[open]);
+  return <div ref={root} className={styles.topicPicker} onBlur={event=>{if(!event.currentTarget.contains(event.relatedTarget as Node|null))setOpen(false);}}>
+    <button ref={trigger} type="button" className={styles.topicTrigger} data-topic-trigger data-topic-value={current.id} aria-labelledby={`${id}-label ${id}-value`} aria-haspopup="listbox" aria-expanded={open} aria-controls={open?`${id}-options`:undefined} onClick={()=>open?close():show()} onKeyDown={event=>{if(event.key!=='Tab'&&event.key!=='Escape')event.stopPropagation();if(event.key==='ArrowDown'||event.key==='ArrowUp'){event.preventDefault();show();}}}><span id={`${id}-value`}>{current.label}</span><span className={styles.chevron} aria-hidden="true"/></button>
+    {open&&<div ref={list} id={`${id}-options`} className={styles.topicOptions} role="listbox" aria-labelledby={`${id}-label`} aria-activedescendant={`${id}-${catalog.topics[active].id}`} tabIndex={-1} data-topic-options onKeyDown={event=>{
+      event.stopPropagation();if(event.key==='Escape'){event.preventDefault();close();}else if(event.key==='Tab')close(false);else if(event.key==='Enter'||event.key===' '){event.preventDefault();choose(active);}else if(['ArrowDown','ArrowUp','Home','End'].includes(event.key)){event.preventDefault();setActive(event.key==='Home'?0:event.key==='End'?catalog.topics.length-1:(active+(event.key==='ArrowDown'?1:catalog.topics.length-1))%catalog.topics.length);}
+    }}>{catalog.topics.map((item,index)=><button key={item.id} id={`${id}-${item.id}`} type="button" role="option" aria-selected={current.id===item.id} tabIndex={-1} data-active={active===index} data-topic-option={item.id} onPointerMove={()=>setActive(index)} onClick={()=>choose(index)}>{item.label}</button>)}</div>}
+  </div>;
+}
+
+function Sections({example=false}:{example?:boolean}){
+  const [selected,setSelected]=useState(lastSection),[status,setStatus]=useState('');
+  const [topicId,setTopicId]=useState(lastTopic);
+  const topic=catalog.topics.find(item=>item.id===topicId)??catalog.topics[0];
+  const sections=data.sections.map(item=>({...item,prompt:resolveTopicPrompt(item.prompt,topic.values,catalog.baseline)}));
+  const fullPrompt=sections.map((item,index)=>`${index+1}. ${item.label.toLocaleUpperCase('vi')}\n${item.prompt}`).join('\n\n');
+  const [manual,setManual]=useState<string|null>(null),[copying,setCopying]=useState(false);
+  const [review,setReviewState]=useState(reviewOpen),[page,setPageState]=useState(reviewPage);
+  const reviewTrigger=useRef<HTMLButtonElement>(null),reviewClose=useRef<HTMLButtonElement>(null),reviewDialog=useRef<HTMLElement>(null);
+  const active=data.sections[selected],manualRef=useRef<HTMLTextAreaElement>(null),alive=useRef(false);
+  function setReview(value:boolean){reviewOpen=value;setReviewState(value);setManual(null);setStatus('');}
+  function setPage(value:number){reviewPage=value;setPageState(value);setManual(null);setStatus('');}
+  useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+  useEffect(()=>{if(manual!==null){manualRef.current?.focus();manualRef.current?.select();}},[manual]);
+  useEffect(()=>{if(!review)return;const previous=reviewTrigger.current;reviewClose.current?.focus();return()=>{if(previous?.isConnected)previous.focus();};},[review]);
+  // eslint-disable-next-line react-hooks/globals -- Event handlers retain the local selection when the lesson player evicts a root.
+  function select(index:number){lastSection=index;setSelected(index);setStatus('');setManual(null);}
+  function tabKeys(event:KeyboardEvent<HTMLButtonElement>,index:number){let next=index;if(event.key==='ArrowDown')next=(index+1)%data.sections.length;else if(event.key==='ArrowUp')next=(index+data.sections.length-1)%data.sections.length;else if(event.key==='Home')next=0;else if(event.key==='End')next=data.sections.length-1;else return;event.preventDefault();event.stopPropagation();select(next);event.currentTarget.closest('[role="tablist"]')?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();}
+  async function copy(){
+    const text=fullPrompt;
+    setCopying(true);setManual(null);let success=false;
+    try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);success=true;}}catch{/* Opaque lesson frames use the selection fallback below. */}
+    if(!success){const previous=document.activeElement as HTMLElement|null,field=document.createElement('textarea');field.value=text;field.setAttribute('aria-hidden','true');field.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0;pointer-events:none';document.body.append(field);field.focus();field.select();try{success=document.execCommand('copy');}catch{/* Manual selection remains available when copying is blocked. */}field.remove();previous?.focus();}
+    if(!alive.current)return;setCopying(false);setStatus(success?'Đã sao chép toàn bộ prompt':'Không sao chép tự động được. Chọn nội dung và dùng Ctrl+C.');if(!success)setManual(text);
+  }
+  function changeTopic(value:string){lastTopic=value;setTopicId(value);setManual(null);setStatus('');}
+  return <><div className={styles.topicBar} inert={review} aria-hidden={review} data-prompt-topics data-interactive="true" onClick={event=>event.stopPropagation()}>
+    <span id="prompt-topic-label" className={styles.topicLabel}>Chủ đề web app</span><TopicPicker value={topic.id} onChange={changeTopic}/>
+  </div><div inert={review} aria-hidden={review} className={`${styles.explorer} ${example?styles.exampleExplorer:''}`} data-prompt-explorer data-prompt-topic={topic.id}>
+    <nav className={styles.navigation} role="tablist" aria-label="Các thành phần của Prompt" aria-orientation="vertical">{data.sections.map((item,index)=><button key={item.id} type="button" role="tab" id={`prompt-tab-${item.id}`} aria-controls="prompt-section-panel" aria-selected={selected===index} tabIndex={selected===index?0:-1} onClick={()=>select(index)} onKeyDown={event=>tabKeys(event,index)}><span>{String(index+1).padStart(2,'0')}</span>{item.label}</button>)}</nav>
+    <div className={styles.detail} role="tabpanel" id="prompt-section-panel" aria-labelledby={`prompt-tab-${active.id}`} data-prompt-section={active.id}>
+      <h3>{active.label}</h3><p className={styles.explanation}>{active.why}</p>
+      <div className={styles.preview}><pre data-prompt-text><TopicText text={active.prompt} topic={topic}/></pre></div>
+      {example&&<div className={styles.copyRow}><button ref={reviewTrigger} type="button" className={styles.copyAll} data-copy-prompt="preview" aria-haspopup="dialog" aria-expanded={review} onClick={()=>{setPage(0);setReview(true);}}>Toàn bộ prompt</button></div>}
+    </div>
+  </div>{review&&<div className={styles.reviewBackdrop} data-prompt-review-backdrop onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setReview(false);}}>
+    <section ref={reviewDialog} className={styles.reviewDialog} role="dialog" aria-modal="true" aria-labelledby="full-prompt-title" data-prompt-review onKeyDown={event=>{
+      event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setReview(false);}
+      if(manual===null&&(event.key==='ArrowLeft'||event.key==='ArrowRight')){event.preventDefault();setPage(Math.max(0,Math.min(data.sections.length-1,page+(event.key==='ArrowRight'?1:-1))));}
+      if(event.key==='Tab'){const controls=[...reviewDialog.current?.querySelectorAll<HTMLElement>('button:not(:disabled),textarea')||[]].filter(el=>el.tabIndex>=0),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
+    }}>
+      <header className={styles.reviewHeading}><div><h2 id="full-prompt-title">Toàn bộ Prompt</h2><div className={styles.reviewTopicBar}><span id="review-topic-label" className={styles.topicLabel}>Chủ đề web app</span><TopicPicker id="review-topic" value={topic.id} onChange={changeTopic}/></div></div><button ref={reviewClose} type="button" className={styles.close} aria-label="Đóng toàn bộ Prompt" onClick={()=>setReview(false)}>×</button></header>
+      <article className={styles.reviewContent} data-prompt-review-page={page}><h3>{page+1}. {data.sections[page].label}</h3>{manual===null?<pre data-full-prompt-page><TopicText text={data.sections[page].prompt} topic={topic}/></pre>:<textarea ref={manualRef} readOnly value={manual} aria-label="Nội dung prompt để sao chép thủ công"/>}</article>
+      <footer className={styles.reviewFooter}><div className={styles.reviewNavigation}><button type="button" data-review-prev disabled={page===0} onClick={()=>setPage(page-1)}>Trang trước</button><span aria-live="polite">{page+1} / {data.sections.length}</span><button type="button" data-review-next disabled={page===data.sections.length-1} onClick={()=>setPage(page+1)}>Trang tiếp</button></div><div className={styles.reviewCopy}><button type="button" className={styles.greenCopy} data-copy-prompt="all" disabled={copying} onClick={()=>void copy()}>Sao chép toàn bộ</button><span role="status">{status}</span></div></footer>
+    </section>
+  </div>}</>;
+}
+
+export default function Prompt({example=false}:{example?:boolean}){
+  const [open,setOpenState]=useState(introOpen);const trigger=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null),close=useRef<HTMLButtonElement>(null);
+  function setOpen(value:boolean){introOpen=value;setOpenState(value);}
+  useEffect(()=>{if(example||!open)return;const previous=trigger.current;close.current?.focus();return()=>{if(previous?.isConnected)previous.focus();};},[open,example]);
+  return <section className={`${frame.root} ${styles.root}`} data-preserve-original="true" data-manager-prompt={example?'example':'intro'}>
+    <div inert={!example&&open} aria-hidden={!example&&open}>
+      <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+      {example?<><header className={styles.heading}><h1>Ví dụ Prompt</h1></header><div className={styles.exampleBody}><Sections example/></div></>:<div className={styles.center}><h1>Từ nghiệp vụ đến <button ref={trigger} type="button" className={styles.promptButton} data-prompt-trigger aria-haspopup="dialog" aria-expanded={open} onClick={event=>{event.stopPropagation();setOpen(true);}}>Prompt<span aria-hidden="true">＋</span></button></h1></div>}
+    </div>
+    {!example&&open&&<div className={styles.backdrop} data-prompt-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}><section ref={dialog} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="prompt-components-title" data-prompt-dialog onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false);}if(event.key==='Tab'){const controls=[...dialog.current?.querySelectorAll<HTMLButtonElement>('button:not(:disabled)')||[]].filter(el=>el.tabIndex>=0),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}}}><header className={styles.dialogHeading}><h2 id="prompt-components-title">Thành phần của Prompt</h2><button ref={close} type="button" className={styles.close} aria-label="Đóng thành phần Prompt" onClick={()=>setOpen(false)}>×</button></header><ol className={styles.componentList} data-prompt-components>{data.sections.map((item,index)=><li key={item.id}><span>{String(index+1).padStart(2,'0')}</span><strong>{item.label}</strong></li>)}</ol></section></div>}
+  </section>;
+}

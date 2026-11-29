@@ -1,7 +1,7 @@
 // Local presentation progress only; this is not a learner submission or report.
 export const MIS311_RCA_SECTION_ID = '2cbb9354-a267-4103-9d14-99662d0e6bb1';
 export const MANAGER_SECTION_ID = '98694749-2879-46e2-82bd-03fd27f23c5e';
-export type RevealState = { selected: number; symptom: boolean[]; rootCause: boolean[]; treeRevealed?: boolean; treeStage?: number; processStep?: number; exerciseGroups?: boolean[]; exerciseStage?: number; orientationPlayed?: boolean };
+export type RevealState = { selected: number; symptom: boolean[]; rootCause: boolean[]; treeRevealed?: boolean; treeStage?: number; processStep?: number; exerciseGroups?: boolean[]; exerciseStage?: number; orientationPlayed?: boolean; lifecyclePlayed?: boolean; lifecycleClassified?: boolean };
 type Session = { epoch: string; state: RevealState; terminationToken?: string | null };
 const sessions = new Map<string, Session>();
 const key = (sectionId: string) => `eiu:lesson-reveal:v1:${sectionId}`;
@@ -16,6 +16,8 @@ export function validRevealState(value: unknown): value is RevealState {
     && (state.exerciseGroups === undefined || Array.isArray(state.exerciseGroups) && state.exerciseGroups.length === 6 && state.exerciseGroups.every(value => typeof value === 'boolean'))
     && (state.exerciseStage === undefined || Number.isInteger(state.exerciseStage) && state.exerciseStage >= 0 && state.exerciseStage <= 5)
     && (state.orientationPlayed === undefined || typeof state.orientationPlayed === 'boolean')
+    && (state.lifecyclePlayed === undefined || typeof state.lifecyclePlayed === 'boolean')
+    && (state.lifecycleClassified === undefined || typeof state.lifecycleClassified === 'boolean')
     && [state.symptom, state.rootCause].every(items => Array.isArray(items) && items.length === 3 && items.every(item => typeof item === 'boolean'));
 }
 export function getRevealSession(sectionId: string): Session {
@@ -37,6 +39,8 @@ export function saveRevealState(sectionId: string, epoch: string, state: unknown
   const processStep = Math.max(state.processStep ?? 0, session.state.processStep ?? 0);
   const previousGroups = session.state.exerciseGroups;
   const orientationPlayed = state.orientationPlayed || session.state.orientationPlayed;
+  const lifecyclePlayed = state.lifecyclePlayed || session.state.lifecyclePlayed;
+  const lifecycleClassified = state.lifecycleClassified ?? session.state.lifecycleClassified;
   const exerciseStage = Math.max(state.exerciseStage ?? 0, session.state.exerciseStage ?? 0, state.exerciseGroups?.some(Boolean) || previousGroups?.some(Boolean) ? 5 : 0);
   session.state = { selected: state.selected,
     symptom: state.symptom.map((value, index) => value || session.state.symptom[index]),
@@ -48,6 +52,8 @@ export function saveRevealState(sectionId: string, epoch: string, state: unknown
     session.state.exerciseGroups = Array.from({ length: 6 }, (_, index) => Boolean(state.exerciseGroups?.[index] || previousGroups?.[index]));
   }
   if (orientationPlayed) session.state.orientationPlayed = true;
+  if (lifecyclePlayed) session.state.lifecyclePlayed = true;
+  if (typeof lifecycleClassified === 'boolean') session.state.lifecycleClassified = lifecycleClassified;
   try { sessionStorage.setItem(key(sectionId), JSON.stringify(session)); } catch { /* Keep memory fallback. */ }
   return true;
 }

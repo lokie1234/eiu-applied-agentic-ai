@@ -3,7 +3,7 @@
 import { useLayoutEffect, type RefObject } from 'react';
 import { getRevealSession, saveRevealState, syncRevealTermination, resetLessonRevealState, MIS311_RCA_SECTION_ID, MANAGER_SECTION_ID } from '@/lib/lessonRevealState';
 
-export function useLessonRevealBridge(sectionId: string, frame: RefObject<HTMLIFrameElement | null>) {
+export function useLessonRevealBridge(sectionId: string, frame: RefObject<HTMLIFrameElement | null>, actualAdmin = false) {
   useLayoutEffect(() => {
     if (sectionId === MANAGER_SECTION_ID) {
       // Reuse the existing presentation store; no identity/results or server writes.
@@ -11,13 +11,20 @@ export function useLessonRevealBridge(sectionId: string, frame: RefObject<HTMLIF
       let ended = false;
       const receive = (event: MessageEvent) => {
         const target = frame.current, message = event.data;
-        if (ended || !target || event.source !== target.contentWindow || !message ||
-            message.type !== 'eiu-orientation-load' || message.requestId !== target.dataset.requestId ||
-            message.requestId !== `${sectionId}:3`) return;
-        const session = getRevealSession(sectionId), play = session.state.orientationPlayed !== true;
-        // Claim at first display so interrupted or recreated slides never replay.
-        saveRevealState(sectionId, session.epoch, { ...session.state, orientationPlayed: true });
-        target.contentWindow?.postMessage({ type: 'eiu-orientation-state', requestId: message.requestId, play }, '*');
+        if (ended || !target || event.source !== target.contentWindow || !message || message.requestId !== target.dataset.requestId) return;
+        const session = getRevealSession(sectionId);
+        if (message.type === 'eiu-orientation-load' && message.requestId === `${sectionId}:2`) {
+          const play = session.state.orientationPlayed !== true;
+          // Claim at first display so interrupted or recreated slides never replay.
+          saveRevealState(sectionId, session.epoch, { ...session.state, orientationPlayed: true });
+          target.contentWindow?.postMessage({ type: 'eiu-orientation-state', requestId: message.requestId, play }, '*');
+        } else if (message.type === 'eiu-lifecycle-load' && message.requestId === `${sectionId}:6`) {
+          const play = session.state.lifecyclePlayed !== true;
+          saveRevealState(sectionId, session.epoch, { ...session.state, lifecyclePlayed: true });
+          target.contentWindow?.postMessage({ type: 'eiu-lifecycle-state', requestId: message.requestId, play, classified: actualAdmin && session.state.lifecycleClassified === true, canClassify: actualAdmin }, '*');
+        } else if (message.type === 'eiu-lifecycle-classify' && message.requestId === `${sectionId}:6` && actualAdmin && typeof message.classified === 'boolean') {
+          saveRevealState(sectionId, session.epoch, { ...session.state, lifecycleClassified: message.classified });
+        }
       };
       const terminate = (event: Event) => {
         if ((event as CustomEvent<{ sectionId?: string }>).detail?.sectionId !== sectionId) return;
@@ -65,5 +72,5 @@ export function useLessonRevealBridge(sectionId: string, frame: RefObject<HTMLIF
     window.addEventListener('message', receive);
     window.addEventListener('eiu-section-terminated', terminate);
     return () => { controller.abort(); window.removeEventListener('message', receive); window.removeEventListener('eiu-section-terminated', terminate); };
-  }, [sectionId, frame]);
+  }, [sectionId, frame, actualAdmin]);
 }

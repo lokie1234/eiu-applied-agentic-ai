@@ -1,0 +1,62 @@
+import {useEffect,useRef,useState,type ReactNode} from 'react';
+import styles from './style-picker.module.css';
+import prompts from './style-prompts.json';
+
+const looks=[
+ {id:'bright',name:'Bright 3D',file:'bright-3d.md',href:'/downloads/manager-ui/bright-3d.md',description:'Tươi sáng, có chiều sâu. Thẻ nổi, button nhấn xuống; phản hồi click rõ ràng.',tags:'Sáng · 3D nhẹ · Tương tác'},
+ {id:'dark',name:'Dark Elegant',file:'dark-elegant.md',href:'/downloads/manager-ui/dark-elegant.md',description:'Tối giản, sang trọng. Nền tối, chữ dễ đọc và thao tác thân thiện.',tags:'Tối · Tinh gọn · Dễ dùng'},
+ {id:'glass',name:'Color Glass',file:'color-glass.md',href:'/downloads/manager-ui/color-glass.md',description:'Kính trong trên nền đa sắc. Blur vừa đủ, giữ form và dữ liệu dễ nhìn.',tags:'Trong suốt · Đa sắc · Nhẹ'},
+];
+const dashboards=[
+ {id:'dimensional',name:'3D nổi khối',file:'charts-3d.md',href:'/downloads/manager-ui/charts-3d.md',description:'Toàn bộ chart có chiều sâu nhẹ. Palette trẻ: xanh tím, mint, cam và hồng tươi.',tags:'Màu trẻ · Nổi khối · Đồng bộ mọi chart'},
+ {id:'interactive',name:'Động tương tác',file:'charts-interactive.md',href:'/downloads/manager-ui/charts-interactive.md',description:'Toàn bộ chart có chuyển động và phản hồi rõ. Palette phổ thông: xanh, cam, tím.',tags:'Màu phổ thông · Chuyển động · Tương tác'},
+ {id:'professional',name:'Tĩnh tối giản',file:'charts-professional.md',href:'/downloads/manager-ui/charts-professional.md',description:'Toàn bộ chart gọn, tĩnh, dễ đọc. Palette chuyên nghiệp: navy, thép và teal trầm.',tags:'Professional · Tĩnh · Ít màu, rõ thông tin'},
+];
+const rememberedOpen={interface:false,dashboard:false};
+function prompt(file:string,mode:string){return `${(mode==='dashboard'?prompts.dashboard:prompts.interface).replace('{{file}}',file)}\n${prompts.contract}`;}
+
+function ChartPreview({kind}:{kind:string}){
+ return <div className={`${styles.chartPreview} ${styles[kind]}`} aria-hidden="true" data-chart-preview={kind}><svg viewBox="0 0 146 80">
+  <path d="M10 42h67M10 25h67M10 72h67" className={styles.chartGrid}/>
+  <g className={styles.chartMarks}><rect x="14" y="28" width="11" height="14" rx="2" className={styles.fillA}/><rect x="32" y="13" width="11" height="29" rx="2" className={styles.fillB}/><rect x="50" y="21" width="11" height="21" rx="2" className={styles.fillC}/>
+   <circle cx="111" cy="29" r="17" fill="none" className={styles.chartTrack} strokeWidth="9"/><g fill="none" strokeWidth="9" transform="rotate(-90 111 29)"><circle cx="111" cy="29" r="17" className={styles.strokeA} strokeDasharray="52 107"/><circle cx="111" cy="29" r="17" className={styles.strokeB} strokeDasharray="30 107" strokeDashoffset="-54"/><circle cx="111" cy="29" r="17" className={styles.strokeC} strokeDasharray="19 107" strokeDashoffset="-86"/></g>
+  </g>
+  <path d="m12 67 14-8 15 3 14-11 19 5" className={styles.trendLine}/>
+  {kind==='interactive'&&<><path d="m12 67 14-8 15 3 14-11 19 5" className={styles.motionSignal} data-chart-motion/><circle cx="55" cy="51" r="3" className={styles.fillA}/></>}
+  <g className={styles.chartLegend}><rect x="92" y="55" width="5" height="5" rx="1" className={styles.fillA}/><rect x="92" y="66" width="5" height="5" rx="1" className={styles.fillB}/><path d="M102 57h25m-25 11h19"/></g>
+ </svg></div>;
+}
+
+export default function StylePicker({children,mode='interface'}:{children:ReactNode,mode?:'interface'|'dashboard'}){
+ const[open,setOpenState]=useState(rememberedOpen[mode]),[status,setStatus]=useState(''),[manual,setManual]=useState(''),[copied,setCopied]=useState('');
+ const choices=mode==='dashboard'?dashboards:looks,title=mode==='dashboard'?'Thiết kế biểu đồ dashboard':'Chọn phong cách giao diện',titleId=`${mode}-style-picker-title`;
+ const trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null),manualRef=useRef<HTMLTextAreaElement>(null),active=useRef(false),copySequence=useRef(0);
+ // Presentation state survives local root eviction; no learner/result store is created.
+ function setOpen(value:boolean){rememberedOpen[mode]=value;setOpenState(value);setStatus('');setManual('');setCopied('');copySequence.current++;}
+ useEffect(()=>{active.current=true;return()=>{active.current=false;};},[]);
+ useEffect(()=>{if(!open)return;const button=trigger.current,root=button?.closest('[data-manager-improve]'),background=root?[...root.querySelectorAll<HTMLElement>('[data-improve-card],:scope>header')]:[];background.forEach(el=>{el.inert=true;});close.current?.focus();return()=>{background.forEach(el=>{el.inert=false;});if(button?.isConnected)button.focus();};},[open]);
+ useEffect(()=>{if(manual){manualRef.current?.focus();manualRef.current?.select();}},[manual]);
+ async function copy(file:string){
+  const sequence=++copySequence.current,text=prompt(file,mode);let success=false;setCopied('');setStatus('');setManual('');
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);success=true;}}catch{/* Opaque frames use the selection fallback. */}
+  if(!success){const previous=document.activeElement as HTMLElement|null,field=document.createElement('textarea');field.value=text;field.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';document.body.append(field);field.focus();field.select();try{success=document.execCommand('copy');}catch{/* Manual copy remains available below. */}field.remove();previous?.focus();}
+  if(!active.current||sequence!==copySequence.current)return;if(success)setCopied(file);setStatus(success?'':'Chọn prompt bên dưới rồi nhấn Ctrl+C / ⌘C.');setManual(success?'':text);
+ }
+ return <>
+  <button ref={trigger} type="button" className={styles.trigger} data-improve-card data-style-trigger={mode} data-interactive="true" aria-haspopup="dialog" aria-expanded={open} onClick={event=>{event.stopPropagation();setOpen(true);}}>{children}</button>
+  {open&&<div className={styles.backdrop} data-style-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.currentTarget===event.target)setOpen(false);}}>
+   <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby={titleId} data-style-dialog={mode} onKeyDown={event=>{
+    event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false);}if(event.key==='Tab'){const nodes=[...event.currentTarget.querySelectorAll<HTMLElement>('button,a[href],textarea')],first=nodes[0],last=nodes.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}
+   }}>
+    <header><h2 id={titleId}>{title}</h2></header>
+    <button ref={close} type="button" className={styles.close} aria-label={mode==='dashboard'?'Đóng phong cách dashboard':'Đóng phong cách giao diện'} onClick={()=>setOpen(false)}>×</button>
+    <div className={styles.list}>{choices.map(look=><article key={look.id} className={styles.row} data-style={look.id}>
+     {mode==='dashboard'?<ChartPreview kind={look.id}/>:<div className={`${styles.preview} ${styles[look.id]}`} aria-hidden="true"><div className={styles.miniBar}><i/><i/><i/></div><div className={styles.miniContent}><b/><div><i/><i/></div><span/></div></div>}
+     <div className={styles.description}><h3>{look.name}</h3><p>{look.description}</p><span>{look.tags}</span></div>
+     <div className={styles.actions}><code>{look.file}</code><a href={look.href} download={look.file} data-style-download>Tải file .md</a><button type="button" onClick={()=>{void copy(look.file);}} data-style-copy data-copied={copied===look.file} aria-live="polite">{copied===look.file?<><span className={styles.copiedCheck} data-copy-check aria-hidden="true">✓</span>Đã sao chép</>:'Sao chép prompt'}</button></div>
+    </article>)}</div>
+    {(status||manual)&&<footer><p role="status">{status}</p>{manual&&<textarea ref={manualRef} readOnly value={manual} aria-label="Prompt để sao chép thủ công"/>}</footer>}
+   </section>
+  </div>}
+ </>;
+}

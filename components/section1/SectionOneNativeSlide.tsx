@@ -14,6 +14,9 @@ type Props = {
   scale: number;
   isFinalState?: boolean;
   courseTitle?: string;
+  labStartAtDrive?: boolean;
+  roleTitle?: string;
+  fileStructureTitle?: ReactNode;
 };
 
 type Card = {
@@ -404,7 +407,7 @@ function RevealAnswerGrid({ items, revealed, onReveal }: { items: { title: strin
   );
 }
 
-function NativeSlides({ page, isFinalState = false, courseTitle = "Applied Agentic AI" }: { page: number; isFinalState?: boolean; courseTitle?: string }) {
+function NativeSlides({ page, isFinalState = false, courseTitle = "Applied Agentic AI", labStartAtDrive = false, roleTitle, fileStructureTitle }: { page: number; isFinalState?: boolean; courseTitle?: string; labStartAtDrive?: boolean; roleTitle?: string; fileStructureTitle?: ReactNode }) {
   const [selectedIdea, setSelectedIdea] = useState<string | null>(null);
   const [selectedArchitecture, setSelectedArchitecture] = useState<ArchitectureKey>("Frontend");
   const [restaurantRevealed, setRestaurantRevealed] = useState<boolean[]>(() => {
@@ -671,7 +674,7 @@ function NativeSlides({ page, isFinalState = false, courseTitle = "Applied Agent
         );
       case 15:
         return (
-          <Shell title="Bước 2 - Google Drive" eyebrow="CHUẨN BỊ THƯ MỤC LÀM VIỆC" className={styles.realisticAppSlide}>
+          <Shell title={`Bước ${labStartAtDrive ? 1 : 2} - Google Drive`} eyebrow="CHUẨN BỊ THƯ MỤC LÀM VIỆC" className={styles.realisticAppSlide}>
             <div className={`${styles.setupLayout} ${styles.driveExampleLayout}`}>
               <MockWindow title="Google Drive" icon={<AppIcon app="drive" label="Google Drive" />}>
                 <div className={styles.driveWorkspace}>
@@ -703,7 +706,7 @@ function NativeSlides({ page, isFinalState = false, courseTitle = "Applied Agent
         );
       case 16:
         return (
-          <Shell title="Bước 3 - Google Sheets" eyebrow="TẠO DATABASE" className={styles.realisticAppSlide}>
+          <Shell title={`Bước ${labStartAtDrive ? 2 : 3} - Google Sheets`} eyebrow="TẠO DATABASE" className={styles.realisticAppSlide}>
             <div className={`${styles.threeStepMock} ${styles.sheetsExampleFlow}`}>
               <MockWindow title="Applied Agentic AI" icon={<AppIcon app="drive" label="Google Drive" />}>
                 <div className={styles.driveMiniToolbar}><b>＋ New</b><span>▦</span><span>☷</span></div>
@@ -725,7 +728,7 @@ function NativeSlides({ page, isFinalState = false, courseTitle = "Applied Agent
         );
       case 17:
         return (
-          <Shell title="Gemini sẽ làm gì?" eyebrow="AI COPILOT">
+          <Shell title={roleTitle ?? "Gemini sẽ làm gì?"} eyebrow="AI COPILOT">
             <div className={styles.geminiRole}>
               <Checklist items={["Thiết kế giao diện", "Viết Business Logic", "Hướng dẫn triển khai"]} />
               <div className={styles.youOnly}><span>Bạn chỉ cần</span><strong>mô tả yêu cầu</strong></div>
@@ -796,7 +799,7 @@ function NativeSlides({ page, isFinalState = false, courseTitle = "Applied Agent
         );
       case 26:
         return (
-          <Shell title="Tạo các file theo đúng hướng dẫn của Gemini" eyebrow="FILE STRUCTURE" className={styles.fileStructureSlide}>
+          <Shell title={fileStructureTitle ?? "Tạo các file theo đúng hướng dẫn của Gemini"} eyebrow="FILE STRUCTURE" className={styles.fileStructureSlide}>
             <div className={styles.fileStructureBody}>
               <div className={styles.filesLayoutInner}>
                 <div className={styles.fileList}>
@@ -954,10 +957,10 @@ function NativeSlides({ page, isFinalState = false, courseTitle = "Applied Agent
   );
 }
 
-export default function SectionOneNativeSlide({ page, scale, isFinalState = false, courseTitle }: Props) {
+export default function SectionOneNativeSlide({ page, scale, isFinalState = false, courseTitle, labStartAtDrive, roleTitle, fileStructureTitle }: Props) {
   return (
     <div data-section-one-canvas="true" className={styles.scaledCanvas} style={{ transform: `scale(${scale})` }}>
-      <NativeSlides page={page} isFinalState={isFinalState} courseTitle={courseTitle} />
+      <NativeSlides page={page} isFinalState={isFinalState} courseTitle={courseTitle} labStartAtDrive={labStartAtDrive} roleTitle={roleTitle} fileStructureTitle={fileStructureTitle} />
     </div>
   );
 }

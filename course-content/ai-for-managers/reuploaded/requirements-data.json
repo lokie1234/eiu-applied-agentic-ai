@@ -1,0 +1,406 @@
+{
+  "sources": [
+    "https://developers.google.com/apps-script/guides/web",
+    "https://developers.google.com/apps-script/reference/mail/mail-app",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Password_Storage_Cheat_Sheet.html",
+    "https://cheatsheetseries.owasp.org/cheatsheets/Session_Management_Cheat_Sheet.html"
+  ],
+  "modules": [
+    {
+      "id": "login",
+      "title": "Tài khoản & đăng nhập",
+      "summary": "Admin cấp account name và mật khẩu",
+      "icon": "login",
+      "tabs": [
+        {
+          "label": "Tạo tài khoản User",
+          "groups": [
+            {
+              "title": "Admin nhập thông tin",
+              "items": [
+                "Họ tên, email, account name và phòng ban.",
+                "Sinh mật khẩu tạm; kiểm tra tên tài khoản trùng.",
+                "Chọn gửi email thông báo hoặc bàn giao riêng."
+              ]
+            },
+            {
+              "title": "User đăng nhập",
+              "items": [
+                "Dùng account name và password Admin đã cấp.",
+                "Lần đầu bắt buộc đổi mật khẩu tạm.",
+                "Sau đó mở trang yêu cầu và lịch sử của chính mình."
+              ]
+            },
+            {
+              "title": "Quản lý tài khoản",
+              "items": [
+                "Admin kích hoạt, khóa và reset mật khẩu.",
+                "Khóa hoặc reset thu hồi phiên đăng nhập cũ.",
+                "Không tự đăng ký hoặc tự chọn vai trò Admin."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Bảo vệ đăng nhập",
+          "groups": [
+            {
+              "title": "Mật khẩu",
+              "items": [
+                "Chỉ lưu hash có salt, không lưu mật khẩu rõ.",
+                "Mật khẩu tạm chỉ hiển thị/gửi khi tạo hoặc reset.",
+                "Không trả hash hoặc mật khẩu cũ về giao diện."
+              ]
+            },
+            {
+              "title": "Phiên truy cập",
+              "items": [
+                "Tạo phiên hết hạn; đăng xuất phải thu hồi phiên.",
+                "Giới hạn thử sai, chống đoán tài khoản/mật khẩu.",
+                "Mỗi API kiểm tra phiên, trạng thái và vai trò."
+              ]
+            },
+            {
+              "title": "Dữ liệu riêng",
+              "items": [
+                "User ID lấy từ phiên, không tin ID do client gửi.",
+                "User không đọc/sửa yêu cầu của người khác.",
+                "Chỉ Admin được tạo tài khoản và xử lý yêu cầu."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "permissions",
+      "title": "Admin và User",
+      "summary": "Hai vai trò rõ ràng, không duyệt nhiều cấp",
+      "icon": "shield",
+      "tabs": [
+        {
+          "label": "User",
+          "groups": [
+            {
+              "title": "Được xem",
+              "items": [
+                "Thông tin cá nhân và yêu cầu do mình gửi.",
+                "Trạng thái: chờ, đã duyệt, từ chối hoặc đã rút.",
+                "Lý do quyết định và lịch sử cập nhật yêu cầu."
+              ]
+            },
+            {
+              "title": "Được thao tác",
+              "items": [
+                "Điền và gửi yêu cầu mới.",
+                "Sửa hoặc rút yêu cầu còn Chờ duyệt.",
+                "Đổi mật khẩu và cập nhật thông tin cho phép."
+              ]
+            },
+            {
+              "title": "Giới hạn",
+              "items": [
+                "Không xem tài khoản hoặc yêu cầu của người khác.",
+                "Không sửa yêu cầu đã có quyết định.",
+                "Không duyệt hoặc thay đổi quyền truy cập."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Admin",
+          "groups": [
+            {
+              "title": "Quản lý users",
+              "items": [
+                "Tạo tài khoản, sửa hồ sơ và khóa/mở khóa.",
+                "Reset mật khẩu tạm, tùy chọn gửi email.",
+                "Không xem lại mật khẩu hiện tại của User."
+              ]
+            },
+            {
+              "title": "Quản lý yêu cầu",
+              "items": [
+                "Xem mọi yêu cầu theo bộ lọc và trạng thái.",
+                "Duyệt, không duyệt hoặc điều chỉnh có lý do.",
+                "Áp dụng để User thấy kết quả sau khi tải lại."
+              ]
+            },
+            {
+              "title": "Quản lý vận hành",
+              "items": [
+                "Dashboard chung và nhật ký thao tác.",
+                "Xem kết quả gửi mail thành công hay lỗi.",
+                "Không có cấp Manager, C-suite hay ủy quyền."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "request",
+      "title": "Biểu mẫu & dữ liệu",
+      "summary": "Trường dùng chung, nội dung theo nghiệp vụ",
+      "icon": "form",
+      "tabs": [
+        {
+          "label": "Thông tin yêu cầu",
+          "groups": [
+            {
+              "title": "Tự điền từ tài khoản",
+              "items": [
+                "Mã yêu cầu, user ID và thời điểm tạo.",
+                "Họ tên, email và phòng ban của người đăng nhập.",
+                "Không cho gửi thay một tài khoản khác."
+              ]
+            },
+            {
+              "title": "Người dùng nhập",
+              "items": [
+                "Tiêu đề, nhóm yêu cầu và nội dung chi tiết.",
+                "Ngày bắt đầu, ngày kết thúc và lý do.",
+                "Bắt buộc đủ trường; ngày cuối không trước ngày đầu."
+              ]
+            },
+            {
+              "title": "Hệ thống lưu",
+              "items": [
+                "Trạng thái, ghi chú quyết định và người xử lý.",
+                "Thời gian cập nhật và phiên bản của yêu cầu.",
+                "Lịch sử trước/sau khi Admin điều chỉnh."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Lịch sử cá nhân",
+          "groups": [
+            {
+              "title": "Danh sách của tôi",
+              "items": [
+                "Lọc theo thời gian, trạng thái hoặc nhóm yêu cầu.",
+                "Bấm một dòng để xem đầy đủ thông tin.",
+                "Hiển thị trạng thái và lần cập nhật mới nhất."
+              ]
+            },
+            {
+              "title": "Sửa / rút yêu cầu chờ",
+              "items": [
+                "Chỉ yêu cầu Chờ duyệt mới cho sửa hoặc rút.",
+                "Kiểm tra dữ liệu và phiên bản trước khi lưu thay đổi.",
+                "Lưu lịch sử, không xóa mất yêu cầu đã gửi."
+              ]
+            },
+            {
+              "title": "Sau quyết định",
+              "items": [
+                "Xem đã duyệt hay không duyệt và lý do.",
+                "Xem điều chỉnh của Admin, người sửa, thời điểm.",
+                "Mở lại hoặc tải lại vẫn giữ đúng kết quả."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "approval",
+      "title": "Admin xử lý yêu cầu",
+      "summary": "Duyệt · không duyệt · điều chỉnh · áp dụng",
+      "icon": "flow",
+      "tabs": [
+        {
+          "label": "Duyệt / không duyệt",
+          "groups": [
+            {
+              "title": "Kiểm tra yêu cầu",
+              "items": [
+                "Xem thông tin User và nội dung yêu cầu.",
+                "Lọc theo phòng ban, trạng thái hoặc tên.",
+                "Chỉ quyết định trên phiên bản mới nhất."
+              ]
+            },
+            {
+              "title": "Ra quyết định",
+              "items": [
+                "Duyệt chuyển thành Đã duyệt.",
+                "Không duyệt cần ghi lý do, chuyển thành Từ chối.",
+                "Lưu Admin xử lý và thời điểm quyết định."
+              ]
+            },
+            {
+              "title": "Đồng bộ kết quả",
+              "items": [
+                "Ghi Sheet thành công rồi mới báo thành công.",
+                "Dashboard và danh sách tải dữ liệu mới.",
+                "User thấy kết quả khi mở lại hoặc bấm Làm mới."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Điều chỉnh & áp dụng",
+          "groups": [
+            {
+              "title": "Ô điều chỉnh của Admin",
+              "items": [
+                "Sửa tiêu đề, nhóm, ngày, nội dung hoặc trạng thái.",
+                "Phải nhập lý do thay đổi.",
+                "Xem lại trước khi bấm Áp dụng."
+              ]
+            },
+            {
+              "title": "Lưu có kiểm soát",
+              "items": [
+                "Kiểm tra quyền, dữ liệu và phiên bản tại server.",
+                "Ghi trước/sau vào Audit, tăng phiên bản yêu cầu.",
+                "Không ghi đè thay đổi mới từ một cửa sổ khác."
+              ]
+            },
+            {
+              "title": "User được thấy",
+              "items": [
+                "Thông tin đã áp dụng và trạng thái mới.",
+                "Lý do, người điều chỉnh và thời gian thay đổi.",
+                "Lịch sử vẫn giữ nội dung ban đầu."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "dashboard",
+      "title": "Dashboard & lịch sử",
+      "summary": "User xem riêng; Admin xem toàn bộ",
+      "icon": "chart",
+      "tabs": [
+        {
+          "label": "User",
+          "groups": [
+            {
+              "title": "KPI cá nhân",
+              "items": [
+                "Tổng yêu cầu, Chờ duyệt, Đã duyệt, Từ chối.",
+                "Số yêu cầu đã rút được ghi riêng.",
+                "Chỉ tính trên yêu cầu của người đăng nhập."
+              ]
+            },
+            {
+              "title": "Yêu cầu và lịch sử",
+              "items": [
+                "Các yêu cầu gần đây và yêu cầu đang chờ xử lý.",
+                "Quyết định và ghi chú mới nhất của Admin.",
+                "Xem chi tiết, bộ lọc và nút Làm mới."
+              ]
+            },
+            {
+              "title": "Tính nhất quán",
+              "items": [
+                "Gửi, sửa, rút yêu cầu phải cập nhật lại số liệu.",
+                "Không hardcode con số hoặc dữ liệu giả.",
+                "Có trạng thái tải, dữ liệu trống và lỗi."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Admin",
+          "groups": [
+            {
+              "title": "KPI toàn hệ thống",
+              "items": [
+                "Tổng yêu cầu và số yêu cầu theo từng trạng thái.",
+                "Số User đang hoạt động hoặc bị khóa.",
+                "Bộ lọc phòng ban và khoảng thời gian."
+              ]
+            },
+            {
+              "title": "Biểu đồ tổng quan",
+              "items": [
+                "Phân bố trạng thái và số yêu cầu theo phòng ban.",
+                "Danh sách các yêu cầu chờ cần xử lý.",
+                "Cập nhật sau duyệt, từ chối hoặc điều chỉnh."
+              ]
+            },
+            {
+              "title": "Nhật ký cần xem",
+              "items": [
+                "Ai tạo, xử lý, điều chỉnh hay khóa tài khoản.",
+                "Trạng thái gửi email thông báo tài khoản.",
+                "Không đưa mật khẩu hoặc token vào nhật ký."
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "data",
+      "title": "Email & thiết lập",
+      "summary": "Mail của Admin · dữ liệu dùng thật",
+      "icon": "data",
+      "tabs": [
+        {
+          "label": "Email tạo tài khoản",
+          "groups": [
+            {
+              "title": "Admin chọn gửi",
+              "items": [
+                "Checkbox gửi email khi tạo hoặc reset tài khoản.",
+                "Người nhận là email đã kiểm tra của User.",
+                "Bỏ chọn thì không tự gửi mail."
+              ]
+            },
+            {
+              "title": "Nội dung thư",
+              "items": [
+                "Thông báo tài khoản đã tạo và URL ứng dụng.",
+                "Account name và mật khẩu tạm.",
+                "Hướng dẫn đăng nhập và đổi mật khẩu lần đầu."
+              ]
+            },
+            {
+              "title": "Người gửi và lỗi",
+              "items": [
+                "Gửi từ Google account của Admin chủ triển khai.",
+                "Không giả From bằng tên hoặc reply-to.",
+                "Ghi rõ gửi thành công/thất bại; không tạo User lặp."
+              ]
+            }
+          ]
+        },
+        {
+          "label": "Khởi tạo & triển khai",
+          "groups": [
+            {
+              "title": "Hai file duy nhất",
+              "items": [
+                "code.gs: xử lý và kiểm tra quyền ở server.",
+                "Index.html: HTML, CSS và JavaScript giao diện.",
+                "Kèm hướng dẫn triển khai từng bước."
+              ]
+            },
+            {
+              "title": "Dữ liệu chung riêng tư",
+              "items": [
+                "Tự tạo một spreadsheet thuộc Admin.",
+                "Users, Requests, Sessions, Audit và MailLog.",
+                "Không chia sẻ Sheet gốc cho Users."
+              ]
+            },
+            {
+              "title": "App thật, phạm vi gọn",
+              "items": [
+                "Khởi tạo trống; Admin đầu tiên tạo trong editor.",
+                "Không có mật khẩu mặc định hoặc tài khoản mẫu.",
+                "Có sao lưu; không reset/xóa dữ liệu thật tự động."
+              ]
+            }
+          ]
+        }
+      ]
+    }
+  ]
+}

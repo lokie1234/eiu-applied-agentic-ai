@@ -1,0 +1,42 @@
+import {useEffect,useRef,useState} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import data from './prompt-data.json';
+import {buildIdeaPrompt} from './apply-prompt.mjs';
+import styles from './apply-idea.module.css';
+
+const memory=new Map<string,string>();
+export default function ApplyIdea(){
+ const [open,setOpen]=useState(memory.get('open')==='true'),[purpose,setPurpose]=useState(memory.get('purpose')||''),[copied,setCopied]=useState(false),[manual,setManual]=useState(false),[busy,setBusy]=useState(false);
+ const trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null),dialog=useRef<HTMLElement>(null),field=useRef<HTMLTextAreaElement>(null),sequence=useRef(0),alive=useRef(false);
+ const fullPrompt=buildIdeaPrompt(data,purpose);
+ function show(value:boolean){memory.set('open',String(value));setOpen(value);setCopied(false);setManual(false);setBusy(false);sequence.current++;}
+ function changePurpose(value:string){memory.set('purpose',value);setPurpose(value);setCopied(false);setManual(false);setBusy(false);sequence.current++;}
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+ useEffect(()=>{if(!open)return;close.current?.focus();const button=trigger.current;return()=>{if(button?.isConnected)button.focus();};},[open]);
+ useEffect(()=>{if(manual){field.current?.focus();field.current?.select();}},[manual]);
+ async function copy(){if(!fullPrompt)return;const current=++sequence.current;setBusy(true);setCopied(false);setManual(false);let success=false;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(fullPrompt);success=true;}}catch{/* Opaque-frame fallback below. */}
+  if(!success){const previous=document.activeElement as HTMLElement|null,area=document.createElement('textarea');area.value=fullPrompt;area.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';document.body.append(area);area.focus();area.select();try{success=document.execCommand('copy');}catch{/* Manual copying remains available. */}area.remove();previous?.focus();}
+  if(!alive.current||current!==sequence.current)return;setBusy(false);setCopied(success);setManual(!success);
+ }
+ return <section className={`${frame.root} ${styles.root}`} data-manager-apply-idea data-preserve-original="true">
+  <div className={styles.base} inert={open}>
+   <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+   <header className={frame.heading}><h1>Tự áp dụng với ý tưởng của bạn</h1></header>
+   <div className={styles.flow}>
+    <article data-apply-card><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M10 22c0-5-5-6-5-12a11 11 0 0 1 22 0c0 6-5 7-5 12z M10 26h12M13 30h6M16 4v9m-4-4 4 4 4-4"/></svg><h2>Ý tưởng của bạn</h2></article>
+    <span className={styles.arrow} aria-hidden="true">→</span>
+    <article data-apply-card><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M5 3h22v25H5z M10 9h12M10 15h12M10 21h7"/></svg><h2>Prompt theo ý tưởng</h2><button ref={trigger} type="button" className={styles.suggest} data-apply-suggestion aria-haspopup="dialog" aria-expanded={open} data-interactive="true" onClick={event=>{event.stopPropagation();show(true);}}>Gợi ý Prompt</button></article>
+    <span className={styles.arrow} aria-hidden="true">→</span>
+    <article data-apply-card><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M3 5h26v23H3z M3 11h26M7 8h1m3 0h1M11 16l-4 4 4 4m10-8 4 4-4 4m-3-9-4 10"/></svg><h2>Tạo app & triển khai</h2></article>
+   </div>
+   <div className={styles.footer}><strong>Sẵn sàng chia sẻ</strong><span>Hoàn thiện web app, lấy URL <code>/exec</code> và chia sẻ ở slide tiếp theo.</span></div>
+  </div>
+  {open&&<div className={styles.backdrop} data-apply-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)show(false);}}><section ref={dialog} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="apply-prompt-title" data-apply-dialog onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();show(false);}if(event.key==='Tab'){const controls=[...event.currentTarget.querySelectorAll<HTMLElement>('button:not(:disabled),textarea')].filter(el=>el.tabIndex>=0),first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}}}>
+   <button ref={close} className={styles.close} type="button" aria-label="Đóng gợi ý Prompt" onClick={()=>show(false)}>×</button><h2 id="apply-prompt-title">Prompt cho ý tưởng của bạn</h2>
+   {manual?<textarea ref={field} className={styles.manual} data-apply-manual readOnly value={fullPrompt} aria-label="Toàn bộ prompt để sao chép thủ công"/>:<div className={styles.parts} data-apply-parts>{data.sections.map(item=><span key={item.id}>{item.label}</span>)}</div>}
+   <label className={styles.purpose}><span>Mục đích sử dụng / Ý tưởng của bạn</span><textarea value={purpose} maxLength={2000} data-apply-purpose placeholder="Mô tả ứng dụng bạn muốn tạo, người sử dụng và việc cần giải quyết…" onChange={event=>changePurpose(event.target.value)}/></label>
+   <footer>{manual&&<span role="status">Nhấn Ctrl+C / ⌘C để sao chép.</span>}<button type="button" className={styles.copy} data-apply-copy data-copied={copied} disabled={busy||!fullPrompt} onClick={()=>void copy()}>{copied?'✓ Đã sao chép':'Sao chép toàn bộ prompt'}</button></footer>
+  </section></div>}
+ </section>;
+}

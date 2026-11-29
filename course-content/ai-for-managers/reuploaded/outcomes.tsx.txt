@@ -1,0 +1,41 @@
+import {Fragment,useEffect,useRef,useState} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import styles from './outcomes.module.css';
+import Orientation from './orientation.tsx.txt';
+
+const outcomes = [
+  'Hiểu được quy trình tạo web app thông qua Google Apps Script',
+  'Hiểu được cách áp dụng GenAI',
+  'Tạo ra sản phẩm thật để phục vụ cho công việc',
+];
+
+export default function Outcomes(){
+  const [open,setOpen]=useState(false);
+  const trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null);
+  useEffect(()=>{
+    if(!open)return;
+    const opener=trigger.current;close.current?.focus();
+    return()=>{if(opener?.isConnected)opener.focus();};
+  },[open]);
+  return <section className={frame.root} data-manager-outcomes>
+    <div inert={open} aria-hidden={open}>
+    <div className={frame.ambient} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+    <header className={`${frame.heading} ${styles.heading}`}><span><i/>KẾT QUẢ ĐẦU RA</span><h1>Sau khóa học bạn sẽ làm được</h1></header>
+    <div className={styles.list}>{outcomes.map((text,index)=><Fragment key={text}>
+      {index>0&&<div className={styles.connector} aria-hidden="true">↓</div>}
+      <article className={`${styles.card} ${index===2?styles.highlight:''}`} data-outcome-card>
+        <span className={styles.number}>{String(index+1).padStart(2,'0')}</span>
+        <strong>{text}</strong>
+        {index===2?<span className={styles.badge}>MỤC TIÊU CỐT LÕI</span>:<span className={styles.check} aria-hidden="true">✓</span>}
+      </article>
+    </Fragment>)}</div>
+    <button ref={trigger} type="button" className={styles.noteTrigger} data-note-trigger data-interactive="true" aria-haspopup="dialog" aria-expanded={open} onClick={event=>{event.stopPropagation();setOpen(true);}}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="m10 4-8 14a2 2 0 0 0 2 3h16a2 2 0 0 0 2-3L14 4a2.3 2.3 0 0 0-4 0Z"/><path d="M12 9v5m0 3v.1"/></svg>Lưu ý!</button>
+    </div>
+    {open&&<div className={styles.noteBackdrop} data-note-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>
+      <section className={styles.noteDialog} role="dialog" aria-modal="true" aria-labelledby="manager-note-title" data-orientation-dialog onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false);}if(event.key==='Tab'){event.preventDefault();close.current?.focus();}}}>
+        <button ref={close} type="button" className={styles.noteClose} aria-label="Đóng lưu ý" onClick={()=>setOpen(false)}>×</button>
+        <Orientation embedded headingId="manager-note-title"/>
+      </section>
+    </div>}
+  </section>;
+}

@@ -1,0 +1,53 @@
+import {useEffect,useLayoutEffect,useRef,useState,type ReactNode} from 'react';
+import {createPortal} from 'react-dom';
+import native from '../../../components/section1/SectionOneNativeSlide.module.css';
+import styles from './file-help.module.css';
+
+type Kind='gs'|'html';
+// Local teaching illustration only: no accounts, submissions or backend writes.
+let savedKind:Kind|null=null,savedPhase=0;
+
+export default function FileHelp({children}:{children:ReactNode}){
+  const content=useRef<HTMLDivElement>(null),dialog=useRef<HTMLElement>(null),closeButton=useRef<HTMLButtonElement>(null);
+  const triggers=useRef<(HTMLButtonElement|null)[]>([]),opener=useRef<HTMLButtonElement|null>(null);
+  const [cards,setCards]=useState<HTMLElement[]>([]),[kind,setKind]=useState<Kind|null>(savedKind),[phase,setPhase]=useState(savedPhase);
+  useLayoutEffect(()=>{const list=content.current?.getElementsByClassName(native.fileList)[0];setCards(list?Array.from(list.children).slice(0,2) as HTMLElement[]:[]);},[]);
+  function setStep(step:number){savedPhase=step;setPhase(step);}
+  function open(value:Kind,button:HTMLButtonElement){opener.current=button;savedKind=value;setStep(0);setKind(value);}
+  function dismiss(){savedKind=null;setKind(null);}
+  useEffect(()=>{if(!kind)return;const button=opener.current??triggers.current[kind==='gs'?0:1];closeButton.current?.focus();return()=>{if(button?.isConnected)button.focus();};},[kind]);
+  useEffect(()=>{
+    if(!kind)return;
+    const media=matchMedia('(prefers-reduced-motion:reduce)');let timer:ReturnType<typeof setTimeout>|undefined;
+    function schedule(){clearTimeout(timer);if(media.matches){if(phase!==3)setStep(3);return;}timer=setTimeout(()=>setStep((phase+1)%4),[1600,1800,2000,3400][phase]);}
+    schedule();media.addEventListener('change',schedule);return()=>{clearTimeout(timer);media.removeEventListener('change',schedule);};
+  },[kind,phase]);
+  return <>
+    <div ref={content} inert={kind!==null} aria-hidden={kind!==null} data-file-help-content>{children}</div>
+    {cards.map((card,index)=>createPortal(<button key={index} ref={el=>{triggers.current[index]=el;}} type="button" className={styles.helpButton} data-file-help={index===0?'gs':'html'} data-interactive="true" aria-label={index===0?'Ví dụ chỉ có Code.gs':'Ví dụ chỉ có Index.html'} aria-haspopup="dialog" aria-expanded={kind===(index===0?'gs':'html')} onClick={event=>{event.stopPropagation();open(index===0?'gs':'html',event.currentTarget);}}>?</button>,card,String(index)))}
+    {kind&&<div className={styles.backdrop} data-file-help-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)dismiss();}}>
+      <section ref={dialog} className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="file-example-title" data-file-example={kind} data-example-phase={phase} onKeyDown={event=>{
+        event.stopPropagation();if(event.key==='Escape'){event.preventDefault();dismiss();}if(event.key==='Tab'){event.preventDefault();closeButton.current?.focus();}
+      }}>
+        <header className={styles.heading}><h2 id="file-example-title">Chỉ có {kind==='gs'?'Code.gs':'Index.html'} thì sao?</h2><button ref={closeButton} type="button" className={styles.close} aria-label="Đóng ví dụ" onClick={dismiss}>×</button></header>
+          <div className={styles.browser} data-example-browser>
+            <div className={styles.chrome}><span aria-hidden="true">● ● ●</span><span>web-app.example</span></div>
+            {kind==='gs'?<div className={styles.serverBrowser} key={`gs-${phase}`}>
+              {phase<2?<><div className={styles.loader}/><h3>{phase===0?'Đang mở trang…':'Đang tải…'}</h3></>:<><div className={styles.errorSymbol}>!</div><h3>Không thể mở trang</h3></>}
+            </div>:<div className={styles.app} key={`html-${phase}`}>
+              <div className={styles.appTitle}><strong>Ứng dụng nội bộ</strong><span>Yêu cầu</span></div>
+              <div className={styles.appBody}>
+                <div className={styles.formMock} aria-label="Biểu mẫu yêu cầu"><h3>Tạo yêu cầu</h3>
+                  <div className={styles.fieldGroup}><span>Tiêu đề</span><div className={styles.fakeField} data-example-field>{phase===0||phase===3?<span className={styles.placeholder}>Nhập tiêu đề…</span>:<span className={styles.typed}>Yêu cầu hỗ trợ nội bộ</span>}</div></div>
+                  <div className={styles.fieldGroup}><span>Nội dung</span><div className={`${styles.fakeField} ${styles.description}`}>{phase===0||phase===3?<span className={styles.placeholder}>Nhập nội dung…</span>:<span className={styles.typed}>Cần hỗ trợ xử lý công việc.</span>}</div></div>
+                  <div className={styles.fakeSubmit} data-pressed={phase===2}>{phase===2?'Đang gửi…':'Gửi yêu cầu'}</div>{phase===2&&<span className={styles.cursor} aria-hidden="true">↖</span>}
+                  {phase>=2&&<div className={styles.failed} data-example-error role="status">{phase===2?'Không gửi được: chưa có xử lý phía máy chủ.':'Trang đã tải lại · yêu cầu chưa được lưu.'}</div>}
+                </div>
+                <div className={styles.history}><h3>Yêu cầu gần đây</h3><div className={styles.empty}>—</div><span>Chưa có yêu cầu</span><strong data-example-saved>0 yêu cầu</strong></div>
+              </div>
+            </div>}
+          </div>
+      </section>
+    </div>}
+  </>;
+}

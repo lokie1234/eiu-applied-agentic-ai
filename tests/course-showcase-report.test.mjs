@@ -25,7 +25,7 @@ function database(tables) {
       insert(row) { inserted={...row,id:77,created_at:"2026-10-21T06:00:00Z"};(tables[table] ||= []).push(inserted);return q; },
       single:async()=>({data:inserted}),range:async()=>({data:(tables[table]||[]).filter(row=>filters.every(f=>f(row)))}),
       maybeSingle:async()=>{const data=(tables[table]||[]).filter(row=>filters.every(f=>f(row))).at(-1)||null;if(deleting)tables[table]=(tables[table]||[]).filter(row=>!filters.every(f=>f(row)));return{data};},
-      then(resolve,reject) { return Promise.resolve({data:(tables[table]||[]).filter(row=>filters.every(f=>f(row)))}).then(resolve,reject); },
+      then(resolve,reject) { const data=(tables[table]||[]).filter(row=>filters.every(f=>f(row)));if(deleting)tables[table]=(tables[table]||[]).filter(row=>!filters.every(f=>f(row)));return Promise.resolve({data,count:data.length}).then(resolve,reject); },
     };return q;
   } };
 }
@@ -166,4 +166,19 @@ test('permanent idea deletion removes the Supabase-owned result from the next wo
  assert.ok((await values()).includes('Remove from report'));const admin=access();admin.isAdmin=true;
  const api=endpoint(tables,admin,undefined,'ideas');const result=await api.DELETE(new Request('http://localhost/api/sections/s-web/ideas',{method:'DELETE',headers:{origin:'http://localhost'},body:JSON.stringify({id:'2'})}),context('s-web'));assert.equal(result.status,200);
  const after=await values();assert.ok(after.includes('Alice'));assert.ok(!after.includes('Remove from report'));assert.deepEqual(tables.access_audit_logs.map(row=>row.id),[1,3]);
+});
+
+test('clearing scoped ideas removes every selected revision from the workbook and retains login and foreign results',async()=>{
+ const scope={courseId:'c-web',sectionId:'s-web',section:'section1',submissionStorage:'audit'};
+ const tables={courses,course_sections:sections,access_audit_logs:[
+  {id:1,action:'PASSCODE_LOGIN',created_at:'2026-11-22T01:00:00Z',details:{...identity,scopes:[scope]}},
+  ...[2,3].map(id=>({id,course_id:'c-web',action:'IDEA_SUBMITTED',created_at:'2026-11-22T02:00:00Z',details:{...identity,...scope,idea:`Revision ${id}`}})),
+  {id:4,course_id:'c-ai',action:'IDEA_SUBMITTED',created_at:'2026-11-22T03:00:00Z',details:{...identity,...scope,courseId:'c-ai',sectionId:'s-ai',idea:'Foreign idea'}},
+ ]};
+ const admin=access();admin.isAdmin=true;const api=endpoint(tables,admin,undefined,'ideas');
+ const result=await api.DELETE(new Request('http://localhost/api/sections/s-web/ideas',{method:'DELETE',headers:{origin:'http://localhost'},body:JSON.stringify({all:true})}),context('s-web'));
+ assert.equal(result.status,200);assert.equal(result.data.deletedCount,2);assert.deepEqual(tables.access_audit_logs.map(row=>row.id),[1,4]);
+ const report=load('app/api/admin/report/route.ts',{exceljs:{default:ExcelJS},'@/lib/currentRole':{currentRole:async()=> 'admin'},'@/lib/supabase/server':{getSupabaseAdmin:()=>database(tables)}});
+ const response=await report.GET(new Request('http://localhost/api/admin/report?courseId=c-web&sectionId=s-web'));const book=new ExcelJS.Workbook();await book.xlsx.load(Buffer.from(await response.arrayBuffer()));assert.equal(book.worksheets.length,2);
+ const stats=book.getWorksheet('Th\u1ed1ng k\u00ea');assert.equal(stats.rowCount,6);const values=stats.getRow(6).values;assert.ok(values.includes('Alice'));assert.ok(!values.includes('Revision 2'));assert.ok(!values.includes('Revision 3'));assert.ok(!values.includes('Foreign idea'));
 });

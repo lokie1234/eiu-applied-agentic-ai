@@ -1,0 +1,41 @@
+import {useEffect,useRef,useState} from 'react';
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import styles from './lab-end.module.css';
+
+const outputs=[
+ {title:'Google Sheets Database',text:'Lưu tài khoản, yêu cầu, phiên đăng nhập và lịch sử xử lý.',path:'M4 6c0-4 24-4 24 0s-24 4-24 0Z M4 6v20c0 4 24 4 24 0V6 M4 15c0 4 24 4 24 0'},
+ {title:'Dashboard',text:'KPI, biểu đồ và bộ lọc từ dữ liệu của ứng dụng.',path:'M4 4h24v24H4z M4 11h24M11 11v17M16 23v-6m6 6v-9'},
+ {title:'URL chia sẻ',text:'Truy cập web app đã deploy, đăng nhập và thao tác theo quyền.',path:'M13 10l5-5a7 7 0 0 1 10 10l-5 5M19 22l-5 5A7 7 0 0 1 4 17l5-5M11 21l10-10'},
+ {title:'Source Code',text:'code.gs xử lý nghiệp vụ; Index.html chứa giao diện.',path:'m11 7-8 9 8 9m10-18 8 9-8 9M18 4l-4 24'},
+];
+const steps=[
+ ['Mô tả nhu cầu','Chọn chủ đề, người dùng và kết quả cần đạt.'],
+ ['Soạn prompt','Rõ chức năng, dữ liệu, quyền Admin / User.'],
+ ['GenAI tạo mã','Nhận đủ code.gs và Index.html.'],
+ ['Đưa vào GAS','Dán đúng file, lưu và chạy setup().'],
+ ['Triển khai','Deploy Web app, cấp quyền và lấy URL.'],
+ ['Kiểm thử','Đăng nhập, gửi yêu cầu, duyệt và đối chiếu Sheet.'],
+ ['Cải thiện','Gửi lỗi hoặc yêu cầu mới cho genAI.'],
+ ['Cập nhật bản chạy','Lưu mã mới, deploy lại và kiểm tra URL.'],
+];
+type Selection='app'|'process'|null;
+// Local presentation state survives offline player root eviction.
+const remembered=new Map<string,Selection>();
+export default function LabEnd(){
+ const [active,setActive]=useState<Selection>(remembered.get('active')??null),close=useRef<HTMLButtonElement>(null),opener=useRef<HTMLButtonElement|null>(null);
+ function select(value:Selection){remembered.set('active',value);setActive(value);}
+ useEffect(()=>{if(!active)return;close.current?.focus();const button=opener.current;return()=>{if(button?.isConnected)button.focus();};},[active]);
+ return <section className={`${frame.root} ${styles.root}`} data-manager-lab-end data-preserve-original="true">
+  <div inert={active!==null} className={styles.base}>
+   <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+   <header className={frame.heading}><h1>Kết thúc Lab</h1></header>
+   <div className={styles.cards}>{(['app','process'] as const).map(kind=><button key={kind} type="button" className={styles.card} data-lab-end-trigger={kind} data-interactive="true" aria-haspopup="dialog" aria-expanded={active===kind} onClick={event=>{event.stopPropagation();opener.current=event.currentTarget;select(kind);}}><span className={styles.icon} aria-hidden="true"><svg viewBox="0 0 32 32"><path d={kind==='app'?'M3 5h26v22H3z M3 11h26M7 8h1m3 0h1 M8 17h6v6H8z M18 17h6m-6 5h6':'M3 4h10v9H3z M19 19h10v9H19z M13 8h11v11M8 13v11h11'}/></svg></span><h2>{kind==='app'?'Business Web App Demo':<>Quy trình phát triển<br/>ứng dụng bằng genAI</>}</h2><p>{kind==='app'?'Một ứng dụng, đủ các thành phần cốt lõi.':'Từ nhu cầu đến bản chạy và cải tiến thực tế.'}</p><span className={styles.cta}>{kind==='app'?'Khám phá thành phần':'Xem quy trình'} <span aria-hidden="true">›</span></span></button>)}</div>
+  </div>
+  {active&&<div className={styles.backdrop} data-lab-end-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)select(null);}}><section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="lab-end-title" data-lab-end-dialog={active} onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();select(null);}if(event.key==='Tab'){event.preventDefault();close.current?.focus();}}}><button ref={close} type="button" className={styles.close} aria-label="Đóng chi tiết kết thúc Lab" onClick={()=>select(null)}>×</button><h2 id="lab-end-title">{active==='app'?'Business Web App Demo':'Quy trình thực tế'}</h2>
+   {active==='app'?<div className={styles.outputs}>{outputs.map(item=><article key={item.title} data-lab-output><svg viewBox="0 0 32 32" aria-hidden="true"><path d={item.path}/></svg><div><h3>{item.title}</h3><p>{item.text}</p></div></article>)}</div>:<div className={styles.process}>
+    <svg className={styles.arrows} viewBox="0 0 808 262" aria-hidden="true">{[[182.5,57,0],[391,57,0],[599.5,57,0],[716.75,117,90],[625.5,205,180],[417,205,180],[208.5,205,180]].map(([x,y,angle],i)=><g key={i} transform={`translate(${x} ${y}) rotate(${angle})`} data-lab-flow-arrow><path className={styles.arrowTrack} d="M2 0h21m-6-5 6 5-6 5"/><path className={styles.arrowTravel} d="M-2-5 4 0-2 5" style={{animationDelay:`${i}s`}}/></g>)}</svg>
+    {steps.map(([title,text],i)=><article key={title} data-lab-process-step style={{gridColumn:i<4?i+1:8-i,gridRow:i<4?1:2,animationDelay:`${i*55}ms`}}><h3>{title}</h3><p>{text}</p></article>)}
+   </div>}
+  </section></div>}
+ </section>;
+}

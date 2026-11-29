@@ -1,0 +1,33 @@
+import {useEffect,useRef,useState} from 'react';
+import {TopicPicker} from './prompt.tsx.txt';
+import data from './emergency-apps.json';
+import styles from './emergency.module.css';
+
+const remembered={open:false,topic:'leave'};
+export default function Emergency(){
+ const[open,setOpenState]=useState(remembered.open),[topic,setTopicState]=useState(remembered.topic),[copied,setCopied]=useState(''),[status,setStatus]=useState(''),[manual,setManual]=useState<string|null>(null);
+ const root=useRef<HTMLDivElement>(null),trigger=useRef<HTMLButtonElement>(null),close=useRef<HTMLButtonElement>(null),alive=useRef(false),sequence=useRef(0);
+ const app=data.apps.find(item=>item.id===topic)||data.apps[0];
+ function setOpen(value:boolean){remembered.open=value;setOpenState(value);setCopied('');setStatus('');setManual(null);sequence.current++;}
+ function changeTopic(value:string){remembered.topic=value;setTopicState(value);setCopied('');setStatus('');setManual(null);sequence.current++;}
+ useEffect(()=>{alive.current=true;return()=>{alive.current=false;};},[]);
+ useEffect(()=>{if(manual!==null){const field=root.current?.querySelector<HTMLTextAreaElement>('[data-emergency-manual]');field?.focus();field?.select();}},[manual]);
+ useEffect(()=>{if(!open)return;const base=root.current?.closest('[data-manager-deploy-flow]')?.querySelector<HTMLElement>('[data-deploy-base]');if(base)base.inert=true;const button=trigger.current;close.current?.focus();return()=>{if(base)base.inert=false;if(button?.isConnected)button.focus();};},[open]);
+ async function copy(name:string,text:string){const current=++sequence.current;setCopied('');setStatus('');setManual(null);let success=false;const previous=document.activeElement as HTMLElement|null;
+  try{if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(text);success=true;}}catch{/* Opaque frames use the selection fallback. */}
+  if(!success){const area=document.createElement('textarea');area.value=text;area.style.cssText='position:fixed;left:0;top:0;width:1px;height:1px;opacity:0';document.body.append(area);area.focus();area.select();try{success=document.execCommand('copy');}catch{/* Select the visible code below when copying is unavailable. */}area.remove();previous?.focus();}
+  if(!alive.current||current!==sequence.current)return;
+  if(success){setCopied(name);}else{setManual(text);setStatus('Nhấn Ctrl+C / ⌘C để sao chép, hoặc tải file.');}
+ }
+ return <div ref={root} className={styles.root} data-manager-emergency>
+  <button ref={trigger} type="button" className={styles.trigger} aria-haspopup="dialog" aria-expanded={open} data-emergency-trigger data-interactive="true" onClick={event=>{event.stopPropagation();setOpen(true);}}><span aria-hidden="true">!</span> EMERGENCY</button>
+  {open&&<div className={styles.backdrop} data-emergency-backdrop data-interactive="true" onClick={event=>{event.stopPropagation();if(event.target===event.currentTarget)setOpen(false);}}>
+   <section className={styles.dialog} role="dialog" aria-modal="true" aria-labelledby="manager-emergency-title" data-emergency-dialog onKeyDown={event=>{event.stopPropagation();if(event.key==='Escape'){event.preventDefault();setOpen(false);}if(event.key==='Tab'){const controls=[...event.currentTarget.querySelectorAll<HTMLElement>('button:not([disabled]),a[href],textarea,[tabindex="0"]')],first=controls[0],last=controls.at(-1);if(event.shiftKey&&document.activeElement===first){event.preventDefault();last?.focus();}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first?.focus();}}}}>
+    <button ref={close} type="button" className={styles.close} aria-label="Đóng Emergency" onClick={()=>setOpen(false)}>×</button>
+    <header><h2 id="manager-emergency-title">Emergency · Mã nguồn</h2><div className={styles.topicBar}><span id="emergency-topic-label">Chủ đề web app</span><TopicPicker id="emergency-topic" value={app.id} onChange={changeTopic}/></div></header>
+    <div className={styles.files}>{app.files.map(file=><article key={file.name} className={styles.file} data-emergency-file={file.name}><h3>{file.name}</h3><div className={styles.actions}><button type="button" data-emergency-copy={file.name} aria-label={(copied===file.name?'Đã sao chép ':'Sao chép ')+file.name} aria-live="polite" data-copied={copied===file.name} onClick={()=>{void copy(file.name,file.code);}}>{copied===file.name?'✓ Đã sao chép':'Sao chép'}</button><a href={'data:text/plain;charset=utf-8,'+encodeURIComponent(file.code)} download={file.name} data-emergency-download={file.name} aria-label={'Tải xuống '+file.name}>Tải xuống</a></div></article>)}</div>
+    {status&&<footer><span role="status">{status}</span><textarea data-emergency-manual readOnly value={manual??''} aria-label="Mã để sao chép thủ công"/></footer>}
+   </section>
+  </div>}
+ </div>;
+}

@@ -1,0 +1,20 @@
+.list{position:absolute;left:50px;right:50px;top:137px;bottom:40px;display:grid;grid-template-rows:1fr 22px 1fr 22px 1.16fr}
+.heading h1{line-height:1.3}
+.card{display:grid;grid-template-columns:48px 1fr 32px;gap:22px;align-items:center;padding:18px 24px;border:1px solid #dfe5e9;border-radius:22px;background:#ffffffed;box-shadow:0 10px 28px #08294509;color:#082945}
+.number{display:grid;place-items:center;width:44px;height:44px;border:1px solid #cfd7df;border-radius:50%;background:#eef1f4;font-size:19px;font-weight:850}
+.card strong{font-size:24px;line-height:1.27;font-weight:780;letter-spacing:-.025em}
+.check{display:grid;place-items:center;width:30px;height:30px;border-radius:50%;color:#b39159;background:#b391591c;font-size:21px}
+.connector{text-align:center;line-height:22px;color:#b39159;font-size:20px}
+.highlight{grid-template-columns:48px 1fr 150px;background:linear-gradient(120deg,#031a2c,#123f68);border-color:#b39159;box-shadow:0 14px 28px #08294525;color:#fff}
+.highlight .number{border:0;background:linear-gradient(135deg,#f4dca1,#b39159);color:#082945}
+.highlight strong{font-size:25px}
+.badge{text-align:center;border:1px solid #e9ca8b80;border-radius:20px;background:#e9ca8b18;padding:9px 10px;font-size:10px;line-height:1.4;font-weight:850;letter-spacing:.08em;color:#e9ca8b}
+.noteTrigger{position:absolute;right:32px;top:32px;z-index:4;display:flex;align-items:center;gap:8px;padding:10px 14px;border:1px solid #b39159;border-radius:12px;background:#f4dfb0;color:#082945;font:800 14px/1.3 Inter,'Segoe UI',sans-serif;white-space:nowrap;cursor:pointer;animation:notePulse 1.6s ease-in-out infinite}
+.noteTrigger svg{width:18px;height:18px;flex:none}
+.noteTrigger:hover,.noteTrigger:focus-visible,.noteTrigger[aria-expanded=true]{animation-play-state:paused;opacity:1}
+.noteTrigger:focus-visible,.noteClose:focus-visible{outline:2px solid #18547f;outline-offset:4px}
+.noteBackdrop{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:#041c3199}
+.noteDialog{position:relative;width:900px;height:462px;padding:20px 24px;box-sizing:border-box;border:1px solid #dfd2ba;border-radius:24px;background:linear-gradient(145deg,#fff,#fbfaf7);box-shadow:0 24px 70px #031a2c40}
+.noteClose{position:absolute;z-index:5;right:18px;top:18px;display:grid;place-items:center;width:32px;height:32px;padding:0;border:1px solid #d9dfe4;border-radius:10px;background:#fff;color:#687987;font:25px/1 'Segoe UI',sans-serif;cursor:pointer}
+@keyframes notePulse{0%,100%{opacity:1;box-shadow:0 0 0 0 #b391593d,0 3px 0 #c2a46b}50%{opacity:.7;box-shadow:0 0 0 5px #b3915900,0 3px 0 #c2a46b}}
+@media(prefers-reduced-motion:reduce){.noteTrigger{animation:none!important}}

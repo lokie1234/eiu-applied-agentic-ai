@@ -1,68 +1,140 @@
-# Manager cover for the re-uploaded Section 1
+# Applied Agentic AI for Manager — Section 1
 
-Destination: AI Training for Manager / Applied Agentic AI, course
-`500c7192-961d-4e41-9917-9b9f85f0b667`, section
-`98694749-2879-46e2-82bd-03fd27f23c5e`.
+## Binding and template
 
-The effective catalog template is unassigned. Preserve the original self-branded
-960×540 frame and existing navy/gold palette, grid, ambient paths and logo.
-The cover imports the original CSS Module and original EIU PNG without changing
-their bytes. It retains the original content inset, hero heading and logo. The
-right-hand illustration shows one manager delegating to three employees, with
-gold paths, staggered responses and completion checks. Its 280×280 region stays
-clear of the heading and branding. CSS-only motion needs no timers/listeners;
-reduced motion displays a static team. The audience is **for Managers** and the
-two subtitle paragraphs are removed. The old rectangular heroLight overlay is
-removed so the cover background is continuous. Official Apps Script, Sheets,
-Gemini, ChatGPT and Claude assets sit in five white circles inside one translucent
-rounded frame below the title. There is no pedestal/base. Their original bytes
-are verified against the existing official-icons catalog and embedded. Hover or
-keyboard focus lifts the icon and reveals a compact designed name card with a
-category and product name; it stays within the slide. Accessible names and
-tooltip associations remain available to assistive technology. Reduced motion
-uses static feedback. The frame remains clear of the manager scene and branding.
-The orientation slide adds “Hiểu được nhu
-cầu thực tế” above the existing practical goal, retaining its two-card layout,
-AI orbit, palette and original heading. Its goal card reflows within the same
-326 px height without scrolling or clipping. Both practical-goal statements use
-28 px type with the same weight and line height. Orientation animations run one
-finite cycle, then retain a static, fully visible composition. Cached, evicted
-and recreated frames do not replay within the same lesson visit. The existing
-parent reveal bridge claims the run for the actual section and page 3; standalone
-playback keeps the claim in its loaded module. Leaving/reopening the lesson starts
-a fresh visit. Effects and listeners are released while detached or terminated.
-The ideas slide follows public/downloads/design-dna.txt: eight manager-focused
-ideas in a 4×2 grid, rounded white/cream buttons, navy iconography, restrained
-gold accents and shallow beveled shadows. Hover/focus lifts buttons and their
-icons; pressed state lowers them. Each 150 px-high button centers a 52 px icon
-above an 18 px name in a consistent two-line title region. The grid starts at
-y=150 with 22 px gaps. The instruction line, tile numbers and launch arrows are
-omitted for a cleaner composition. Course registration is omitted. Native dialogs
-replace paragraphs with four animated SVG stages, moving handoff signals,
-completion marks and short explanatory labels. Every topic has its own icons,
-and all eight are keyboard accessible with Escape, focus trapping/restoration,
-previous/next navigation and reduced-motion support. No identity, API submission,
-result storage or timer listeners are introduced. Cached hidden views release
-keyboard listeners through the existing React Activity lifecycle.
-Dialog titles use one 30 px navy heading beside a navy icon tile, with a short
-gold accent underneath. The repeated management eyebrow is omitted in all eight
-dialogs, leaving a clearer hierarchy above the animated workflow.
-Other 35 slides keep their original content,
-handlers, animations, local forms and embedded downloads.
+- Folder: AI Training for Manager.
+- Course: `500c7192-961d-4e41-9917-9b9f85f0b667` (`applied-agentic-ai-for-manager`).
+- Section: `98694749-2879-46e2-82bd-03fd27f23c5e`.
+- Effective template at verification: unassigned. Preserve the self-branded native
+  960×540 frame, navy/gold/cream palette, fonts and EIU branding. Read the current
+  assignment before any template-dependent redesign.
+- `course-content/sources.json` remains the registry. `section1.js` and `build.json`
+  are generated; do not hand-edit compiled bytes. The binding script copies an
+  immutable revision and updates only this section. Keep original uploaded JS
+  and revision hashes for safe binding/rollback; they are not runtime payload.
 
-Edit cover.tsx.txt and run `node scripts/build-manager-reuploaded-cover.cjs`.
-The original React lesson is bundled using the shared offline compiler; no
-rendered DOM is serialized. The existing runtime declares preserve-original,
-scales one fixed canvas, pauses detached React Activity and disposes evicted roots.
-Website display and download use the same generated JS bytes. The re-uploaded
-source remains intact as the provenance reference listed in build.json.
+## Current 23-slide composition
 
-Slide 5 is inserted immediately after the eight manager ideas. It shares the native IdeaSubmissionView with the authenticated host: a 320 px navy brief with three animated process icons and a white form card. The form keeps the original 500-character limit, sending/error/success states and server-resolved learner identity. Presenter mode shows the scoped idea board. Course/section-scoped audit submissions reuse existing IDEA_SUBMITTED reports, reset and revision notifications; no second learner/result store or polling is added. The download embeds the same layout and supports drafting/exporting UTF-8 text locally; submitting to the teacher requires the course website. Other original slides shift one position, retaining their content and behavior. Section 1 now contains 39 slides.
+1. Applied Agentic AI for Managers — cover, official tool logos and team levels.
+2. Outcomes, with the orientation inside “Lưu ý!”.
+3. Eight business ideas and their approved/rejected workflow illustrations.
+4. Learner idea submission / authorized presenter idea board.
+5. AI across the software lifecycle (native page 6).
+6. Automatic lifecycle reveal and Admin-only AI classification.
+7. Software architecture, with the animated leave-app example in a dialog.
+8. Lab introduction and Apps Script/Workspace tool discovery.
+9. Basic flow: AI tools, Sheets, Apps Script and automatic app illustration.
+10. GenAI role, with a warning dialog (native page 17).
+11. App requirements explorer.
+12. Eight prompt components.
+13. Full prompt example, topic picker, section navigation and full-copy review.
+14. Google Apps Script opening routes and official tool links.
+15. Code.gs/Index.html file roles and automatic missing-file illustrations.
+16. Source-to-app flow, setup note and eight-topic Emergency code library.
+17. First-run authorization and a compact permission explanation.
+18. Testing flow with success/failure, screenshot shortcuts and repair loop.
+19. Improvement options, UI/chart style packs and redeployment reminder.
+20. Four-stage genAI improvement loop with sequential animated arrows.
+21. Lab completion: app components and real process dialogs.
+22. Apply a personal idea using a general prompt plus required purpose input.
+23. Existing realtime dashboard.
 
-Presenter mode omits the entire left brief and expands the board across the full 864 px usable width. The bounded floating-card cloud described below replaces the earlier scrolling two-column board; learner mode retains the brief and submission form.
+The recently added work-sharing slide, its dedicated UI/API/controller and its
+marker have been removed. The former final dashboard returns to slide 23.
+No durable learner records or report history are deleted during source cleanup.
 
-Slide 5 uses the preceding native slides' exact Inter, Segoe UI, Noto Sans, Arial, sans-serif font stack. Textareas and buttons inherit the canvas font family, retaining their own sizes and weights in learner, presenter and offline views.
+## Sources and design contract
 
-Presenter copy is reduced to Nhu cau thuc te and Y tuong, with no subtitle. An accessible gold loading ring and staggered dots replace the empty-state paragraphs until the first idea arrives; reduced motion is static. The board uses the freed vertical space. Learner mode omits the signed-account helper and textarea placeholder, retaining the existing label, character limit and submission states.
+Manager-specific editable `.tsx.txt`, CSS and JSON live in this folder. Shared
+native HTML/CSS components remain intact for other lessons. Native pages 6, 9,
+17, 26 and 29 are still required: architecture and role wrappers reuse 9/17 in
+addition to direct deck renderers. `SectionOneSlide11` retains all four animated
+example panels. The final realtime dashboard retains its existing interactions.
 
-The presenter idea board uses bounded floating cards with the signed login name and one ellipsized idea line. Comfortable (up to 4), medium (5-9) and compact (10+) densities retain 13-16 px readable type. At most twelve cards appear per group, with previous/next controls; the cloud never scrolls or overlaps. Subtle CSS float pauses on hover/focus and respects reduced motion. Clicking opens a native HTML dialog with the original full text, name and timestamp, Escape/focus trapping/restoration and a bounded text panel. Only real administrators receive the permanently-delete control from the scoped API; Teaching can read but cannot delete. Deletion removes the single scoped Supabase IDEA_SUBMITTED audit row, then updates the existing revision feed and next workbook. Learner mode and offline draft/download behavior remain unchanged.
+Headings use the existing 46px native placement; card typography and whitespace
+must fit the fixed frame without clipping or outer scrolling. Dialogs keep focus
+trapping, Escape/backdrop closing, trigger focus restoration and inert backgrounds.
+Reduced motion disables ongoing pulses and moving arrows. Keep clickable tool
+links as buttons opening official sites in new tabs. Do not restore removed
+subtitle/instruction text or numbered layouts merely to fill space.
+
+Slide 6 and Workspace expansion use the existing reveal bridge and actual section
+IDs. Follow `docs/interactive-data-flow.md`. Root identity and Supabase remain
+responsible for learner results; Convex supplies scoped ephemeral notifications.
+Slide 4 uses the shared IdeaSubmissionView/controller and scoped ideas endpoint:
+repeated sends update one stable card by signed session while preserving report
+history; only actual Admin deletes cards or clears the active board. No second
+learner identity, result store, websocket or polling loop is introduced.
+
+## Prompt and idea adaptation
+
+`prompt-data.json` is the single source of the eight-part app requirements.
+`prompt-topics.json` supplies eight topic label/value variants; `prompt-topics.mjs`
+resolves and highlights substitutions. Slide 13 retains all topic-specific full
+copy/review behavior. Keep the plain setup() name, fast batch Sheet writes, 50
+marked sample requests, execution-log Sheet URL, Admin/User controls, owner-sent
+optional emails, refresh-resistant sessions and varied responsive SVG charts.
+The source output remains complete code.gs and Index.html plus chat instructions.
+
+`apply-prompt.mjs` reuses these same eight parts with generic business labels for
+slide 22. It appends the learner's trimmed purpose and an instruction to adapt
+business fields, sample data and dashboards before generating code. Blank input
+cannot be copied. Editing invalidates pending copy feedback. This dialog has no
+topic dropdown or separate paste/copy instruction captions. Purpose/open state is
+local presentation state; clipboard denial exposes manual copying without fake
+success. It does not change slide 13 or the Emergency app sources.
+
+## Emergency and downloads
+
+All eight app pairs are the user's supplied replacements. The only authoritative
+code files are `emergency-app-overrides/<topic>/code.gs` and `Index.html`.
+`build-manager-emergency-apps.cjs` validates that every pair is present and builds
+`emergency-apps.json`. Old generated copies, the obsolete app template and its
+shared-API-only test harness are removed. Never regenerate supplied code from an
+older template or silently normalize its line endings.
+
+The compact Emergency dialog has code.gs above Index.html, each with Copy and
+Download, without showing source panels. Its dropdown shows all eight topics
+without scrolling. Only the latest copied file retains success. Exact downloads,
+opaque clipboard fallback, manual-copy recovery, topic/open cache and keyboard
+behavior are preserved. `style-prompts.json` and the six Markdown files under
+`public/downloads/manager-ui` retain UI/chart style downloads and continuation
+prompts. The design packs apply to all relevant screens/charts, preserving app
+logic, API names, session behavior and data.
+
+## Build cleanup and payload ownership
+
+`node scripts/build-manager-reuploaded-cover.cjs` packages supplied apps, builds
+this section and records inputs/assets. The Manager-only build options prune
+native switch cases that were replaced, retain the five required native pages,
+and keep only the realtime-dashboard renderer from the shared HTML component.
+Shared component source is not destructively pruned; other course builds keep
+all their branches. The unused model renderer is omitted when its slide is absent.
+
+`scripts/lib/pooled-emergency.cjs` stores identical code lines once in the bundle,
+including CRLF/trailing newlines, then reconstructs the original file strings.
+It never changes source bytes, copy output or downloads. Profile the build with
+`MANAGER_BUILD_PROFILE` when needed. Before cleanup, the 23-slide export was
+3,131,984 bytes; the cleaned export is approximately 1.75 MB. The required React
+runtime, fonts, icons, diagrams, data and local downloads stay embedded.
+
+## Verification and delivery
+
+For a local edit, verify only the affected slides/states first. For this bundle
+cleanup, compare all 23 slides against the pre-cleanup export: initial text,
+images, links, SVG/typography geometry and bounds at 960×540, 1280×720, 1428×804
+and 1920×1080 fullscreen with template on/off. Pixel comparison at 960×540 must
+match after finite entrance transitions settle; pause ongoing motion consistently
+only in the QA harness. Never force final-state content in the generated lesson.
+
+Run the focused interaction verifiers for Emergency, style packs, prompt review,
+lab-end dialogs and the idea-adaptation dialog. Verify all 16 Emergency copy and
+download payloads against the supplied files, plus six Markdown downloads. The
+unchanged Windows player fixture uses its actual opaque sandbox with network off.
+Keep source JS executable, local drafts functional and cached effects paused.
+Authenticated idea submission, classroom presence, reports and quiz results stay
+website-only; offline exports never acknowledge invented server submissions.
+
+Use `node scripts/bind-manager-reuploaded-cover.cjs` after successful verification.
+No Drive upload is needed. Report remaining limits honestly; do not claim an
+external GAS deployment or a real authenticated learner submission was tested.

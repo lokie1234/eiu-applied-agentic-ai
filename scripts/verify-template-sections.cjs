@@ -12,15 +12,24 @@ async function main() {
   for (const n of [1, 2]) sections.push({ id: `applied-agentic-ai-section${n}`, path: `lib/drive/builtin-decks/section${n}.js` });
   // An authorized catalog read can supply uploaded lessons for the same checks.
   if (process.env.OFFLINE_EXTRA_SECTIONS) sections.push(...JSON.parse(fs.readFileSync(process.env.OFFLINE_EXTRA_SECTIONS, 'utf8').replace(/^\uFEFF/,'')));
-  const browser = await chromium.launch(browserOptions()), report = [];
+  let browser = await chromium.launch(browserOptions());
+  const report = [];
   try {
     for (const [width, height] of [[1280,720], [960,540], [1428,804], [1920,1080]]) for (const section of sections) {
+      // Windows Chrome can retain a pending native fullscreen transition after
+      // a context closes. Isolate each actual-fullscreen check in a fresh browser.
+      if (width === 1920) {
+        await browser.close();
+        browser = await chromium.launch(browserOptions());
+      }
       const context = await browser.newContext({ viewport: { width, height }, offline: true, reducedMotion: 'reduce' });
       try {
         const page = await context.newPage(), errors = [], requests = [];
         page.on('pageerror', e => errors.push(e.message));
         page.on('request', r => { if (/^https?:/.test(r.url())) requests.push(r.url()); });
         const {frame,total,show} = await createOfflinePlayer(page, fs.readFileSync(section.path, 'utf8'));
+        // Fullscreen requires the newly created page to be the active tab.
+        if (width === 1920) await page.bringToFront();
         if(width===1920){await page.evaluate(()=>{const b=document.createElement('button');b.textContent='Enter fullscreen QA';b.style.cssText='position:fixed;top:8px;right:8px;z-index:999';b.onclick=()=>{void document.documentElement.requestFullscreen();b.remove();};document.body.appendChild(b);});await page.getByRole('button',{name:'Enter fullscreen QA'}).click();await page.waitForFunction(()=>Boolean(document.fullscreenElement));}
         let nativePages = 0;
         for (let n=1;n<=total;n++) {

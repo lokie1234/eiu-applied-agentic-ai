@@ -1,0 +1,53 @@
+const fs=require('node:fs'),assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {browserOptions,createOfflinePlayer}=require('./lib/offline-player-qa.cjs');
+const folder='course-content/ai-for-managers/reuploaded/',data=JSON.parse(fs.readFileSync(folder+'prompt-data.json','utf8')),catalog=JSON.parse(fs.readFileSync(folder+'prompt-topics.json','utf8'));
+async function fit(frame){
+ await frame.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)));});
+ const problems=await frame.locator('[data-manager-prompt=example]').evaluate(root=>{
+  const errors=[],canvas=root.getBoundingClientRect();
+  for(const el of root.querySelectorAll('[role=tabpanel],[data-prompt-review],[data-prompt-review-page]')){
+   if(el.closest('[inert]'))continue;const b=el.getBoundingClientRect();
+   if(el.scrollHeight>el.clientHeight+1||el.scrollWidth>el.clientWidth+1)errors.push('overflow: '+el.textContent.slice(0,40));
+   if(b.left<canvas.left-1||b.right>canvas.right+1||b.top<canvas.top-1||b.bottom>canvas.bottom+1)errors.push('outside canvas');
+   for(const text of el.querySelectorAll('pre')){const r=document.createRange();r.selectNodeContents(text);for(const t of r.getClientRects())if(t.width&&(t.left<b.left-1||t.right>b.right+1||t.top<b.top-1||t.bottom>b.bottom+1))errors.push('text outside panel');}
+  }return errors;
+ });assert.deepEqual(problems,[]);
+}
+async function main(){
+ const {resolveTopicPrompt}=await import('../course-content/ai-for-managers/reuploaded/prompt-topics.mjs');
+ const delivery=data.sections.find(s=>s.id==='delivery');
+ assert(delivery.prompt.includes('đúng 2 khối code riêng'));assert(delivery.prompt.includes('hướng dẫn cụ thể'));assert(delivery.prompt.includes('Trả toàn bộ mã ngay trong chat'));
+ assert(delivery.prompt.includes('Hoàn thành trọn bộ trong một lượt'));assert(delivery.prompt.includes('Chỉ hoàn tất khi đủ hai khối code và hướng dẫn'));assert(delivery.prompt.includes('không hỏi có muốn tiếp tục'));assert(delivery.prompt.includes('nút Copy toàn bộ'));assert(delivery.prompt.includes('scroll xem phần còn lại'));assert(delivery.prompt.includes('không cắt code'));assert(delivery.prompt.includes('Không yêu cầu tệp tải về'));assert(delivery.prompt.includes('không dừng vì không đính kèm được file'));assert(delivery.prompt.includes('gọn theo đoạn'));
+ assert(!data.sections.some(s=>s.prompt.includes('Không dán mã nguồn dài')||s.prompt.includes('hai liên kết tải file thực')));
+ assert(data.sections.find(s=>s.id==='technology').prompt.includes('function setup()'));assert(!JSON.stringify(data).includes('setup_'));assert(data.sections.find(s=>s.id==='data').prompt.startsWith('setup()'));
+ const auth=data.sections.find(s=>s.id==='technology').prompt,workflow=data.sections.find(s=>s.id==='workflow').prompt;assert(auth.includes('sessionStorage'));assert(auth.includes('Khi refresh'));assert(auth.includes('API xác minh phiên'));assert(auth.includes('Logout hoặc hết hạn xóa token'));assert(auth.includes('Server kiểm tra phiên và vai trò mỗi API'));assert(!auth.includes('giữ token trong bộ nhớ trang'));assert(workflow.includes('google.script.run'));assert(workflow.includes('không dùng [fnName] động'));
+ const storage=data.sections.find(s=>s.id==='data').prompt;assert(auth.includes('SHA-256 kèm salt bằng Utilities.computeDigest'));assert(auth.includes('Không PBKDF2, bcrypt, benchmark'));assert(!auth.includes('600.000'));assert(storage.includes('Tạo 4 bảng: Users, Requests, Sessions, Logs'));assert(storage.includes('mỗi bảng ghi setValues() theo lô'));assert(storage.includes('giải phóng trong finally'));assert(!JSON.stringify(data).includes('hashParams'));assert(!JSON.stringify(data).includes('idempotency'));assert(data.sections.reduce((n,s)=>n+s.prompt.length,0)<6600);
+ assert(storage.includes('Logger.log("Google Sheet: " + ss.getUrl())'));assert(storage.includes('cả khi chạy lại'));const dashboard=data.sections.find(s=>s.id==='dashboard').prompt;for(const kind of['donut','cột phòng ban','đường/vùng','thanh xếp chồng','heatmap'])assert(dashboard.includes(kind));
+ const ui=data.sections.find(s=>s.id==='interface').prompt;
+ for(const rule of ['Một font thống nhất','28–32px','đậm 800','không bẻ giữa từ','nowrap gây tràn mobile','CSS Grid/Flex','mobile 1 cột','khoảng trắng lớn'])assert(ui.includes(rule),rule);
+ for(const rule of ['Cấu hình form','bắt buộc/ẩn hiện','tối đa 4 trường','JSON cấu hình trong ScriptProperties','server kiểm tra theo cấu hình','Giữ ID trường và dữ liệu đơn cũ','cả 8 chủ đề'])assert(workflow.includes(rule),rule);
+ for(const rule of ['YYYY-MM','MM/YYYY','3–6 nhãn trục X','12–14px','min-width:0','360/768/1440px'])assert(dashboard.includes(rule),rule);
+ const full=topic=>data.sections.map((s,i)=>`${i+1}. ${s.label.toLocaleUpperCase('vi')}\n${resolveTopicPrompt(s.prompt,topic.values,catalog.baseline)}`).join('\n\n');
+ for(const topic of catalog.topics){const text=full(topic);assert(text.includes('code.gs'));assert(text.includes('Index.html'));assert(text.includes('đúng 2 khối code riêng'));assert(text.includes('Không yêu cầu tệp tải về'));assert(text.includes('đúng 50 yêu cầu mẫu'));assert(text.includes('20 Chờ duyệt, 18 Đã duyệt, 8 Từ chối, 4 Đã rút'));assert(text.includes('isSample'));assert(text.includes('seedBatchId'));assert(text.includes('không mật khẩu đăng nhập, không gửi thư'));assert(text.includes('clearSampleData_()'));assert(!text.includes('không seed tài khoản/yêu cầu mẫu'));assert(!text.includes('không tự chèn dữ liệu mẫu'));assert(text.includes('admin / 123456'));assert(text.includes('hash mật khẩu'));assert(text.includes('Chạy lại không tạo trùng hay reset mật khẩu đã đổi'));assert(text.includes('không đưa password vào Index.html'));assert(text.includes('MailApp'));assert(text.includes('Không gửi email khi checkbox tắt'));assert(text.includes('Lưu User trước rồi gửi mail'));assert(text.includes('báo riêng lỗi gửi, không tạo tài khoản trùng'));assert(text.includes('khóa/mở khóa/reset'));assert(text.includes('Duyệt/Không duyệt'));assert(text.includes('dashboard'));assert(text.includes('Execute as me'));assert(!text.includes('cấu hình Admin,'));assert(!text.includes('xóa password khởi tạo'));}
+ const browser=await chromium.launch(browserOptions());
+ try{for(const[width,height]of[[960,540],[1280,720],[1428,804],[1920,1080]])for(const template of[undefined,'']){
+  const context=await browser.newContext({viewport:{width,height},offline:true,reducedMotion:'reduce'}),page=await context.newPage(),errors=[],requests=[];
+  page.on('pageerror',e=>errors.push(e.message));page.on('request',r=>{if(/^https?:/.test(r.url()))requests.push(r.url());});
+  const{frame,total,show}=await createOfflinePlayer(page,fs.readFileSync(folder+'section1.js','utf8'),template);assert.equal(total,JSON.parse(fs.readFileSync('course-content/ai-for-managers/reuploaded/build.json','utf8')).slideCount);await show(13);assert.equal(await frame.locator('h1').textContent(),'Ví dụ Prompt');
+  if(width===1920){await page.bringToFront();await page.evaluate(()=>{const b=document.createElement('button');b.textContent='Fullscreen QA';b.style='position:fixed;top:0;right:0;z-index:999';b.onclick=()=>{void document.documentElement.requestFullscreen();b.remove();};document.body.appendChild(b);});await page.getByRole('button',{name:'Fullscreen QA',exact:true}).click();await page.waitForFunction(()=>!!document.fullscreenElement);}
+  for(const index of[0,1,2,3,4,5,6,7]){await frame.getByRole('tab').nth(index).click();assert.equal(await frame.locator('[data-prompt-text]').textContent(),resolveTopicPrompt(data.sections[index].prompt,catalog.topics[0].values,catalog.baseline));await fit(frame);if(index===3)assert((await frame.locator('[data-prompt-important]').textContent()).startsWith('setup()'));if(width===960&&template===undefined&&index===3){fs.mkdirSync('.tmp/manager-delivery-qa',{recursive:true});await page.screenshot({path:'.tmp/manager-delivery-qa/sample-data.png'});}if(width===960&&template===undefined&&index===1)await page.screenshot({path:'.tmp/manager-delivery-qa/session.png'});if(width===960&&template===undefined&&index===5)await page.screenshot({path:'.tmp/manager-delivery-qa/sample-dashboard.png'});}
+  if(width===960&&template===undefined){fs.mkdirSync('.tmp/manager-delivery-qa',{recursive:true});await page.screenshot({path:'.tmp/manager-delivery-qa/delivery.png'});}
+  await frame.evaluate(()=>{window.qaCopied=[];Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async text=>window.qaCopied.push(text)}});});
+  await frame.locator('[data-copy-prompt=preview]').click();const review=frame.locator('[data-prompt-review]');await review.waitFor();assert.equal(await frame.evaluate(()=>window.qaCopied.length),0);
+  for(let i=0;i<7;i++){await review.locator('[data-review-next]').click();assert.equal(await review.locator('[data-full-prompt-page]').textContent(),resolveTopicPrompt(data.sections[i+1].prompt,catalog.topics[0].values,catalog.baseline));await fit(frame);}assert.equal(await review.locator('[data-full-prompt-page]').textContent(),delivery.prompt);await fit(frame);
+  await review.locator('[data-copy-prompt=all]').click();assert.equal(await frame.evaluate(()=>window.qaCopied.at(-1)),full(catalog.topics[0]));
+  await review.locator('[data-topic-trigger]').click();await review.locator('[data-topic-option=results]').click();assert.equal(await review.locator('[data-prompt-review-page]').getAttribute('data-prompt-review-page'),'7');assert.equal(await review.locator('[data-full-prompt-page]').textContent(),delivery.prompt);
+  await review.locator('[data-copy-prompt=all]').click();assert.equal(await frame.evaluate(()=>window.qaCopied.at(-1)),full(catalog.topics.at(-1)));
+  for(let i=0;i<7;i++)await review.locator('[data-review-prev]').click();assert.equal(await review.locator('[data-full-prompt-page]').textContent(),resolveTopicPrompt(data.sections[0].prompt,catalog.topics.at(-1).values,catalog.baseline));await fit(frame);
+  await review.locator('header button[aria-label]').click();await frame.getByRole('tab').first().click();await fit(frame);assert.deepEqual(errors,[]);assert.deepEqual(requests,[]);
+  console.log(`Slide 13 ${width}x${height}, template ${template===undefined?'on':'off'}: in-chat complete code/scroll/Copy instructions, guide, preview and full-copy bytes passed. No other slide inspected.`);
+  if(width===1920)await page.evaluate(async()=>{if(document.fullscreenElement)await document.exitFullscreen();});await context.close();
+ }}finally{await browser.close();}
+}
+main().catch(error=>{console.error(error);process.exitCode=1;});

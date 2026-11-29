@@ -1,3 +1,4 @@
+const expectedSlides=JSON.parse(require('node:fs').readFileSync('course-content/ai-for-managers/reuploaded/build.json','utf8')).slideCount;
 ﻿const fs=require('fs'),path=require('path'),assert=require('assert/strict'),esbuild=require('esbuild');
 const {chromium}=require('playwright');
 const {createOfflinePlayer,browserOptions}=require('./lib/offline-player-qa.cjs');
@@ -8,12 +9,12 @@ async function main(){
  const fit=async root=>root.evaluate(el=>{const b=el.getBoundingClientRect();const bad=[...el.querySelectorAll('header,aside,form,section[aria-label],textarea,button,h1,h2,[role=status]')].filter(n=>{const r=n.getBoundingClientRect();return r.width&&r.height&&(r.left<b.left-1||r.right>b.right+1||r.top<b.top-1||r.bottom>b.bottom+1||n.scrollHeight>n.clientHeight+1)}).map(n=>n.tagName);return bad;});
  try{
  for(const [width,height]of [[960,540],[1280,720],[1428,804],[1920,1080]])for(const template of [undefined,'']){
- const context=await browser.newContext({viewport:{width,height},offline:true});const page=await context.newPage();const {frame,show,total}=await createOfflinePlayer(page,code,template);assert.equal(total,39);await show(4);const precedingFont=await frame.locator('[data-manager-ideas]').evaluate(el=>getComputedStyle(el).fontFamily);await show(5);
+ const context=await browser.newContext({viewport:{width,height},offline:true});const page=await context.newPage();const {frame,show,total}=await createOfflinePlayer(page,code,template);assert.equal(total,expectedSlides);await show(3);const precedingFont=await frame.locator('[data-manager-ideas]').evaluate(el=>getComputedStyle(el).fontFamily);await show(4);
  const slide=frame.locator('[data-manager-submission]');await slide.waitFor();assert.deepEqual(await fit(slide),[]);assert.deepEqual(await slide.evaluate(el=>[...el.querySelectorAll('h1,p,label,textarea,button')].map(node=>getComputedStyle(node).fontFamily)),Array(await slide.locator('h1,p,label,textarea,button').count()).fill(precedingFont));
  const text='Tôi muốn AI tổng hợp tiến độ công việc, quản lý duyệt và giảm thời gian báo cáo.';
  await frame.getByLabel('Ý tưởng của bạn',{exact:true}).fill(text);assert.equal(await frame.getByText(`${text.length}/500`,{exact:true}).count(),1);
  const pending=page.waitForEvent('download');await frame.getByRole('button',{name:'Tải bản nháp'}).click();const download=await pending;const file=await download.path();assert.equal(fs.readFileSync(file,'utf8'),text);
- await show(4);await show(5);assert.equal(await frame.getByLabel('Ý tưởng của bạn',{exact:true}).inputValue(),text);
+ await show(3);await show(4);assert.equal(await frame.getByLabel('Ý tưởng của bạn',{exact:true}).inputValue(),text);
  if(width===960&&template===undefined)await page.screenshot({path:path.join(out,'offline-slide5.png')});await context.close();console.log(`Offline draft ${width}x${height}, template ${template===undefined?"on":"off"} passed`);
  }
  const built=await esbuild.build({stdin:{contents:`import React from 'react';import{createRoot}from'react-dom/client';import Ideas from './components/IdeaSubmissionSlide';import './app/globals.css';window.renderIdeas=(teacher=false)=>{window.ideaRoot??=createRoot(document.getElementById('root'));window.ideaRoot.render(<Ideas sectionId="98694749-2879-46e2-82bd-03fd27f23c5e" scale={innerWidth/960} isAdmin={teacher}/>);};window.renderIdeas();`,loader:'tsx',resolveDir:process.cwd()},bundle:true,write:false,outdir:'out',define:{'process.env.NODE_ENV':'"production"'},plugins:[{name:'root-realtime-fixture',setup(build){build.onResolve({filter:/lib\/realtime\/client$/},()=>({path:'realtime',namespace:'fixture'}));build.onLoad({filter:/.*/,namespace:'fixture'},()=>({contents:'export function listenInteractive(section,topic,refresh){window.refreshIdeas=refresh;return()=>{window.refreshIdeas=null;}}'}));}}]});

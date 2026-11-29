@@ -1,0 +1,33 @@
+import frame from '../../../components/section1/SectionOneNativeSlide.module.css';
+import styles from './test-flow.module.css';
+
+function WindowsIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M2 4.4 10.4 3.2v8H2zm9.6-1.4L22 1.5v9.7H11.6zM2 12.5h8.4v8L2 19.3zm9.6 0H22v10l-10.4-1.5z"/></svg>;}
+function MacIcon(){return <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M16.6 1c.2 1.4-.4 2.8-1.2 3.7-.9 1-2.2 1.6-3.4 1.5-.2-1.3.4-2.7 1.2-3.6.9-1 2.3-1.7 3.4-1.6ZM20.8 17.2c-.5 1.2-.8 1.8-1.5 2.8-.9 1.4-2.2 3.1-3.8 3.1-1.4 0-1.8-.9-3.7-.9s-2.3.9-3.7.9c-1.6.1-2.9-1.5-3.8-2.9C1.7 16.3 1 11.5 2.6 9c1.1-1.8 2.9-2.9 4.7-2.9 1.5 0 2.5.9 3.7.9 1.1 0 2.8-1.1 4.7-1 1.6.1 3.2.9 4.2 2.1-3.7 2-3.1 7.3.9 9.1Z"/></svg>;}
+const steps=['Mở URL & đăng nhập','Nhập & gửi dữ liệu','Kiểm tra trên app','Đối chiếu Sheets'];
+
+export default function TestFlow(){
+ return <section className={`${frame.root} ${styles.root}`} data-manager-test-flow data-preserve-original="true">
+  <div className={`${frame.ambient} ${styles.ambient}`} aria-hidden="true"><div className={frame.grid}/><div className={frame.glowA}/><div className={frame.glowB}/><svg viewBox="0 0 960 540"><path className={frame.traceOne} d="M-60 438 C155 322 279 470 476 303 C630 174 786 246 1020 76"/><path className={frame.traceTwo} d="M-40 126 C160 46 252 184 420 118 C622 40 760 178 1010 124"/></svg></div>
+  <header className={`${frame.heading} ${styles.heading}`}><h1>Kiểm thử</h1></header>
+  <ol className={styles.steps}>{steps.map((text,i)=><li key={text}><span>{i+1}</span><strong>{text}</strong>{i<3&&<svg data-test-arrow viewBox="0 0 40 30" aria-hidden="true"><path className={styles.arrowTrack} d="M2 15h34"/><path className={styles.arrowSignal} d="M2 15h34"/><path d="m27 6 9 9-9 9"/></svg>}</li>)}</ol>
+  <div className={styles.branches} aria-hidden="true"><svg viewBox="0 0 860 40"><path d="M430 0v13M141 36V13h444v23M136 30l5 6 5-6m434 0 5 6 5-6"/></svg><span>KẾT QUẢ</span></div>
+  <div className={styles.results}>
+   <section className={styles.success} data-test-success>
+    <span className={styles.check} aria-hidden="true">✓</span><h2>Thành công</h2>
+    <p>Dữ liệu lưu đúng.<br/>Trạng thái hiển thị đúng.</p>
+    <div className={styles.confirm}><strong>Làm mới & kiểm tra lại</strong><p>Dữ liệu vẫn còn, đúng tài khoản và quyền truy cập.</p></div>
+   </section>
+   <section className={styles.failure} data-test-failure>
+    <header><span className={styles.alert} aria-hidden="true">!</span><div><span className={styles.failLabel}>THẤT BẠI</span><h2 data-technical-issue>Vấn đề kỹ thuật</h2></div></header>
+    <div className={styles.capture}><strong>Chụp vùng màn hình có lỗi</strong>
+     <div className={styles.shortcuts}>
+      <div data-os="windows"><WindowsIcon/><span>Windows</span><kbd>Win + Shift + S</kbd></div>
+      <div data-os="macos"><MacIcon/><span>macOS</span><kbd>Control + Shift + ⌘ + 4</kbd></div>
+     </div>
+    </div>
+    <div className={styles.repair}><span className={styles.ai}>AI</span><div><h3>Dán ảnh vào GenAI để sửa lỗi</h3><p>Kèm mô tả thao tác bị lỗi và mã nguồn đang dùng.</p></div></div>
+    <div className={styles.retry}><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8a8 8 0 1 1-1 8M5 3v6h6"/></svg><span>Cập nhật mã · Triển khai lại · Kiểm thử lại</span></div>
+   </section>
+  </div>
+ </section>;
+}
