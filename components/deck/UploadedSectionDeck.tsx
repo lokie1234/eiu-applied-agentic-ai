@@ -28,6 +28,10 @@ const IdeaSubmissionSlide = dynamic(async () => {
   const { default: Ideas } = await import("@/components/IdeaSubmissionSlide");
   return function LoadedIdeas(props: ComponentProps<typeof Ideas>) { return <div className={styles.nativeContent} data-slide-content-ready="true"><Ideas {...props} /></div>; };
 }, { loading: () => <HairlineLoading contained /> });
+const ManagerWorkSubmissionSlide = dynamic(async () => {
+  const { default: Work } = await import("@/components/ManagerWorkSubmissionSlide");
+  return function LoadedWork(props: ComponentProps<typeof Work>) { return <div className={styles.nativeContent} data-slide-content-ready="true"><Work {...props}/></div>; };
+}, { loading: () => <HairlineLoading contained /> });
 const PptxSectionDeck = dynamic(() => import("./PptxSectionDeck"), { ssr: false, loading: () => <HairlineLoading contained /> });
 const UploadedPdfDeck = dynamic(() => import("./UploadedPdfDeck"), { ssr: false, loading: () => <HairlineLoading contained /> });
 
@@ -213,7 +217,7 @@ export default function UploadedSectionDeck({ sectionId, uploadedContent, conten
             practiceAllowed={compiled && sectionId === MIS301_SECTION_ID && pageNumber < 6 ? false : practiceAllowed}
             practiceAssignmentKey={compiled && sectionId === MIS301_SECTION_ID && pageNumber < 6 ? "" : practiceAssignmentKey} templateKey={templateKey} title={sectionTitle} />
           </div>}
-          {showcase && <ShowcaseSlide key={`${sectionId}:${pageNumber}`} scale={renderWidth / 960} isAdmin={isAdmin} sectionId={sectionId} courseTitle={courseTitle} sectionTitle={sectionTitle} guide={compiled?.showcaseGuide} practice={compiled?.showcasePractices?.[String(pageNumber)] || compiled?.showcasePractice} templateImage={useTemplate ? templateImage : ""} pageNumber={pageNumber} />}
+          {showcase && (sectionId === "98694749-2879-46e2-82bd-03fd27f23c5e" ? <ManagerWorkSubmissionSlide key={`${sectionId}:${pageNumber}`} scale={renderWidth/960} isAdmin={isAdmin} sectionId={sectionId}/> : <ShowcaseSlide key={`${sectionId}:${pageNumber}`} scale={renderWidth / 960} isAdmin={isAdmin} sectionId={sectionId} courseTitle={courseTitle} sectionTitle={sectionTitle} guide={compiled?.showcaseGuide} practice={compiled?.showcasePractices?.[String(pageNumber)] || compiled?.showcasePractice} templateImage={useTemplate ? templateImage : ""} pageNumber={pageNumber} />)}
           {showcase && sectionId === WEB_DEVELOPMENT_SECTION_ID && <QuizPrefetch />}
           {quiz && <QuizSlide key={sectionId} scale={renderWidth / 960} isAdmin={isAdmin} sectionId={sectionId} courseTitle={courseTitle} />}
           {ideas && <IdeaSubmissionSlide key={`${sectionId}:${pageNumber}`} scale={renderWidth / 960} isAdmin={isAdmin} sectionId={sectionId} />}

@@ -28,6 +28,21 @@ Convex `signals` enforces section grants; `online` exposes only the admin/teachi
 
 ## Frontend and new sections
 
+Manager Section 1 final slide 23 is the restored work-sharing board, replacing
+the former realtime dashboard. The existing `data-eiu-showcase` bridge chooses
+ManagerWorkSubmissionSlide only for section 98694749-2879-46e2-82bd-03fd27f23c5e.
+Scoped `/api/sections/[id]/work` reuses signed Learning identity and the existing
+Supabase audit store: SHOWCASE_SUBMITTED, submissionStorage audit, workSpace
+manager-gas. App username/password are assignment access fields, not another
+learner identity or course login. Each send is durably recorded before the root
+showcase notification. GET collapses revisions by signed session for stable cards;
+learners see only their own credentials while scoped Admin/Teaching see the board.
+Actual Admin may delete one session's revisions or clear current work, bounded
+by section/workspace/termination and an ID snapshot. History/reset/reports retain
+their existing ownership; standard report columns expose URL/time, not credentials.
+No extra polling client, identity table or result store is introduced. Offline
+supports local drafts only; authenticated submissions and live lists stay online.
+
 Admin-only gears on the course chooser edit folder, course and section names and
 descriptions through `PATCH /api/admin/catalog`. The server checks the actual
 administrator session, origin, target existence and bounded plain-text fields.

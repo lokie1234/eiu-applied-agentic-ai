@@ -48,6 +48,7 @@ test('reuploaded Manager cover changes only its audience and removes the two req
    if(n===34){assert.equal(display,20);assert.equal(b.querySelector('[data-manager-iterate]').getAttribute('data-manager-iterate'),'loop');continue;}
    if(n===36){assert.equal(display,21);assert.ok(b.querySelector('[data-manager-lab-end]'));assert.equal(b.querySelectorAll('[data-lab-end-trigger]').length,2);continue;}
    if(n===37){assert.equal(display,22);assert.ok(b.querySelector('[data-manager-apply-idea]'));assert.equal(b.querySelectorAll('[data-apply-card]').length,3);assert.ok(b.querySelector('[data-apply-suggestion]'));continue;}
+   if(n===38){assert.equal(display,23);assert.ok(b.querySelector('[data-manager-work][data-eiu-showcase]'));assert.equal(b.querySelectorAll('input').length,3);continue;}
    if(n===24){const title='Tạo các file theo đúng hướng dẫn';assert.equal(display,15);assert.equal(b.querySelector('h1').textContent,title);assert.equal(b.querySelector('[data-file-instruction-emphasis]').textContent,'đúng hướng dẫn');a.querySelector('h1').textContent=title;}
    if(n===23){assert.equal(display,14);assert.ok(b.querySelector('[data-manager-apps-script]'));assert.equal(b.querySelector('h1').textContent,'Google Apps Script (GAS)');assert.equal(b.querySelector('[data-apps-script-link]').getAttribute('target'),'_blank');continue;}
    if(n===20){assert.equal(b.querySelector('[data-manager-prompt]').getAttribute('data-manager-prompt'),'intro');assert.equal(b.querySelector('[data-prompt-trigger]').getAttribute('aria-haspopup'),'dialog');continue;}

@@ -37,11 +37,24 @@
 20. Four-stage genAI improvement loop with sequential animated arrows.
 21. Lab completion: app components and real process dialogs.
 22. Apply a personal idea using a general prompt plus required purpose input.
-23. Existing realtime dashboard.
+23. Không gian chia sẻ bài làm: learner GAS link/app credentials and presenter board.
 
-The recently added work-sharing slide, its dedicated UI/API/controller and its
-marker have been removed. The former final dashboard returns to slide 23.
-No durable learner records or report history are deleted during source cleanup.
+The work-sharing slide is restored at 23, replacing the realtime dashboard rather
+than adding another page. Only this final slide changes; the optimized packing,
+first 22 slides and exact Emergency sources remain intact. No durable learner
+records or report history are deleted.
+
+`workSource` replaces the old final dashboard with `work-submission.tsx.txt`.
+Its native showcase marker selects ManagerWorkSubmissionSlide only for the
+actual Manager section ID. Learners enter a GAS `/exec` URL and that app's
+username/password, separately from their signed course identity. The scoped
+work endpoint persists SHOWCASE_SUBMITTED in the existing audit store under
+workSpace manager-gas, then notifies the existing showcase revision topic.
+GET returns only the learner's own latest card, or the authorized presenter
+board, retaining all submission revisions for reporting. Only actual Admin
+deletes one card's revisions or clears current scoped work. The existing report
+includes the work URL and time, never app credentials. Offline supports a local
+draft download and never simulates authenticated submission.
 
 ## Sources and design contract
 

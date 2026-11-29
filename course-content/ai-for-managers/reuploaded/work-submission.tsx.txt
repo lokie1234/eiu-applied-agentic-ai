@@ -1,0 +1,2 @@
+import ManagerWorkSubmissionView from '../../../components/ManagerWorkSubmissionView';
+export default function WorkSubmission(){return <ManagerWorkSubmissionView offline/>;}

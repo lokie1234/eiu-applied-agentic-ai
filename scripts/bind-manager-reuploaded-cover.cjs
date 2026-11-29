@@ -9,7 +9,7 @@ async function main(){
  const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SECRET_KEY||process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}});
  const c=await db.from('courses').select('id,slug,description').eq('id',build.courseId).single();if(c.error)throw c.error;
  const meta=JSON.parse(c.data.description||'{}');
- if(c.data.slug!=='applied-agentic-ai-for-manager'||meta.folderGroupName!=='AI Training for Manager'||meta.templateKey!==undefined)throw Error('Manager course/template identity changed.');
+ if(c.data.slug!=='applied-agentic-ai-for-manager'||!['AI Training for Manager','AI (Manager)'].includes(meta.folderGroupName)||meta.templateKey!==undefined)throw Error('Manager course/template identity changed.');
  const s=await db.from('course_sections').select('id,title,content_type,content_path,section_key').eq('id',build.sectionId).eq('course_id',build.courseId).single();if(s.error)throw s.error;
  if(s.data.content_type!=='tsx'||meta.sectionTemplates?.[s.data.section_key])throw Error('Recheck the current section/template assignment.');
  const original='local:'+build.originalUpload;

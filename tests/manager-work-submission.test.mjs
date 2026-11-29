@@ -1,0 +1,31 @@
+﻿import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import vm from 'node:vm';
+import ts from 'typescript';
+const section='98694749-2879-46e2-82bd-03fd27f23c5e',course='500c7192-961d-4e41-9917-9b9f85f0b667';
+function fixture({teacher=false,admin=false,allowed=true,fail=false,terminated=false}={}){
+ const rows=[],state={signals:0,writes:0},identity={sessionId:'signed-session',name:'Manager',email:null,information:{department:'Operations'}};
+ const access={isActive:true,isAdmin:admin,learnerIdentity:identity,courses:[{id:course,title:'Applied Agentic AI'}],sections:[{id:section,courseId:course,sectionKey:'manager-section1',title:'Section 1',canFacilitate:teacher}]};
+ const db={from(table){assert.equal(table,'access_audit_logs');let selected=[...rows],deleting=false,selectedFields='';const result=()=>{if(fail)return{error:Error('storage failed')};if(deleting){for(const row of selected)rows.splice(rows.indexOf(row),1);if(selected.length)state.writes++;}return{data:selected,count:selected.length};};const q={select(fields){selectedFields=fields;return q;},eq(key,value){selected=selected.filter(r=>key==='id'?String(r[key])===String(value):r[key]===value);return q;},contains(key,values){selected=selected.filter(r=>Object.entries(values).every(([k,v])=>r[key][k]===v));return q;},gt(key,value){selected=selected.filter(r=>Number(r[key])>Number(value));return q;},lte(key,value){selected=selected.filter(r=>Number(r[key])<=Number(value));return q;},order(key,{ascending=true}={}){selected.sort((a,b)=>(Number(a[key])-Number(b[key]))*(ascending?1:-1));return q;},limit(count){selected=selected.slice(0,count);return q;},delete(){deleting=true;return q;},maybeSingle:async()=>{const r=result();if(selectedFields==='id'&&state.afterSnapshot){const hook=state.afterSnapshot;delete state.afterSnapshot;hook(rows);}return{...r,data:r.data?.[0]||null};},insert(row){state.writes++;if(!fail)rows.push({...row,id:Math.max(0,...rows.map(r=>r.id))+1,created_at:'2026-11-28T06:00:00Z'});return q;},then(resolve){resolve(result());}};return q;}};
+ const deps={'next/server':{NextResponse:Response},'@/lib/auth/currentUser':{currentUserAccess:async()=>access},'@/lib/supabase/server':{getSupabaseAdmin:()=>db},'@/lib/sectionTermination':{readSectionTermination:async()=>state.terminationId?{id:state.terminationId}:terminated?{id:1}:null},'@/lib/security/rateLimit':{consumeRateLimit:async()=>({allowed,retry_after:60})},'@/lib/realtime/publish':{notifyRealtime(){assert.ok(state.writes);state.signals++;}},'@/lib/showcaseImage':{readShowcaseBytes:async request=>Buffer.from(await request.arrayBuffer()),ShowcaseInputError:class extends Error{}}};
+ const exports={};vm.runInNewContext(ts.transpileModule(fs.readFileSync('app/api/sections/[id]/work/route.ts','utf8'),{compilerOptions:{module:ts.ModuleKind.CommonJS,target:ts.ScriptTarget.ES2022}}).outputText,{exports,require:name=>deps[name],URL,console:{error(){}},Buffer});
+ const context={params:Promise.resolve({id:section})},request=(body,origin='https://lesson.test')=>new Request(`https://lesson.test/api/sections/${section}/ideas`,{method:'POST',headers:{origin,'content-type':'application/json'},body:JSON.stringify(body)});
+ return {api:exports,context,request,rows,state,access};
+}
+const work={url:'https://script.google.com/macros/s/test/exec',appUsername:'demo.admin',appPassword:'pass123'};
+test('restored work stores signed identity and credentials; learner sees own latest card only; presenter sees board',async()=>{
+ const f=fixture();assert.equal((await f.api.POST(f.request({...work,name:'fake',sessionId:'forged'}),f.context)).status,200);assert.equal(f.rows[0].details.name,'Manager');assert.equal(f.rows[0].details.sessionId,'signed-session');assert.equal(f.rows[0].details.appPassword,'pass123');assert.equal(f.state.signals,1);
+ await f.api.POST(f.request({...work,appPassword:'updated'}),f.context);f.access.learnerIdentity.sessionId='other';await f.api.POST(f.request(work),f.context);assert.equal((await(await f.api.GET(f.request({}),f.context)).json()).items.length,1);
+ f.access.learnerIdentity.sessionId='signed-session';const own=await(await f.api.GET(f.request({}),f.context)).json();assert.equal(own.items.length,1);assert.equal(own.items[0].id,'1');assert.equal(own.items[0].appPassword,'updated');assert.equal(f.rows.length,3);
+ f.access.sections[0].canFacilitate=true;assert.equal((await(await f.api.GET(f.request({}),f.context)).json()).items.length,2);assert.equal((await f.api.POST(f.request(work),f.context)).status,403);
+});
+test('work rejects invalid GAS link, credentials, foreign section/origin, throttling and failed save',async()=>{
+ const f=fixture();for(const patch of [{url:'https://evil.test/macros/s/x/exec'},{url:'https://script.google.com/macros/s/x/dev'},{appUsername:''},{appPassword:' '},{appPassword:'x'.repeat(201)}])assert.equal((await f.api.POST(f.request({...work,...patch}),f.context)).status,400);
+ assert.equal((await f.api.POST(f.request(work,'https://evil.test'),f.context)).status,403);assert.equal((await f.api.GET(f.request({}),{params:Promise.resolve({id:'foreign'})})).status,403);assert.equal(f.rows.length,0);
+ const failed=fixture({fail:true});assert.equal((await failed.api.POST(failed.request(work),failed.context)).status,500);assert.equal(failed.state.signals,0);const rate=fixture({allowed:false});assert.equal((await rate.api.POST(rate.request(work),rate.context)).status,429);
+});
+test('only Admin deletes work revisions and clears scoped board without deleting foreign records',async()=>{
+ const f=fixture();await f.api.POST(f.request(work),f.context);await f.api.POST(f.request(work),f.context);const own=f.rows[0];f.rows.push({...own,id:3,details:{...own.details,sessionId:'other'}},{...own,id:4,details:{...own.details,workSpace:'other'}},{...own,id:5,action:'IDEA_SUBMITTED'});
+ const del=body=>new Request(f.request({}).url,{method:'DELETE',body:JSON.stringify(body)});assert.equal((await f.api.DELETE(del({id:'1'}),f.context)).status,403);f.access.isAdmin=true;assert.equal((await f.api.DELETE(del({id:'4'}),f.context)).status,404);assert.equal((await(await f.api.DELETE(del({id:'1'}),f.context)).json()).deletedCount,2);assert.deepEqual(f.rows.map(r=>r.id),[3,4,5]);await f.api.DELETE(del({all:true}),f.context);assert.deepEqual(f.rows.map(r=>r.id),[4,5]);
+});
